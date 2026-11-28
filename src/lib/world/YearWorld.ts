@@ -47,7 +47,8 @@ export class YearWorld {
   private paper: PaperSet | null = null;
   private fleet: SeasonalFleet | null = null;
   private readonly weather: WeatherLayer;
-  private readonly overlay = new OverlayState();
+  /** Created last in the constructor, so a failed build subscribes to nothing. */
+  private readonly overlay: OverlayState;
   private readonly settle = new CameraSettle();
   private readonly discoveries = new Discoveries();
   private readonly finale: FinaleStage;
@@ -83,6 +84,8 @@ export class YearWorld {
       canScroll: () => this.canScroll(),
     });
     this.observer = new ResizeObserver(this.resize);
+    // Last line of the wiring: a throw above leaves no store subscription behind.
+    this.overlay = new OverlayState();
   }
 
   /**
