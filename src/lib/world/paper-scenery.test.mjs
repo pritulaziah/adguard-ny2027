@@ -315,3 +315,12 @@ test('the scenery builds in one pass without yielding to the frame loop', async 
     vi.unstubAllGlobals();
   }
 }, 60000);
+
+test('the finale portraits load while the scene builds', async () => {
+  // No await on the call: the build is synchronous, so the portraits can only
+  // arrive as promises that the world waits for before the first frame.
+  const set = createPaperScenery(createScalarUniform(0));
+  expect(set.group).toBeInstanceOf(THREE.Group);
+  expect(set.portraits).toHaveLength(3);
+  await expect(Promise.all(set.portraits)).resolves.toHaveLength(3);
+}, 60000);

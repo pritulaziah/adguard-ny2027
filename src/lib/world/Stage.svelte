@@ -94,8 +94,22 @@
     document.addEventListener('visibilitychange', onVisibility);
 
     void (async () => {
+      // Issue the GPU work first. The adapter request is already in flight
+      // while the world builds its geometry on the main thread.
+      const init = renderer.init();
+      let created: YearWorld | null = null;
       try {
-        await renderer.init();
+        created = new YearWorld({ renderer, scene, camera, layer, journey, onerror: () => onerror('loadError') });
+        world = created;
+        // Render only after the world is fully built and its shaders are ready.
+        // Drawing during the build would compile every pipeline on a half-built
+        // scene and stall the loading screen.
+        void created.loaded.then(() => {
+          if (stopped || world !== created) return;
+          loaded = true;
+          start();
+        });
+        await init;
         if (stopped) return;
         const isWebGPU = renderer.backend instanceof WebGPUBackend;
         document.documentElement.dataset.renderer = isWebGPU ? 'webgpu' : 'webgl';
@@ -115,20 +129,16 @@
             console.warn('The three.js inspector could not load.', cause);
           }
         }
-        const created = new YearWorld({ renderer, scene, camera, layer, journey, onerror: () => onerror('loadError') });
-        world = created;
-        // Render only after the world is fully built and its shaders are ready.
-        // Drawing during the build would compile every pipeline on a half-built
-        // scene and stall the loading screen.
-        void created.loaded.then(() => {
-          if (stopped || world !== created) return;
-          loaded = true;
-          start();
-        });
       } catch (cause) {
         console.error(cause);
         renderer.setAnimationLoop(null);
-        onerror('webglError');
+        // A teardown clears `world`; then the world is already destroyed and no
+        // error state belongs to a page that is gone.
+        if (world === created) {
+          created?.destroy();
+          world = null;
+          onerror('webglError');
+        }
       }
     })();
 

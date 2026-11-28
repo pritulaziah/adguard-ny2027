@@ -14,7 +14,7 @@ import { addFinaleTree } from './finale-tree';
 import { addFir } from './fir';
 import { addForegroundFraming } from './foreground';
 import { addSpringMeadowCluster } from './meadow';
-import { addFinaleMascots } from './mascots';
+import { addFinaleMascots, loadPortraits } from './mascots';
 import { mergeStaticChildren, pruneEmptyGroups } from './merge-static';
 import { addDistantBirds } from './distant-birds';
 import { addDistantRidgeTrees } from './ridge-trees';
@@ -35,14 +35,18 @@ export interface PaperSet {
   objects: Map<Interaction, THREE.Object3D>;
   /** Bird season groups that own instanced buffers. */
   birds: DistantBirdSeason[];
+  /** Portrait textures that load while the scene builds. */
+  portraits: Promise<void>[];
 }
 
 const FOREST_FIR_SCALE = 1.1;
 
-/** Original paper scenery. Each object module adds its own shapes along the route. */
-export async function createPaperScenery(cameraX: SceneryContext['cameraX']): Promise<PaperSet> {
-  // Only the mascot portraits load asynchronously. Every paper shape builds
-  // in one pass.
+/**
+ * Original paper scenery. Each object module adds its own shapes along the
+ * route. Every shape builds in one pass; only the finale portraits load later.
+ */
+export function createPaperScenery(cameraX: SceneryContext['cameraX']): PaperSet {
+  const portraitTextures = loadPortraits();
   const group = new THREE.Group();
   group.name = 'adguard-paper-scenery';
   const parts: PaperPart[] = [];
@@ -171,7 +175,7 @@ export async function createPaperScenery(cameraX: SceneryContext['cameraX']): Pr
   // The retro van passes one decorated tree and the three gift-givers.
   addFir(ctx, STORY_END - 4.35, 3.2 * FOREST_FIR_SCALE, true, false, -2.35, 'slender');
   addFinaleTree(ctx);
-  await addFinaleMascots(ctx);
+  const portraits = addFinaleMascots(ctx, portraitTextures);
   addFir(ctx, STORY_END + 10.4, 3.3 * FOREST_FIR_SCALE, true, false, -2.1, 'full');
   addFir(ctx, STORY_END + 13.1, 3.15 * FOREST_FIR_SCALE, true, false, -2.0, 'leaning');
 
@@ -194,5 +198,5 @@ export async function createPaperScenery(cameraX: SceneryContext['cameraX']): Pr
   }
   pruneEmptyGroups(group, keep);
 
-  return { group, parts, animated, objects, birds };
+  return { group, parts, animated, objects, birds, portraits };
 }

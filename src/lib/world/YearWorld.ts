@@ -121,8 +121,8 @@ export class YearWorld {
     // sequence before the next step allocates a layer or a buffer.
     const finished = await runBuildSteps(
       [
-        async () => {
-          this.paper = await createPaperScenery(this.rig.cameraX);
+        () => {
+          this.paper = createPaperScenery(this.rig.cameraX);
         },
         () => {
           if (this.paper) this.scene.add(this.paper.group);
@@ -143,6 +143,15 @@ export class YearWorld {
           });
         },
         () => this.resize(),
+        async () => {
+          const settled = await Promise.allSettled(this.paper?.portraits ?? []);
+          for (const result of settled) {
+            if (result.status === 'rejected') console.warn('A mascot portrait could not load.', result.reason);
+          }
+        },
+        async () => {
+          await this.renderer.init();
+        },
         async () => {
           await fonts;
         },
