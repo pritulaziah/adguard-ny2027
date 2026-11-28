@@ -5,7 +5,6 @@ import { paperSheet, seasonalPaperMaterial } from '../paper-materials';
 import { PaperDetail } from '../paper-detail';
 import { GROUND_RAMP } from '../seasons';
 import { Beehive, Bird, Bunny, Cat, Cow, Deer, Fox, Hedgehog, Owl, PondWithFrog, Snowman, Squirrel } from '../animals';
-import { createYieldPacer } from '../schedule';
 import { isAnimated, motionFor, type PaperPart } from '../part-motion';
 import type { SceneryContext } from '../scene-context';
 import type { DistantBirdSeason } from '../birds';
@@ -42,9 +41,8 @@ const FOREST_FIR_SCALE = 1.1;
 
 /** Original paper scenery. Each object module adds its own shapes along the route. */
 export async function createPaperScenery(cameraX: SceneryContext['cameraX']): Promise<PaperSet> {
-  // Long stretches of shape building are split into frames, so the loading
-  // screen keeps animating on slow devices.
-  const pause = createYieldPacer();
+  // Only the mascot portraits load asynchronously. Every paper shape builds
+  // in one pass.
   const group = new THREE.Group();
   group.name = 'adguard-paper-scenery';
   const parts: PaperPart[] = [];
@@ -106,35 +104,26 @@ export async function createPaperScenery(cameraX: SceneryContext['cameraX']): Pr
   ground.name = 'seasonal-paper-ground';
   ground.position.set(TRACK_LENGTH / 2, 0.17, 4.65);
   group.add(ground);
-  await pause();
 
   // Multi-plane parallax backdrop: distant peaks, far rolling hills, near ridge, sky details.
-  await addPanoramaRidges(ctx, pause);
-  await addDistantRidgeTrees(ctx, pause);
-  await pause();
-  await addSkyDetails(ctx, pause);
+  addPanoramaRidges(ctx);
+  addDistantRidgeTrees(ctx);
+  addSkyDetails(ctx);
   birds.push(...addDistantBirds(ctx));
-  await pause();
 
   addTravelSurfaces(ctx);
-  await pause();
   addTransferStations(ctx);
-  await pause();
 
   // Stop 0 (Winter start, x = 0.00): deer at +2.05.
   addFir(ctx, -6.2, 3.2 * FOREST_FIR_SCALE, true, false, -2.35, 'slender');
   addFir(ctx, -3.6, 3.35 * FOREST_FIR_SCALE, true, false, -2.15, 'leaning');
-  await pause();
   new Deer(ctx, 2.05, -1.08).build();
-  await pause();
   addFir(ctx, 7.0, 3.2 * FOREST_FIR_SCALE, true, false, -2.35, 'slender');
   addFir(ctx, 10.1, 3.25 * FOREST_FIR_SCALE, true, false, -2.15, 'full');
-  await pause();
 
   // Stop 1 (iOS v4.5.15, winter, x = 12.65): snowman at +2.35.
   new Snowman(ctx, stopX(1) + 2.35, true, -1.04).build();
   addFir(ctx, stopX(1) + 4.85, 3.25 * FOREST_FIR_SCALE, true, false, -2.2, 'leaning');
-  await pause();
 
   // Stop 2 (AdGuard on Meta Quest, spring, x = 25.30): cool blooming spring orchard.
   addBroadTree(ctx, stopX(2) - 6.2, 'spring-blossom', 0.98, -2.55, 'slender');
@@ -142,14 +131,12 @@ export async function createPaperScenery(cameraX: SceneryContext['cameraX']): Pr
   new Fox(ctx, stopX(2) - 2.75, -1.02).build();
   new Hedgehog(ctx, stopX(2) + 2.85, -1.02).build();
   addBroadTree(ctx, stopX(2) + 3.3, 'spring-green', 1.0, -2.7, 'slender');
-  await pause();
 
   // Stop 3 (Browser Extension v5.4, spring, x = 37.95): blossoms and pond with frog.
   addBroadTree(ctx, stopX(3) - 6.25, 'spring-blossom', 0.99, -2.35, 'rounded');
   addBroadTree(ctx, stopX(3) - 3.55, 'spring-blossom', 0.97, -2.8, 'spreading');
   new Bird(ctx, stopX(3) - 2.9, -1.45).build();
   new PondWithFrog(ctx, stopX(3) + 3.05, -1.04).build();
-  await pause();
   const meadowSpots: Array<[number, number]> = [
     [-5.3, -0.78],
     [-3.8, -1.3],
@@ -162,29 +149,24 @@ export async function createPaperScenery(cameraX: SceneryContext['cameraX']): Pr
   meadowSpots.forEach(([dx, dz], idx) =>
     addSpringMeadowCluster(ctx, (dx < 0 ? stopX(2) : stopX(3)) + dx, dz, 202604 + idx * 17),
   );
-  await pause();
 
   // Stop 4 (AdGuard for Windows v8.0, summer): meadow with a stream beneath a shallow wooden bridge.
   addSummerMeadow(ctx);
   new Cow(ctx, stopX(4) - 2.9, -1.04).build();
   new Beehive(ctx, stopX(4) + 2.95, -1.04).build();
-  await pause();
 
   // Stop 5 (AdGuard Mini for Android v3.0, autumn): bunny and squirrel flank the story.
   addBroadTree(ctx, stopX(5) - 5.3, 'autumn-maple', 1.02, -2.15, 'rounded');
   addBroadTree(ctx, stopX(5) + 4.8, 'autumn-oak', 0.99, -2.65, 'spreading');
   new Bunny(ctx, stopX(5) - 2.85, -0.98).build();
   new Squirrel(ctx, stopX(5) + 2.85, -1.02).build();
-  await pause();
 
   // Stop 6 (AdGuard Home 1.0, autumn): cat and owl flank the story.
   new Cat(ctx, stopX(6) - 2.85, -1.02).build();
   new Owl(ctx, stopX(6) + 2.85, -1.4).build();
   addBroadTree(ctx, stopX(6) - 4.9, 'autumn-birch', 0.99, -2.8, 'slender');
   addBroadTree(ctx, stopX(6) + 4.6, 'autumn-maple', 1.02, -2.15, 'spreading');
-  await pause();
   addAutumnUndergrowth(ctx);
-  await pause();
 
   // The retro van passes one decorated tree and the three gift-givers.
   addFir(ctx, STORY_END - 4.35, 3.2 * FOREST_FIR_SCALE, true, false, -2.35, 'slender');
@@ -192,11 +174,9 @@ export async function createPaperScenery(cameraX: SceneryContext['cameraX']): Pr
   await addFinaleMascots(ctx);
   addFir(ctx, STORY_END + 10.4, 3.3 * FOREST_FIR_SCALE, true, false, -2.1, 'full');
   addFir(ctx, STORY_END + 13.1, 3.15 * FOREST_FIR_SCALE, true, false, -2.0, 'leaning');
-  await pause();
 
   // Close foreground framing elements (bottom-edge foliage and snowbanks).
-  await addForegroundFraming(ctx, pause);
-  await pause();
+  addForegroundFraming(ctx);
 
   // Give every detail its own mesh, then merge its static children into it.
   for (const object of details) {

@@ -70,7 +70,7 @@ function addTree(ctx: SceneryContext, item: DistantTree, baseY: number): void {
 }
 
 /** Miniature distant tree silhouettes perched along the far hill crest. */
-export async function addDistantRidgeTrees(ctx: SceneryContext, pause: () => Promise<void>): Promise<void> {
+export function addDistantRidgeTrees(ctx: SceneryContext): void {
   const distantTreeStops: DistantTree[] = [
     // Winter start
     { x: -7.5, kind: 'fir', color: '#6b7e8d', scale: 0.9 },
@@ -100,10 +100,7 @@ export async function addDistantRidgeTrees(ctx: SceneryContext, pause: () => Pro
     { x: stopX(7) + 6.1, kind: 'fir', color: '#697f90', scale: 0.82 },
   ];
 
-  let placed = 0;
   for (const item of distantTreeStops) {
     addTree(ctx, item, -0.08 + farRidgeHeight(item.x) - 0.2);
-    placed++;
-    if (placed % 6 === 0) await pause();
   }
 }

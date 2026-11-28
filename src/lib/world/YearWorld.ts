@@ -13,7 +13,7 @@ import { resetWheelTemplates } from './vehicles/wheels';
 import type { MotionFrame } from './part-motion';
 import { JourneyMotion, stopIndexAt } from './route';
 import { FINALE_CAR_X } from './finale';
-import { createYieldPacer } from './schedule';
+import { runBuildSteps } from './year/build-steps';
 import { CameraRig } from './year/camera';
 import { CssLayer } from './year/css-layer';
 import { WorldInput, STEP_LIMIT } from './year/input';
@@ -116,33 +116,43 @@ export class YearWorld {
   private async load(): Promise<void> {
     // Fonts and world geometry load side by side.
     const fonts = document.fonts.ready;
-    const pause = createYieldPacer();
 
-    // The build runs in slices, so the loading screen keeps animating.
-    this.paper = await createPaperScenery(this.rig.cameraX);
-    if (this.disposed) return;
-    this.scene.add(this.paper.group);
-    await pause();
-
-    this.fleet = new SeasonalFleet(this.scene);
-    this.fleet.update(0, 1 / 60, 0, this.reduced);
-    await pause();
-
-    this.stories.create();
-    await pause();
-
-    this.sparks.create(this.paper, key => {
-      this.discover(key);
-      this.wake(key);
-      this.sparks.toggle(key);
-    });
-    await pause();
-
-    this.resize();
-    await fonts;
-    if (this.disposed) return;
-    await precompileRoute(this.renderer, this.scene, this.camera);
-    if (this.disposed) return;
+    // A teardown can run during any await, and `runBuildSteps` then stops the
+    // sequence before the next step allocates a layer or a buffer.
+    const finished = await runBuildSteps(
+      [
+        async () => {
+          this.paper = await createPaperScenery(this.rig.cameraX);
+        },
+        () => {
+          if (this.paper) this.scene.add(this.paper.group);
+        },
+        () => {
+          const fleet = new SeasonalFleet(this.scene);
+          this.fleet = fleet;
+          fleet.update(0, 1 / 60, 0, this.reduced);
+        },
+        () => this.stories.create(),
+        () => {
+          const paper = this.paper;
+          if (!paper) return;
+          this.sparks.create(paper, key => {
+            this.discover(key);
+            this.wake(key);
+            this.sparks.toggle(key);
+          });
+        },
+        () => this.resize(),
+        async () => {
+          await fonts;
+        },
+        async () => {
+          await precompileRoute(this.renderer, this.scene, this.camera);
+        },
+      ],
+      () => this.disposed,
+    );
+    if (!finished) return;
 
     this.ready = true;
     this.rig.update(1, true, 0, 0);

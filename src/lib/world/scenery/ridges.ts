@@ -35,7 +35,7 @@ function buildRidge(
 }
 
 /** Builds three staggered torn-paper mountain and hill planes. */
-export async function addPanoramaRidges(ctx: SceneryContext, pause: () => Promise<void>): Promise<void> {
+export function addPanoramaRidges(ctx: SceneryContext): void {
   // Plane 2: distant alpine & coastal mountain range (slow 0.45x parallax).
   buildRidge(
     ctx.group,
@@ -55,7 +55,6 @@ export async function addPanoramaRidges(ctx: SceneryContext, pause: () => Promis
       return Math.max(1.2, wave - valleyDip);
     },
   );
-  await pause();
 
   // Plane 3: far rolling hills (0.54x parallax).
   buildRidge(
@@ -71,7 +70,6 @@ export async function addPanoramaRidges(ctx: SceneryContext, pause: () => Promis
     }),
     farRidgeHeight,
   );
-  await pause();
 
   // Plane 4: near rolling hills framing the back of the stage (0.66x parallax).
   buildRidge(
@@ -87,5 +85,4 @@ export async function addPanoramaRidges(ctx: SceneryContext, pause: () => Promis
     }),
     x => 0.62 + Math.sin(x * 0.32 + 1.8) * 0.2 + Math.cos(x * 0.73) * 0.1,
   );
-  await pause();
 }

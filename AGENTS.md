@@ -75,7 +75,7 @@ year without a long list of release notes.
 │           ├── finale.ts       # Finale layout and mascot positions
 │           ├── paper-*.ts      # Shared paper material, geometry, batching, meshes
 │           ├── birds/          # Sky bird classes: wingbeat, flights, season group
-│           ├── year/           # Camera, input, stories, weather/, sparks, CSS layer
+│           ├── year/           # Camera, input, build steps, stories, weather/, sparks, CSS
 │           ├── scenery/        # Season builders: meadow, summer bridge and stream, ridges, sky, mascots
 │           ├── animals/        # PaperAnimal classes and shared helpers
 │           └── vehicles/       # Retro van, roof cargo, wheels, exhaust, snow trail
@@ -300,8 +300,9 @@ MUST NOT import `world/` or `ui/`.
   the code line.
 - **Errors**: Throw or return from the world builder, catch at
   `YearWorld` or `Stage`, and report through `onerror` with
-  `'loadError'` or `'webglError'`. Guard the `disposed` flag after an
-  async step. Clamp an unstable delta with
+  `'loadError'` or `'webglError'`. Run the world build through
+  `runBuildSteps`, so the `disposed` check sits before the next step
+  allocates a layer or a buffer. Clamp an unstable delta with
   `Math.min(delta, 0.05)`.
 - **Assets**: Build an asset URL from `import.meta.env.BASE_URL`. Do not
   start a public asset path with `/`, because the site deploys under a

@@ -50,9 +50,8 @@ function addSun(parent: THREE.Object3D): void {
 }
 
 /** Soft sky clouds, winter moons & stars, the summer sun, and distant birds. */
-export async function addSkyDetails(ctx: SceneryContext, pause: () => Promise<void>): Promise<void> {
+export function addSkyDetails(ctx: SceneryContext): void {
   addSkyClouds(ctx.group);
-  await pause();
 
   addMoon(ctx.group, -6.8, 8.9);
   addMoon(ctx.group, stopX(7) + 10.8, 8.8);
@@ -67,9 +66,6 @@ export async function addSkyDetails(ctx: SceneryContext, pause: () => Promise<vo
     [stopX(7) + 9.2, 8.9, 0.14],
   ];
   for (const [sx, sy, sr] of starSpots) addStar(ctx.group, sx, sy, sr);
-  await pause();
 
   addSun(ctx.group);
-
-  await pause();
 }

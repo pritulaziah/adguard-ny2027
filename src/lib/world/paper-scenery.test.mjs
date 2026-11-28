@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import * as THREE from 'three';
 import { createPaperScenery } from './scenery/index.ts';
 import { createScalarUniform } from './paper-materials.ts';
@@ -8,8 +8,6 @@ import { SEASON_BORDERS } from './seasons.ts';
 import { CameraRig } from './year/camera.ts';
 
 test('every scenery object has its own mesh and keeps colors', async () => {
-  globalThis.requestAnimationFrame ??= callback => setTimeout(() => callback(performance.now()), 0);
-
   const set = await createPaperScenery(createScalarUniform(0));
 
   // Shape templates are keyed by depth, not by size. A size-keyed cache grows to hundreds.
@@ -88,7 +86,6 @@ test('every scenery object has its own mesh and keeps colors', async () => {
 }, 60000);
 
 test('every animated part can run its motion', async () => {
-  globalThis.requestAnimationFrame ??= callback => setTimeout(() => callback(performance.now()), 0);
   const set = await createPaperScenery(createScalarUniform(0));
   for (const part of set.animated) {
     expect(
@@ -105,7 +102,6 @@ test('every animated part can run its motion', async () => {
 }, 60000);
 
 test('main trees keep a similar apparent height across seasons while distant trees stay small', async () => {
-  globalThis.requestAnimationFrame ??= callback => setTimeout(() => callback(performance.now()), 0);
   const set = await createPaperScenery(createScalarUniform(0));
   set.group.updateMatrixWorld(true);
   const camera = new THREE.PerspectiveCamera(54, 1440 / 900, 0.1, 100);
@@ -139,7 +135,6 @@ test('main trees keep a similar apparent height across seasons while distant tre
 }, 60000);
 
 test('forest firs grow by 10% from the spaced layout while their roots stay on the ground', async () => {
-  globalThis.requestAnimationFrame ??= callback => setTimeout(() => callback(performance.now()), 0);
   const set = await createPaperScenery(createScalarUniform(0));
   set.group.updateMatrixWorld(true);
   const firs = set.group.getObjectsByProperty('name', 'paper-fir');
@@ -164,7 +159,6 @@ test('forest firs grow by 10% from the spaced layout while their roots stay on t
 }, 60000);
 
 test('nearby tree crowns leave gaps between small groups along the full route', async () => {
-  globalThis.requestAnimationFrame ??= callback => setTimeout(() => callback(performance.now()), 0);
   const set = await createPaperScenery(createScalarUniform(0));
   set.group.updateMatrixWorld(true);
   const trees = set.group.children.filter(
@@ -184,7 +178,6 @@ test('nearby tree crowns leave gaps between small groups along the full route', 
 }, 60000);
 
 test('perched birds keep two small feet attached while reacting', async () => {
-  globalThis.requestAnimationFrame ??= callback => setTimeout(() => callback(performance.now()), 0);
   const set = await createPaperScenery(createScalarUniform(0));
   set.group.updateMatrixWorld(true);
   for (const key of ['bird', 'owl']) {
@@ -218,7 +211,6 @@ test('perched birds keep two small feet attached while reacting', async () => {
 }, 60000);
 
 test('small animals keep their relative size and pond foliage stays clear', async () => {
-  globalThis.requestAnimationFrame ??= callback => setTimeout(() => callback(performance.now()), 0);
   const set = await createPaperScenery(createScalarUniform(0));
   set.group.updateMatrixWorld(true);
   for (const [key, width, height] of [
@@ -283,7 +275,6 @@ test('summer meadow trees stay clear of the autumn trees and the central story',
 });
 
 test('autumn undergrowth stays inside its season and leaves the road and figures clear', async () => {
-  globalThis.requestAnimationFrame ??= callback => setTimeout(() => callback(performance.now()), 0);
   const set = await createPaperScenery(createScalarUniform(0));
   set.group.updateMatrixWorld(true);
   const shrubs = set.group.getObjectsByProperty('name', 'autumn-berry-shrub');
@@ -309,5 +300,18 @@ test('autumn undergrowth stays inside its season and leaves the road and figures
         `${plant.name} at ${plant.position.x}, z ${plant.position.z}, bounds ${box.min.x}..${box.max.x} leaves space around ${figure.name} ${figure.box.min.x}..${figure.box.max.x}`,
       ).toBe(true);
     }
+  }
+}, 60000);
+
+test('the scenery builds in one pass without yielding to the frame loop', async () => {
+  // The build no longer slices itself. A yield here would let the loading
+  // screen paint mid-build again, which the project dropped on purpose.
+  const frame = vi.fn(callback => setTimeout(() => callback(performance.now()), 0));
+  vi.stubGlobal('requestAnimationFrame', frame);
+  try {
+    await createPaperScenery(createScalarUniform(0));
+    expect(frame).not.toHaveBeenCalled();
+  } finally {
+    vi.unstubAllGlobals();
   }
 }, 60000);

@@ -300,7 +300,6 @@ test('idle wing motion glides most of each cycle while scroll surge drives activ
 });
 
 test('light gulls are replaced by seasonal birds in the full scenery', async () => {
-  globalThis.requestAnimationFrame ??= callback => setTimeout(() => callback(performance.now()), 0);
   expect(PART_KINDS).not.toContain('gull');
   expect(PART_KINDS).toContain('distant-birds');
 

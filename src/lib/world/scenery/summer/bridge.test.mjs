@@ -70,21 +70,18 @@ test('bridge leaves its arch open and joins the road above a continuous stream',
   material.dispose();
 });
 
-test('summer foreground tufts stay clear of the stream beneath the bridge', async () => {
+test('summer foreground tufts stay clear of the stream beneath the bridge', () => {
   const group = new THREE.Group();
   const tufts = [];
-  await addForegroundFraming(
-    {
-      group,
-      animate: vi.fn(),
-      detail(name, x, z, scale, y) {
-        const detail = new PaperDetail(group, name, x, y, z, scale);
-        if (name === 'fg-summer-meadow') tufts.push(x);
-        return detail;
-      },
+  addForegroundFraming({
+    group,
+    animate: vi.fn(),
+    detail(name, x, z, scale, y) {
+      const detail = new PaperDetail(group, name, x, y, z, scale);
+      if (name === 'fg-summer-meadow') tufts.push(x);
+      return detail;
     },
-    async () => {},
-  );
+  });
   expect(tufts.length).toBeGreaterThan(0);
   for (const x of tufts) {
     expect(Math.abs(x - SUMMER_BRIDGE_X), `summer tuft at ${x}`).toBeGreaterThanOrEqual(SUMMER_BRIDGE_HALF_SPAN + 0.4);

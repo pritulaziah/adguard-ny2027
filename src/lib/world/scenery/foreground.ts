@@ -6,7 +6,7 @@ import { addAutumnFloor } from './autumn-plants';
 import { shapeFrom } from './palette';
 
 /** Sparse plants and snowbanks at the bottom edge (z = +1.15). */
-export async function addForegroundFraming(ctx: SceneryContext, pause: () => Promise<void>): Promise<void> {
+export function addForegroundFraming(ctx: SceneryContext): void {
   const fg = (name: string, x: number, y: number, z: number, scale = 1) => ctx.detail(name, x, z, scale, y);
 
   // --- 1. Grounded bottom-edge foreground details (rooted at y = 0.26, below vehicle wheels) ---
@@ -23,7 +23,6 @@ export async function addForegroundFraming(ctx: SceneryContext, pause: () => Pro
     });
     bank.shape(drift, i % 2 ? '#edf1f3' : '#e4eaee', 0, 0, 0, undefined, 0.024);
   }
-  await pause();
 
   // Spring foreground meadow grass tufts with pink blossom accents.
   for (let x = SEASON_BORDERS.spring + 0.8; x < SEASON_BORDERS.summer - 0.6; x += 7.6) {
@@ -47,7 +46,6 @@ export async function addForegroundFraming(ctx: SceneryContext, pause: () => Pro
     tuft.oval(0.09, 0.09, '#f1c7c1', 0.12, 0.34, 0.03, undefined, 0.014);
     tuft.oval(0.04, 0.04, '#e6be6c', 0.12, 0.34, 0.045, undefined, 0.012);
   }
-  await pause();
 
   // Golden-green summer meadow grass tufts with tiny sunflowers along the bottom edge.
   for (let x = SEASON_BORDERS.summer + 0.9; x < SEASON_BORDERS.autumn - 0.6; x += 6.6) {
@@ -74,7 +72,6 @@ export async function addForegroundFraming(ctx: SceneryContext, pause: () => Pro
     tuft.oval(0.085, 0.085, '#dc6551', 0.18, 0.3, 0.032, undefined, 0.014);
     tuft.oval(0.035, 0.035, '#48382f', 0.18, 0.3, 0.046, undefined, 0.012);
   }
-  await pause();
 
   // Small plants frame the autumn road without covering the wheels.
   const autumnSpots = [[8.1, 202688]];
@@ -82,5 +79,4 @@ export async function addForegroundFraming(ctx: SceneryContext, pause: () => Pro
     const x = stopX(5) + dx;
     addAutumnFloor(ctx, x, 1.16 + (index % 2) * 0.1, seed, 0.78);
   });
-  await pause();
 }
