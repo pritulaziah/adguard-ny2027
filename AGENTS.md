@@ -251,6 +251,12 @@ MUST NOT import `world/` or `ui/`.
   `year/weather/weather-season.ts` for both the particle placement and the
   culling, so a hidden field can never hold a particle in view. A hidden
   field keeps its buffers and returns with one visibility flip.
+- **Paper tessellation**: Cut small curved shapes at 8 segments and curves
+  wider than `FINE_SIZE` (0.6 world units) at 12. `curveSegmentsForSize`
+  in `paper-geometry.ts` owns the rule. Never write a segment count as a
+  literal at a call site: compute it from the size, so a large ellipse
+  never turns into a visible polygon. Keep the unit oval templates keyed by
+  depth and segment count.
 - **Summer water**: Keep the river in `scenery/summer/distant-river.ts`
   flat on the meadow floor, narrow, and winding from behind the near
   ridge through the summer bridge arch. Do not add a separate raised

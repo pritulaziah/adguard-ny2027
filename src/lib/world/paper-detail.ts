@@ -3,6 +3,7 @@ import { PaperBatch } from './paper-batch';
 import {
   FACE_DEPTH,
   cutGeometry,
+  curveSegmentsForSize,
   shapeGeometry,
   strokeGeometry,
   unitBirchLeafGeometry,
@@ -151,7 +152,8 @@ export class PaperDetail {
     rotate?: [number, number, number],
     depth = FACE_DEPTH,
   ): this {
-    return this.put(unitOvalGeometry(depth), color, x, y, z, rotate, [width, height, 1]);
+    const segments = curveSegmentsForSize(Math.max(width, height));
+    return this.put(unitOvalGeometry(depth, segments), color, x, y, z, rotate, [width, height, 1]);
   }
 
   rect(

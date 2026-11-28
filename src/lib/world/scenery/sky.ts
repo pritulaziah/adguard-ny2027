@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { PaperBatch } from '../paper-batch';
-import { unitOvalGeometry, unitStarGeometry } from '../paper-geometry';
+import { curveSegmentsForSize, unitOvalGeometry, unitStarGeometry } from '../paper-geometry';
 import { paperSheet } from '../paper-materials';
 import { stopX } from '../route';
 import { seasonCenter } from '../seasons';
@@ -44,8 +44,8 @@ function addStar(parent: THREE.Object3D, x: number, y: number, radius: number): 
 function addSun(parent: THREE.Object3D): void {
   const batch = new PaperBatch();
   // Warm golden paper sun framed cleanly inside the summer stop (clear of Spring, Autumn, and title).
-  batch.add(unitOvalGeometry(0.02), '#dbe0ba', { scale: [1.56, 1.56, 1] });
-  batch.add(unitOvalGeometry(0.02), '#fae19a', { z: 0.07, scale: [1.06, 1.06, 1] });
+  batch.add(unitOvalGeometry(0.02, curveSegmentsForSize(1.56)), '#dbe0ba', { scale: [1.56, 1.56, 1] });
+  batch.add(unitOvalGeometry(0.02, curveSegmentsForSize(1.06)), '#fae19a', { z: 0.07, scale: [1.06, 1.06, 1] });
   addObject(parent, 'paper-sun', batch, seasonCenter('summer') - 0.1, 8.65, -6.85);
 }
 

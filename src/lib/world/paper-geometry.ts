@@ -20,8 +20,27 @@ function template(key: string, make: () => THREE.BufferGeometry): THREE.BufferGe
   return geometry;
 }
 
-function extrude(shape: THREE.Shape, depth: number): THREE.BufferGeometry {
-  return new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 12 });
+/** Tessellation of a small paper curve. The cut is a few pixels wide. */
+const CURVE_SEGMENTS = 8;
+/** Tessellation of a large paper curve, where the facets start to show. */
+const CURVE_SEGMENTS_FINE = 12;
+/** Curves wider than this many world units get the fine tessellation. */
+const FINE_SIZE = 0.6;
+
+/** Tessellation for a curved shape of this size, its widest extent in world units. */
+export function curveSegmentsForSize(size: number): number {
+  return size >= FINE_SIZE ? CURVE_SEGMENTS_FINE : CURVE_SEGMENTS;
+}
+
+/** Farthest point of the outline from the local origin, in world units. */
+function shapeRadius(shape: THREE.Shape): number {
+  let radius = 0;
+  for (const point of shape.getPoints(4)) radius = Math.max(radius, Math.hypot(point.x, point.y));
+  return radius;
+}
+
+function extrude(shape: THREE.Shape, depth: number, segments = CURVE_SEGMENTS): THREE.BufferGeometry {
+  return new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: segments });
 }
 
 function shapeFrom(outline: Outline): THREE.Shape {
@@ -96,17 +115,19 @@ export function cutGeometry(outline: Outline, depth = FACE_DEPTH): THREE.BufferG
 }
 
 /** One cached unit oval: one unit wide and one unit high, centred at the origin. */
-export function unitOvalGeometry(depth = FACE_DEPTH): THREE.BufferGeometry {
-  return template(`oval:${depth}`, () => {
+export function unitOvalGeometry(depth = FACE_DEPTH, segments = CURVE_SEGMENTS): THREE.BufferGeometry {
+  return template(`oval:${depth}:${segments}`, () => {
     const shape = new THREE.Shape();
     shape.absellipse(0, 0, 0.5, 0.5, 0, Math.PI * 2, false, 0);
-    return extrude(shape, depth);
+    return extrude(shape, depth, segments);
   });
 }
 
 /** A sized oval for one mesh. The caller owns the returned geometry. */
 export function ovalGeometry(width: number, height: number, depth = FACE_DEPTH): THREE.BufferGeometry {
-  return unitOvalGeometry(depth).clone().scale(width, height, 1);
+  return unitOvalGeometry(depth, curveSegmentsForSize(Math.max(width, height)))
+    .clone()
+    .scale(width, height, 1);
 }
 
 /** One cached unit rectangle: one unit wide and one unit high, from y = 0 to 1. */
@@ -210,7 +231,7 @@ export function birchLeafGeometry(size: number, depth = 0.022): THREE.BufferGeom
 }
 
 export function shapeGeometry(shape: THREE.Shape, depth = FACE_DEPTH): THREE.BufferGeometry {
-  return extrude(shape, depth);
+  return extrude(shape, depth, curveSegmentsForSize(shapeRadius(shape) * 2));
 }
 
 /** One cached unit star. The points reach one unit from the centre. */

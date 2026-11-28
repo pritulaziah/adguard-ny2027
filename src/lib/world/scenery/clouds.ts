@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { PaperBatch } from '../paper-batch';
-import { unitOvalGeometry } from '../paper-geometry';
+import { curveSegmentsForSize, unitOvalGeometry } from '../paper-geometry';
 import { paperSheet } from '../paper-materials';
 
 /** One folded-paper cloud: a soft shadow layer and five lighter puffs. */
@@ -22,13 +22,14 @@ export function addCloud(
     [0.05, -0.08, 2.25, 0.4],
   ];
   for (const [px, py, pw, ph] of puffs) {
-    batch.add(unitOvalGeometry(0.03), shadow, {
+    const segments = curveSegmentsForSize(Math.max(pw, ph) * scale);
+    batch.add(unitOvalGeometry(0.03, segments), shadow, {
       x: (px + 0.06) * scale,
       y: (py - 0.05) * scale,
       z: -0.04,
       scale: [pw * scale, ph * scale, 1],
     });
-    batch.add(unitOvalGeometry(0.03), tint, {
+    batch.add(unitOvalGeometry(0.03, segments), tint, {
       x: px * scale,
       y: py * scale,
       z: 0,
