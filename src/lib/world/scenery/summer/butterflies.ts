@@ -38,13 +38,13 @@ interface ButterflySpec {
 
 const SPECS: ButterflySpec[] = [
   { dx: -3.7, y: 1.15, z: -0.64, size: 0.54, fore: '#f4cf5c', hind: '#e8b343', spot: '#fff5d1' },
-  { dx: 3.35, y: 1.24, z: -0.7, size: 0.56, fore: '#e89060', hind: '#d9764a', spot: '#f9e3be' },
-  { dx: 3.1, y: 0.84, z: 0.58, size: 0.48, fore: '#f6d86e', hind: '#e6bc4a', spot: '#fff7d8' },
+  { dx: -4.3, y: 1.55, z: -0.7, size: 0.56, fore: '#e89060', hind: '#d9764a', spot: '#f9e3be' },
+  { dx: -4.7, y: 1.15, z: 0.58, size: 0.48, fore: '#f6d86e', hind: '#e6bc4a', spot: '#fff7d8' },
 ];
 
 /** Warm paper butterflies fluttering above the summer sunflowers, clear of the road and story. */
 export function addSummerButterflies(ctx: SceneryContext): void {
-  for (const spec of SPECS) {
+  for (const [index, spec] of SPECS.entries()) {
     const insect = ctx.detail('summer-butterfly', stopX(4) + spec.dx, spec.z, spec.size, spec.y);
 
     // Every body layer is centred on z = 0 so both flight directions show the same details.
@@ -65,6 +65,9 @@ export function addSummerButterflies(ctx: SceneryContext): void {
         );
         wing.group.userData.wingSide = side;
         wing.group.userData.wingPair = pair;
+        wing.group.userData.butterfly = index;
+        // One beat phase per insect, so the left and right wings move together.
+        wing.group.userData.butterflyPhase = index * 1.7;
 
         wing.shape(fore ? FOREWING : HINDWING, fore ? spec.fore : spec.hind, 0, 0, -0.004, undefined, 0.008);
         wing.oval(
@@ -77,10 +80,10 @@ export function addSummerButterflies(ctx: SceneryContext): void {
           undefined,
           0.01,
         );
-        ctx.animate(wing.group, 'dragonfly-wing');
+        ctx.animate(wing.group, 'butterfly-wing');
       }
     }
 
-    ctx.animate(insect.group, 'dragonfly');
+    ctx.animate(insect.group, 'butterfly');
   }
 }

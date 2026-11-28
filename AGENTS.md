@@ -258,6 +258,22 @@ MUST NOT import `world/` or `ui/`.
   three use one verb set and one argument order. Do not add a second shape
   API, share a batch between nodes, or merge meshes after the build.
   `build()` attaches one mesh per owner.
+- **Paper layering (z-fighting)**: Two painted layers at one depth fight for
+  the depth buffer. The fight shows as flicker, and a layer that starts inside
+  another shows an intersection line that moves with the animation. Give every
+  layer of one figure its own depth range, with a gap of at least 0.002 world
+  units between neighbours. Never put two layers at the same range, and never
+  let a moving part start inside a static cut. Check the whole depth table of
+  the figure when you add a wing, a stripe, or an eye. The bees in
+  `animals/beehive.ts` are the reference: body, stripes, eye, and two wings,
+  each in its own band. Do not mask the fight with `polygonOffset`: the paper
+  needs a real layer order, and the gap stays correct in both renderers.
+- **Paired parts**: Give the two sides of one paired part one beat phase.
+  Store the shared phase in `userData` at build time. Separate phases make
+  the left and right wings move against each other.
+- **Part motion**: Match the motion to the animal. A butterfly flaps two
+  wings on one beat and drifts in a slow loop. Do not reuse the motion of
+  another animal because the part kind is close enough.
 - **Paper tessellation**: Cut small curved shapes at 8 segments and curves
   wider than `FINE_SIZE` (0.6 world units) at 12. `curveSegmentsForSize`
   in `paper-geometry.ts` owns the rule. Never write a segment count as a

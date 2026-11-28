@@ -17,14 +17,16 @@ function addPaperBee(parent: PaperDetail, x: number, y: number, z: number, facin
       '#3f3730',
       0,
       0,
-      0.022,
+      0.026,
       undefined,
-      0.01,
+      0.008,
     );
   }
   bee.oval(0.026, 0.026, '#2f2822', 0.048, 0.012, 0.026, undefined, 0.01);
-  bee.oval(0.08, 0.11, '#f7f4e9', -0.01, 0.068, -0.018, undefined, 0.01);
-  bee.oval(0.065, 0.095, '#ece8d8', 0.025, 0.062, 0.022, undefined, 0.01);
+  // Both wings sit behind the body in their own depth layers. A wing in front
+  // of the body cut through the stripes, and the cut moved with the float.
+  bee.oval(0.08, 0.11, '#f7f4e9', -0.025, 0.072, -0.034, undefined, 0.008);
+  bee.oval(0.065, 0.095, '#ece8d8', 0.03, 0.062, -0.02, undefined, 0.008);
   return bee;
 }
 

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { Interaction } from '../content/i18n';
 import { distantBirds } from './birds';
-import { dragonfly, dragonflyWing } from './dragonfly-motion';
+import { butterfly, butterflyWing } from './butterfly-motion';
 
 /**
  * Every moving part names one motion. The registry below binds the motion to
@@ -23,8 +23,8 @@ export const PART_KINDS = [
   'crab-step',
   'crab-claw',
   'distant-birds',
-  'dragonfly',
-  'dragonfly-wing',
+  'butterfly',
+  'butterfly-wing',
   'spin',
   'wave',
 ] as const;
@@ -192,8 +192,8 @@ const motions: Record<PartKind, PartMotion> = {
   'crab-step': crabStep,
   'crab-claw': crabClaw,
   'distant-birds': distantBirds,
-  dragonfly,
-  'dragonfly-wing': dragonflyWing,
+  butterfly,
+  'butterfly-wing': butterflyWing,
   spin,
   wave,
 };

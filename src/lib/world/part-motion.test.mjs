@@ -39,9 +39,9 @@ test('a still part stays out of the frame loop', () => {
   expect(isAnimated({ kind: 'sway' })).toBe(true);
 });
 
-test('a dragonfly faces its flight direction instead of sliding sideways', () => {
+test('a butterfly hovers near its flower without darting or flipping', () => {
   const mesh = new THREE.Group();
-  const apply = motionFor('dragonfly');
+  const apply = motionFor('butterfly');
   const part = {
     mesh,
     position: new THREE.Vector3(50, 1.5, 0),
@@ -49,28 +49,24 @@ test('a dragonfly faces its flight direction instead of sliding sideways', () =>
     scale: new THREE.Vector3(1, 1, 1),
     phase: 0,
     worldX: 50,
-    kind: 'dragonfly',
+    kind: 'butterfly',
     apply,
   };
   const frame = { time: 0, delta: 1 / 120, reduced: false, distance: 50 };
   const previous = new THREE.Vector3();
-  const velocity = new THREE.Vector3();
-  const forward = new THREE.Vector3();
-  let flights = 0;
-  for (let i = 0; i < 3600; i++) {
+  let maxStep = 0;
+  for (let i = 0; i < 2400; i++) {
     previous.copy(mesh.position);
     frame.time = i / 120;
     apply(part, frame);
-    if (i === 0) continue;
-    velocity.copy(mesh.position).sub(previous).multiplyScalar(120);
-    if (velocity.length() < 1) continue;
-    forward.set(1, 0, 0).applyQuaternion(mesh.quaternion);
-    // Compare the visible heading in the paper scene's XY plane.
-    forward.z = velocity.z = 0;
-    expect(forward.normalize().dot(velocity.normalize())).toBeGreaterThan(0.9);
-    flights++;
+    if (i > 0) maxStep = Math.max(maxStep, mesh.position.distanceTo(previous));
+    expect(Math.abs(mesh.position.x - part.position.x), 'stays near its flower').toBeLessThanOrEqual(0.5);
+    expect(Math.abs(mesh.position.y - part.position.y), 'stays near its flower').toBeLessThanOrEqual(0.2);
+    expect(Math.abs(mesh.position.z - part.position.z), 'stays near its flower').toBeLessThanOrEqual(0.1);
+    // The old dragonfly motion flipped the paper a full half-turn.
+    expect(Math.abs(mesh.rotation.y), 'turns the body instead of flipping').toBeLessThanOrEqual(0.25);
   }
-  expect(flights).toBeGreaterThan(30);
+  expect(maxStep, 'no dart between perches').toBeLessThan(0.02);
 });
 
 test('summer butterflies stay symmetric, clear of the story and road, and fade at season borders', () => {
@@ -110,8 +106,8 @@ test('summer butterflies stay symmetric, clear of the story and road, and fade a
   for (const detail of details) detail.build();
   root.updateMatrixWorld(true);
 
-  const bodies = parts.filter(part => part.kind === 'dragonfly');
-  const wings = parts.filter(part => part.kind === 'dragonfly-wing');
+  const bodies = parts.filter(part => part.kind === 'butterfly');
+  const wings = parts.filter(part => part.kind === 'butterfly-wing');
   expect(bodies).toHaveLength(3);
   expect(wings).toHaveLength(12);
 
@@ -135,10 +131,22 @@ test('summer butterflies stay symmetric, clear of the story and road, and fade a
     }
   }
 
-  // Wing beat animates in-plane and varies by part phase.
+  // Wing beat animates in-plane and varies by insect.
   const zAngles = wings.map(part => {
     part.apply(part, { time: 0.42, delta: 1 / 60, reduced: false, distance: stopX(4) });
     return part.mesh.rotation.z;
   });
   expect(new Set(zAngles.map(angle => angle.toFixed(4))).size).toBeGreaterThan(4);
+
+  // The two sides of one insect flap together: equal angles, opposite signs.
+  for (const insect of [0, 1, 2]) {
+    for (const pair of [-1, 1]) {
+      const sides = wings
+        .filter(wing => wing.mesh.userData.butterfly === insect && wing.mesh.userData.wingPair === pair)
+        .sort((a, b) => a.mesh.userData.wingSide - b.mesh.userData.wingSide);
+      expect(sides, `butterfly ${insect} pair ${pair}`).toHaveLength(2);
+      for (const wing of sides) wing.apply(wing, { time: 0.42, delta: 1 / 60, reduced: false, distance: stopX(4) });
+      expect(sides[1].mesh.rotation.z, `butterfly ${insect} pair ${pair}`).toBeCloseTo(-sides[0].mesh.rotation.z, 10);
+    }
+  }
 });
