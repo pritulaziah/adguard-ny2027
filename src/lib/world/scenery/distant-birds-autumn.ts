@@ -1,4 +1,5 @@
-import { FlockFlight, type FlightGroup } from '../birds';
+import { FlockFlight } from '../birds/flock-flight';
+import type { FlightGroup } from '../birds/flight-group';
 import { TRACK_LENGTH, stopX } from '../route';
 import { SEASON_BORDERS } from '../seasons';
 import { buildMembers, soar } from './distant-birds-flights';

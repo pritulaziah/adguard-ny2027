@@ -13,10 +13,10 @@ const SNAP_SQUARED = SNAP_EPSILON * SNAP_EPSILON;
 export class CameraRig {
   readonly cameraX: ScalarUniform = createScalarUniform(0);
   readonly background = new THREE.Color(WALL_RAMP.base);
-  readonly desiredPosition = new THREE.Vector3();
   /** Tangent of the half vertical field of view; the route uses it for the exit view. */
   halfViewTan = Math.tan(THREE.MathUtils.degToRad(55 / 2));
   portrait = false;
+  private readonly desiredPosition = new THREE.Vector3();
   private viewDistance = 8.35;
   private look = new THREE.Vector3();
   private desiredLook = new THREE.Vector3();
@@ -31,7 +31,7 @@ export class CameraRig {
 
   resize(width: number, height: number): void {
     this.portrait = width / height < 0.85;
-    // Threlte owns the drawing buffer size. Only keep the projection in step.
+    // Stage sizes the drawing buffer. The rig only keeps the projection in step.
     if (this.camera.aspect !== width / height) {
       this.camera.aspect = width / height;
       this.camera.updateProjectionMatrix();
@@ -51,6 +51,11 @@ export class CameraRig {
 
   setPointer(x: number, y: number): void {
     this.pointer.set(x, y);
+  }
+
+  /** How far the camera still is from the frame it is easing toward. */
+  distanceToTarget(): number {
+    return this.camera.position.distanceTo(this.desiredPosition);
   }
 
   update(delta: number, immediate: boolean, distance: number, speed: number): void {

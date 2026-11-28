@@ -215,7 +215,7 @@ export class YearWorld {
     return this.sparks.update(this.motion.distance, this.rig.portrait);
   }
 
-  // Threlte calls this task every frame, before it renders the scene.
+  // Stage calls this task every frame, before it renders the scene.
   tick = (delta: number): void => {
     if (this.phase.stopped) return;
     if (this.overlay.story) return;
@@ -249,13 +249,7 @@ export class YearWorld {
         );
       }
 
-      const settledNow = this.settle.update(
-        step,
-        this.camera,
-        this.rig.desiredPosition,
-        this.motion.moving,
-        state.cameraSettled,
-      );
+      const settledNow = this.settle.update(step, this.rig.distanceToTarget(), this.motion.moving, state.cameraSettled);
       if (settledNow) this.journey.update(s => ({ ...s, cameraSettled: true }));
 
       const departureOffset = this.finale.update(

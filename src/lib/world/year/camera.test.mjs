@@ -13,11 +13,12 @@ test('a camera that is already close lands exactly on its target', () => {
   const { camera, rig } = setup();
   rig.update(1, true, 5, 0);
 
-  const target = rig.desiredPosition.clone();
+  // An immediate update lands the camera on the frame the rig asked for.
+  const target = camera.position.clone();
   camera.position.copy(target).add(new THREE.Vector3(0.0005, 0, 0));
   rig.update(1 / 60, false, 5, 0);
 
-  expect(rig.desiredPosition.equals(target)).toBe(true);
+  expect(rig.distanceToTarget()).toBe(0);
   expect(camera.position.equals(target)).toBe(true);
 });
 
@@ -27,7 +28,7 @@ test('the camera settles exactly instead of approaching forever', () => {
   rig.setPointer(0.6, -0.3);
 
   for (let frame = 0; frame < 200; frame++) rig.update(1 / 60, false, 0, 0);
-  expect(camera.position.equals(rig.desiredPosition)).toBe(true);
+  expect(rig.distanceToTarget()).toBe(0);
 
   const x = camera.position.x;
   rig.update(1 / 60, false, 0, 0);

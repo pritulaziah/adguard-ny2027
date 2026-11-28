@@ -1,7 +1,7 @@
 import { expect, test, vi } from 'vitest';
 import * as THREE from 'three';
 import { addDistantBirds } from './scenery/distant-birds.ts';
-import { Wingbeat } from './birds/index.ts';
+import { Wingbeat } from './birds/wingbeat.ts';
 import { createPaperScenery } from './scenery/index.ts';
 import { PaperAssets } from './paper-assets.ts';
 import { createScalarUniform } from './paper-materials.ts';

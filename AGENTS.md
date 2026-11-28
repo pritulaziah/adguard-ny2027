@@ -347,6 +347,11 @@ MUST NOT import `world/` or `ui/`.
 - **Owned resources**: A system that owns a GPU buffer or needs its own
   teardown gets a class with `update` and `destroy`. A one-shot builder
   stays a function.
+- **Owned state**: A class exposes its state through getters and changes it only
+  through its own commands. Do not hand out a field for a caller to write, such
+  as a motion target or a camera frame: add a command (`seek`) instead, and
+  expose the measurement a caller needs (`distanceToTarget`) instead of the
+  vector behind it. Do not keep one value twice in one record.
 - **Helper placement**: A helper with one caller stays a local function or
   a private method. When a second module needs the same helper, move it to
   a shared module. Do not copy it.
@@ -356,7 +361,8 @@ MUST NOT import `world/` or `ui/`.
   such as a font or a design prompt, can stay.
 - **Imports**: Use relative paths. No path aliases exist. Explicit `.ts`
   extensions are allowed (`allowImportingTsExtensions`). Tests use the
-  explicit `.ts` extension.
+  explicit `.ts` extension. Import the module that owns a symbol. Do not add
+  `export *` directory barrels: they hide the real dependencies of a file.
 - **Documentation**: Add a short doc comment to an exported function or
   constant when the name does not give the full rule. Explain a
   non-obvious constraint (frame cost, GPU lifetime, browser guard), not

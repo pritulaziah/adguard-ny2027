@@ -52,7 +52,7 @@ function settle(motion) {
 }
 
 function reachFinalHandoff(motion) {
-  motion.distance = motion.target = JOURNEY_END - 1.6;
+  motion.seek(JOURNEY_END - 1.6);
   motion.scroll(1.6);
   for (let frame = 0; frame < 900 && !motion.committedToFinale; frame++) motion.step(1 / 60);
   expect(motion.committedToFinale).toBe(true);
@@ -68,8 +68,7 @@ test('the final target alone does not start the handoff', () => {
   expect(motion.scroll(-1)).toBe(true);
 
   // Visitors can also stop near the destination without choosing the final leg.
-  motion.distance = motion.target = JOURNEY_END - 0.1;
-  motion.moving = false;
+  motion.seek(JOURNEY_END - 0.1);
   expect(motion.committedToFinale).toBe(false);
   expect(motion.scroll(-1)).toBe(true);
 });

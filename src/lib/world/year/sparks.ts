@@ -11,7 +11,7 @@ interface Spark {
   button: HTMLButtonElement;
   anchor: THREE.Object3D;
   local: THREE.Vector3;
-  x: number;
+  /** World position of the mark; its x also decides when the mark hides. */
   position: THREE.Vector3;
   expanded: boolean;
 }
@@ -84,7 +84,7 @@ export class SparkLayer {
     const world = local.clone().applyMatrix4(anchor.matrixWorld);
     sprite.position.copy(world);
     this.cssScene.add(sprite);
-    this.sparks.push({ key, object: sprite, button, anchor, local, x: world.x, position: world, expanded: false });
+    this.sparks.push({ key, object: sprite, button, anchor, local, position: world, expanded: false });
   }
 
   toggle(key: Interaction): void {
@@ -144,7 +144,7 @@ export class SparkLayer {
         changed = true;
       }
       // The marks stay visible while the vehicle moves; only distance hides them.
-      const visible = Math.abs(spark.x - distance) < 5.6;
+      const visible = Math.abs(spark.position.x - distance) < 5.6;
       if (spark.object.visible !== visible) {
         spark.object.visible = visible;
         spark.button.inert = !visible;

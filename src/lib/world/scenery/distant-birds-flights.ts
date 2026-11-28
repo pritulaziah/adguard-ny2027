@@ -1,4 +1,6 @@
-import { SoarFlight, type DistantBirdMember, type FlightGroup, type SoarFlightOptions } from '../birds';
+import type { FlightGroup } from '../birds/flight-group';
+import { SoarFlight, type SoarFlightOptions } from '../birds/soar-flight';
+import type { DistantBirdMember } from '../birds/types';
 import { stopX } from '../route';
 
 export interface MemberInput {

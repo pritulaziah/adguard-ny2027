@@ -7,7 +7,7 @@ import { GROUND_RAMP } from '../seasons';
 import { Beehive, Bird, Bunny, Cat, Cow, Deer, Fox, Hedgehog, Owl, PondWithFrog, Snowman, Squirrel } from '../animals';
 import { isAnimated, motionFor, type PaperPart } from '../part-motion';
 import type { SceneryContext } from '../scene-context';
-import type { DistantBirdSeason } from '../birds';
+import type { DistantBirdSeason } from '../birds/distant-bird-season';
 import { addAutumnUndergrowth } from './autumn';
 import { addBroadTree } from './broad-tree';
 import { addFinaleTree } from './finale-tree';

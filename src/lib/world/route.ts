@@ -66,57 +66,81 @@ export function stopIndexAt(distance: number): number {
  * Free scrolling. Input moves a target, the vehicle eases toward it and stops
  * where the reader left it: no magnetic snapping, no automatic legs.
  * The final approach hands control to the departing van and ends route input.
+ * The state is read through getters; only `scroll`, `step`, `seek`, and `reset`
+ * move it, so no caller can leave the journey in an impossible position.
  */
 export class JourneyMotion {
-  distance = 0;
-  target = 0;
-  speed = 0;
-  moving = false;
+  private current = 0;
+  private destination = 0;
+  private currentSpeed = 0;
+  private inMotion = false;
+
+  get distance(): number {
+    return this.current;
+  }
+
+  get target(): number {
+    return this.destination;
+  }
+
+  get speed(): number {
+    return this.currentSpeed;
+  }
+
+  get moving(): boolean {
+    return this.inMotion;
+  }
 
   get finished(): boolean {
-    return this.distance >= JOURNEY_END;
+    return this.current >= JOURNEY_END;
   }
 
   get committedToFinale(): boolean {
-    return this.target >= JOURNEY_END && this.distance >= JOURNEY_END - FINALE_HANDOFF;
+    return this.destination >= JOURNEY_END && this.current >= JOURNEY_END - FINALE_HANDOFF;
   }
 
   scroll(deltaUnits: number): boolean {
     if (this.committedToFinale || this.finished || !Number.isFinite(deltaUnits) || Math.abs(deltaUnits) < 1e-5)
       return false;
-    const next = clampDistance(this.target + deltaUnits);
-    if (Math.abs(next - this.target) < 1e-6) return false;
-    this.target = next;
-    this.moving = true;
+    const next = clampDistance(this.destination + deltaUnits);
+    if (Math.abs(next - this.destination) < 1e-6) return false;
+    this.destination = next;
+    this.inMotion = true;
     return true;
   }
 
   /** Advances the vehicle toward the target. Returns true on the frame it comes to rest. */
   step(delta: number): boolean {
     const dt = Math.max(delta, 0);
-    if (dt === 0 || !this.moving) {
-      this.speed = 0;
+    if (dt === 0 || !this.inMotion) {
+      this.currentSpeed = 0;
       return false;
     }
 
-    const previous = this.distance;
-    this.distance += (this.target - this.distance) * (1 - Math.exp(-dt * FOLLOW_RATE));
+    const previous = this.current;
+    this.current += (this.destination - this.current) * (1 - Math.exp(-dt * FOLLOW_RATE));
 
-    if (Math.abs(this.target - this.distance) < REST) {
-      this.distance = this.target;
-      this.speed = 0;
-      this.moving = false;
+    if (Math.abs(this.destination - this.current) < REST) {
+      this.current = this.destination;
+      this.currentSpeed = 0;
+      this.inMotion = false;
       return true;
     }
 
-    this.speed = (this.distance - previous) / dt;
+    this.currentSpeed = (this.current - previous) / dt;
     return false;
   }
 
+  /** Places the journey at rest on the route, as if the reader had arrived there. */
+  seek(distance: number): void {
+    const at = clampDistance(distance);
+    this.current = at;
+    this.destination = at;
+    this.currentSpeed = 0;
+    this.inMotion = false;
+  }
+
   reset(): void {
-    this.distance = 0;
-    this.target = 0;
-    this.speed = 0;
-    this.moving = false;
+    this.seek(0);
   }
 }

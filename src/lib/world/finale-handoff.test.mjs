@@ -12,7 +12,7 @@ test.each([30, 60, 120])('the retro van continues through the finale handoff at 
   const departure = new FinaleDeparture();
   const van = scene.getObjectByName('paper-retro-van');
   const delta = 1 / hz;
-  motion.distance = motion.target = JOURNEY_END - 1.6;
+  motion.seek(JOURNEY_END - 1.6);
   fleet.update(motion.distance, delta, 0, false);
   let previousX = van.position.x;
   let nearStop = 0;

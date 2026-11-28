@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { Interaction } from '../content/i18n';
-import { distantBirds } from './birds';
+import { distantBirds } from './birds/distant-birds';
 import { butterfly, butterflyWing } from './butterfly-motion';
 
 /**
