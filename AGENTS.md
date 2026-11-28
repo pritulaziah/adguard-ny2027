@@ -257,6 +257,11 @@ MUST NOT import `world/` or `ui/`.
   literal at a call site: compute it from the size, so a large ellipse
   never turns into a visible polygon. Keep the unit oval templates keyed by
   depth and segment count.
+- **Summer limits**: `SUMMER_START` and `SUMMER_END` live in `route.ts`.
+  `routeDistance` adds `SUMMER_EXTENSION` between them. `seasons.ts` builds
+  the summer borders with `routeDistance(SUMMER_START)` and
+  `routeDistance(SUMMER_END)`. Do not write the stop multipliers again in a
+  season border, or the weather band and the bridge move apart.
 - **Summer water**: Keep the river in `scenery/summer/distant-river.ts`
   flat on the meadow floor, narrow, and winding from behind the near
   ridge through the summer bridge arch. Do not add a separate raised

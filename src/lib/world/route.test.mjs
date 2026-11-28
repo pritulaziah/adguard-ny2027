@@ -2,7 +2,9 @@ import { expect, test } from 'vitest';
 import {
   JourneyMotion,
   STOP_COUNT,
+  SUMMER_END,
   SUMMER_EXTENSION,
+  SUMMER_START,
   routeDistance,
   routeProgress,
   stopIndexAt,
@@ -237,9 +239,11 @@ test('each stop sits inside its named season', () => {
 });
 
 test('season borders follow the extended summer route', () => {
+  close(SUMMER_START, 3.5 * STOP_SPACING);
+  close(SUMMER_END, 4.5 * STOP_SPACING);
   close(SEASON_BORDERS.spring, routeDistance(1.5 * STOP_SPACING));
-  close(SEASON_BORDERS.summer, routeDistance(3.5 * STOP_SPACING));
-  close(SEASON_BORDERS.autumn, routeDistance(4.5 * STOP_SPACING));
+  close(SEASON_BORDERS.summer, routeDistance(SUMMER_START));
+  close(SEASON_BORDERS.autumn, routeDistance(SUMMER_END));
   close(SEASON_BORDERS.winterEnd, routeDistance(6.5 * STOP_SPACING));
 });
 

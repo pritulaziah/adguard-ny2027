@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { STRETCH, STOP_SPACING, TRACK_LENGTH, routeDistance } from './route.ts';
+import { STRETCH, STOP_SPACING, SUMMER_END, SUMMER_START, TRACK_LENGTH, routeDistance } from './route.ts';
 
 export type SeasonId = 'winter-start' | 'spring' | 'summer' | 'autumn' | 'winter-end';
 
@@ -24,8 +24,8 @@ const scale = (ramp: SeasonalRamp): SeasonalRamp => ({
 
 export const SEASON_BORDERS = {
   spring: routeDistance(1.5 * STOP_SPACING),
-  summer: routeDistance(3.5 * STOP_SPACING),
-  autumn: routeDistance(4.5 * STOP_SPACING),
+  summer: routeDistance(SUMMER_START),
+  autumn: routeDistance(SUMMER_END),
   winterEnd: routeDistance(6.5 * STOP_SPACING),
 } as const;
 

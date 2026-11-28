@@ -4,8 +4,13 @@ export const STOP_COUNT = 7;
 export const STOP_SPACING = 11 * STRETCH;
 /** Additional river distance, inserted only inside the summer section. */
 export const SUMMER_EXTENSION = 3;
-const SUMMER_START = 3.5 * STOP_SPACING;
-const SUMMER_END = 4.5 * STOP_SPACING;
+/**
+ * The summer limits in the shorter route units. `routeDistance` adds
+ * `SUMMER_EXTENSION` between them. `seasons.ts` builds the summer borders from
+ * these limits, so the weather band, the stream, and the bridge cannot drift.
+ */
+export const SUMMER_START = 3.5 * STOP_SPACING;
+export const SUMMER_END = 4.5 * STOP_SPACING;
 
 /** Convert the original route distance to the longer summer route. */
 export function routeDistance(distance: number): number {
