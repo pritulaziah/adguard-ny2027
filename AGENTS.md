@@ -271,6 +271,11 @@ MUST NOT import `world/` or `ui/`.
   it from the build state, the finale commitment, and `OverlayState.open`. Do
   not subscribe an input class to a content store: the block must stay
   testable without Svelte.
+- **World lifecycle**: `new YearWorld(...)` only wires its objects. `start()`
+  begins the build and resolves `true` once the world is live; `stop()` releases
+  everything once and cannot be undone. Keep the phase in `WorldPhase` instead of
+  a `ready`/`disposed` pair, and never start async work from a constructor: a
+  caller that cannot tell when loading began cannot stop it.
 - **World composition**: `YearWorld` is a composition root. A concern with
   its own state gets its own module, as `CameraSettle`, `Discoveries`,
   `OverlayState`, and `FinaleStage` do. Do not mirror the journey store in a

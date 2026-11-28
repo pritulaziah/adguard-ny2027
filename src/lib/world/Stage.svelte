@@ -58,13 +58,13 @@
     observer.observe(host);
     size();
 
-    const start = (): void => {
+    const run = (): void => {
       if (stopped || blocked || document.hidden || !loaded) return;
       last = performance.now();
       renderer.setAnimationLoop(frame);
     };
 
-    const stop = (): void => {
+    const halt = (): void => {
       renderer.setAnimationLoop(null);
     };
 
@@ -80,16 +80,16 @@
       const next = !!get(openStoryId) || !!get(controlsHelpOpen);
       if (next === blocked) return;
       blocked = next;
-      if (blocked) stop();
-      else start();
+      if (blocked) halt();
+      else run();
     };
     const unsubscribeStory = openStoryId.subscribe(syncBlocked);
     const unsubscribeHelp = controlsHelpOpen.subscribe(syncBlocked);
 
     // A hidden tab must not keep the GPU busy.
     const onVisibility = (): void => {
-      if (document.hidden) stop();
-      else start();
+      if (document.hidden) halt();
+      else run();
     };
     document.addEventListener('visibilitychange', onVisibility);
 
@@ -104,10 +104,10 @@
         // Render only after the world is fully built and its shaders are ready.
         // Drawing during the build would compile every pipeline on a half-built
         // scene and stall the loading screen.
-        void created.loaded.then(() => {
-          if (stopped || world !== created) return;
+        void created.start().then(live => {
+          if (!live || stopped) return;
           loaded = true;
-          start();
+          run();
         });
         await init;
         if (stopped) return;
@@ -131,11 +131,10 @@
         }
       } catch (cause) {
         console.error(cause);
-        renderer.setAnimationLoop(null);
-        // A teardown clears `world`; then the world is already destroyed and no
-        // error state belongs to a page that is gone.
-        if (world === created) {
-          created?.destroy();
+        halt();
+        // A teardown sets `stopped`; an error state belongs only to a live page.
+        if (!stopped) {
+          created?.stop();
           world = null;
           onerror('webglError');
         }
@@ -144,12 +143,12 @@
 
     cleanup = (): void => {
       stopped = true;
-      renderer.setAnimationLoop(null);
+      halt();
       unsubscribeStory();
       unsubscribeHelp();
       document.removeEventListener('visibilitychange', onVisibility);
       observer.disconnect();
-      world?.destroy();
+      world?.stop();
       world = null;
       renderer.dispose();
       canvas.remove();

@@ -7,7 +7,6 @@ import { needsMotionStart, type JourneyStore } from './journey-state';
 import { PaperAssets } from './paper-assets';
 import { createPaperScenery, type PaperSet } from './scenery';
 import { SeasonalFleet } from './vehicles';
-import type { MotionFrame } from './part-motion';
 import { JourneyMotion, stopIndexAt } from './route';
 import { runBuildSteps } from './year/build-steps';
 import { CameraRig } from './year/camera';
@@ -23,9 +22,8 @@ import { StoryLayer } from './year/stories';
 import { createWalls } from './year/walls';
 import { WeatherLayer } from './year/weather';
 import { disposeSceneResources } from './year/dispose-scene';
-
-// Moving parts farther than this from the camera cannot be seen; skip their math.
-const MOTION_SPAN = 13;
+import { PartFrames } from './year/part-frames';
+import { WorldPhase } from './year/world-phase';
 
 export interface WorldHost {
   renderer: WebGPURenderer;
@@ -40,9 +38,6 @@ export class YearWorld {
   readonly scene: THREE.Scene;
   readonly camera: THREE.PerspectiveCamera;
   readonly motion = new JourneyMotion();
-  /** Resolves once the world is built and the first frame is drawn. */
-  readonly loaded: Promise<void>;
-  private resolveLoaded!: () => void;
   private renderer: WebGPURenderer;
   private css: CssLayer;
   private journey: JourneyStore;
@@ -61,11 +56,12 @@ export class YearWorld {
   private sparks: SparkLayer;
   private input: WorldInput;
   private time = 0;
-  private ready = false;
-  private disposed = false;
+  /** One lifecycle for the whole world, instead of a ready and a disposed flag. */
+  private readonly phase = new WorldPhase();
+  private started: Promise<boolean> | null = null;
+  private readonly partFrames = new PartFrames();
   private reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   private observer: ResizeObserver;
-  private frame: MotionFrame = { time: 0, delta: 0, reduced: false, distance: 0 };
 
   constructor(host: WorldHost) {
     this.scene = host.scene;
@@ -73,9 +69,6 @@ export class YearWorld {
     this.renderer = host.renderer;
     this.journey = host.journey;
     this.onerror = host.onerror;
-    this.loaded = new Promise<void>(resolve => {
-      this.resolveLoaded = resolve;
-    });
     this.css = new CssLayer(host.layer);
     this.rig = new CameraRig(host.camera, host.renderer, this.reduced);
     this.scene.background = this.rig.background;
@@ -90,28 +83,44 @@ export class YearWorld {
       canScroll: () => this.canScroll(),
     });
     this.observer = new ResizeObserver(this.resize);
+  }
+
+  /**
+   * Begins the build and starts listening. Resolves true once the world is live,
+   * false when the build was stopped or failed; a failure reports through
+   * `onerror`. A second call returns the same promise.
+   */
+  start(): Promise<boolean> {
+    this.started ??= this.begin();
+    return this.started;
+  }
+
+  private async begin(): Promise<boolean> {
+    if (!this.phase.begin()) return false;
     this.observer.observe(this.renderer.domElement);
     this.input.bind();
     this.resize();
     this.rig.update(1, true, 0, 0);
-    void this.load().catch(error => {
-      if (!this.disposed) {
-        console.error('The paper world could not load.', error);
-        this.onerror();
-      }
-    });
+    try {
+      return await this.load();
+    } catch (cause) {
+      if (this.phase.stopped) return false;
+      console.error('The paper world could not load.', cause);
+      this.onerror();
+      return false;
+    }
   }
 
   /** One decision for every input path: the route is live and no overlay covers it. */
   private canScroll(): boolean {
-    return this.ready && !this.disposed && !this.motion.committedToFinale && !this.overlay.open;
+    return this.phase.live && !this.motion.committedToFinale && !this.overlay.open;
   }
 
-  private async load(): Promise<void> {
+  private async load(): Promise<boolean> {
     // Fonts and world geometry load side by side.
     const fonts = document.fonts.ready;
 
-    // A teardown can run during any await, and `runBuildSteps` then stops the
+    // A stop can run during any await, and `runBuildSteps` then stops the
     // sequence before the next step allocates a layer or a buffer.
     const finished = await runBuildSteps(
       [
@@ -153,11 +162,10 @@ export class YearWorld {
           await precompileRoute(this.renderer, this.scene, this.camera);
         },
       ],
-      () => this.disposed,
+      () => this.phase.stopped,
     );
-    if (!finished) return;
+    if (!finished) return false;
 
-    this.ready = true;
     this.rig.update(1, true, 0, 0);
     this.updateLayers();
     this.css.render(this.camera, true);
@@ -165,7 +173,7 @@ export class YearWorld {
     // happens here, so the reveal shows a finished frame instead of a stall.
     this.renderer.render(this.scene, this.camera);
     this.journey.update(s => ({ ...s, ready: true, cameraSettled: true }));
-    this.resolveLoaded();
+    return this.phase.markLive();
   }
 
   private discover(id: Interaction): void {
@@ -207,31 +215,14 @@ export class YearWorld {
     return this.sparks.update(this.motion.distance, this.rig.portrait);
   }
 
-  private animateParts(delta: number): void {
-    if (!this.paper) return;
-    const frame = this.frame;
-    frame.time = this.time;
-    frame.delta = delta;
-    frame.reduced = this.reduced;
-    frame.distance = this.motion.distance;
-    frame.speed = this.motion.speed;
-
-    // The motion was bound to each part at build time, so this loop has no
-    // branch on the part kind. Parts outside the view skip their math.
-    for (const part of this.paper.animated) {
-      if (Math.abs(part.worldX - frame.distance) > (part.span ?? MOTION_SPAN)) continue;
-      part.apply(part, frame);
-    }
-  }
-
   // Threlte calls this task every frame, before it renders the scene.
   tick = (delta: number): void => {
-    if (this.disposed) return;
+    if (this.phase.stopped) return;
     if (this.overlay.story) return;
     const step = Math.min(delta, 0.05);
     this.time += step;
     let layersChanged = false;
-    if (this.ready) {
+    if (this.phase.live) {
       // One read of the store per frame, so the frame never keeps a second copy.
       const state = get(this.journey);
       this.input.update(step);
@@ -247,7 +238,16 @@ export class YearWorld {
 
       this.rig.update(step, false, this.motion.distance, this.motion.speed);
       this.weather.update(this.camera);
-      this.animateParts(step);
+      if (this.paper) {
+        this.partFrames.update(
+          this.paper.animated,
+          this.time,
+          step,
+          this.reduced,
+          this.motion.distance,
+          this.motion.speed,
+        );
+      }
 
       const settledNow = this.settle.update(
         step,
@@ -272,10 +272,10 @@ export class YearWorld {
     this.css.render(this.camera, layersChanged);
   };
 
-  destroy(): void {
+  /** Stops the world and releases every resource. A second call does nothing. */
+  stop(): void {
+    if (!this.phase.stop()) return;
     objectFact.set(null);
-    this.disposed = true;
-    this.resolveLoaded();
     this.observer.disconnect();
     this.overlay.destroy();
     this.input.unbind();
