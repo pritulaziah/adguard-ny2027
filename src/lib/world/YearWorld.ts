@@ -31,6 +31,8 @@ export interface WorldHost {
   camera: THREE.PerspectiveCamera;
   layer: HTMLDivElement;
   journey: JourneyStore;
+  /** Owned by the shell, which also pauses the frame loop for it. */
+  overlay: OverlayState;
   onerror: () => void;
 }
 
@@ -47,7 +49,7 @@ export class YearWorld {
   private paper: PaperSet | null = null;
   private fleet: SeasonalFleet | null = null;
   private readonly weather: WeatherLayer;
-  /** Created last in the constructor, so a failed build subscribes to nothing. */
+  /** The shell owns the subscriptions; the world only reads the state. */
   private readonly overlay: OverlayState;
   private readonly settle = new CameraSettle();
   private readonly discoveries = new Discoveries();
@@ -69,6 +71,7 @@ export class YearWorld {
     this.camera = host.camera;
     this.renderer = host.renderer;
     this.journey = host.journey;
+    this.overlay = host.overlay;
     this.onerror = host.onerror;
     this.css = new CssLayer(host.layer);
     this.rig = new CameraRig(host.camera, host.renderer, this.reduced);
@@ -84,8 +87,6 @@ export class YearWorld {
       canScroll: () => this.canScroll(),
     });
     this.observer = new ResizeObserver(this.resize);
-    // Last line of the wiring: a throw above leaves no store subscription behind.
-    this.overlay = new OverlayState();
   }
 
   /**
@@ -274,7 +275,6 @@ export class YearWorld {
     if (!this.phase.stop()) return;
     objectFact.set(null);
     this.observer.disconnect();
-    this.overlay.destroy();
     this.input.unbind();
     this.stories.destroy();
     this.sparks.destroy();

@@ -33,3 +33,23 @@ test('a destroyed overlay stops reading the stores', () => {
   openStoryId.set('cow');
   expect(overlay.open).toBe(false);
 });
+
+test('watch reports only a real change of the open flag', () => {
+  const overlay = new OverlayState();
+  const seen = [];
+  const unwatch = overlay.watch(() => seen.push(overlay.open));
+
+  openStoryId.set('cow');
+  openStoryId.set('cow');
+  controlsHelpOpen.set(true);
+  controlsHelpOpen.set(false);
+  openStoryId.set(null);
+
+  expect(seen).toEqual([true, false]);
+
+  unwatch();
+  openStoryId.set('fox');
+  expect(seen).toEqual([true, false]);
+
+  overlay.destroy();
+});

@@ -1,12 +1,10 @@
 <script lang="ts">
   import { onDestroy, onMount } from 'svelte';
-  import { get } from 'svelte/store';
   import { NoToneMapping, PerspectiveCamera, Scene, SRGBColorSpace } from 'three';
   import { WebGPUBackend, WebGPURenderer } from 'three/webgpu';
   import { YearWorld } from './YearWorld';
   import type { JourneyStore } from './journey-state';
-  import { openStoryId } from '../content/story-modal';
-  import { controlsHelpOpen } from '../content/controls-help';
+  import { OverlayState } from './year/overlay-state';
 
   let {
     layer,
@@ -75,16 +73,17 @@
       renderer.render(scene, camera);
     };
 
-    // A dialog pauses the loop, so the closed world costs nothing.
+    // A dialog pauses the loop, so the closed world costs nothing. The overlay
+    // state owns both store subscriptions, and the world reads the same object.
+    const overlay = new OverlayState();
     const syncBlocked = (): void => {
-      const next = !!get(openStoryId) || !!get(controlsHelpOpen);
-      if (next === blocked) return;
-      blocked = next;
+      if (overlay.open === blocked) return;
+      blocked = overlay.open;
       if (blocked) halt();
       else run();
     };
-    const unsubscribeStory = openStoryId.subscribe(syncBlocked);
-    const unsubscribeHelp = controlsHelpOpen.subscribe(syncBlocked);
+    const unwatchOverlay = overlay.watch(syncBlocked);
+    syncBlocked();
 
     // A hidden tab must not keep the GPU busy.
     const onVisibility = (): void => {
@@ -99,7 +98,15 @@
       const init = renderer.init();
       let created: YearWorld | null = null;
       try {
-        created = new YearWorld({ renderer, scene, camera, layer, journey, onerror: () => onerror('loadError') });
+        created = new YearWorld({
+          renderer,
+          scene,
+          camera,
+          layer,
+          journey,
+          overlay,
+          onerror: () => onerror('loadError'),
+        });
         world = created;
         // Render only after the world is fully built and its shaders are ready.
         // Drawing during the build would compile every pipeline on a half-built
@@ -144,12 +151,12 @@
     cleanup = (): void => {
       stopped = true;
       halt();
-      unsubscribeStory();
-      unsubscribeHelp();
+      unwatchOverlay();
       document.removeEventListener('visibilitychange', onVisibility);
       observer.disconnect();
       world?.stop();
       world = null;
+      overlay.destroy();
       renderer.dispose();
       canvas.remove();
     };

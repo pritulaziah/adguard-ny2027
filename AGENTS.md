@@ -270,7 +270,8 @@ MUST NOT import `world/` or `ui/`.
   input path asks one injected `canScroll` predicate, and the world composes
   it from the build state, the finale commitment, and `OverlayState.open`. Do
   not subscribe an input class to a content store: the block must stay
-  testable without Svelte.
+  testable without Svelte. The shell owns `OverlayState`, passes it in
+  `WorldHost`, and disposes it; the world only reads it.
 - **World lifecycle**: `new YearWorld(...)` only wires its objects. `start()`
   begins the build and resolves `true` once the world is live; `stop()` releases
   everything once and cannot be undone. Keep the phase in `WorldPhase` instead of
