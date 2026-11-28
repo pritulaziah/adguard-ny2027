@@ -1,7 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { WorldInput, KEY_SPEED, KEY_STEP } from './input';
-import { controlsHelpOpen } from '../../content/controls-help';
-import { openStoryId } from '../../content/story-modal';
 
 let input: WorldInput;
 let distance: number;
@@ -31,8 +29,6 @@ beforeEach(() => {
 
 afterEach(() => {
   input.unbind();
-  controlsHelpOpen.set(false);
-  openStoryId.set(null);
   vi.unstubAllGlobals();
 });
 
@@ -64,20 +60,27 @@ test('a quick press moves a small distance and simultaneous arrows do not keep m
   expect(distance).toBe(previous);
 });
 
-test.each(['help', 'story', 'blur', 'visibility', 'disabled'])('%s clears held arrows', reason => {
+test.each(['predicate', 'blur', 'visibility'])('%s clears held arrows', reason => {
   key('keydown', 'ArrowRight');
-  if (reason === 'help') controlsHelpOpen.set(true);
-  if (reason === 'story') openStoryId.set('test-story');
+  if (reason === 'predicate') canScroll = false;
   if (reason === 'blur') window.dispatchEvent(new Event('blur'));
   if (reason === 'visibility') document.dispatchEvent(new Event('visibilitychange'));
-  if (reason === 'disabled') canScroll = false;
   input.update(0.05);
   expect(distance).toBe(KEY_STEP);
-  controlsHelpOpen.set(false);
-  openStoryId.set(null);
   canScroll = true;
   input.update(0.05);
   expect(distance).toBe(KEY_STEP);
+});
+
+test('a closed route takes no wheel, touch, or arrow input and leaves the event alone', () => {
+  canScroll = false;
+  const wheel = new Event('wheel', { cancelable: true });
+  Object.assign(wheel, { deltaY: 100, deltaX: 0, deltaMode: 0 });
+  window.dispatchEvent(wheel);
+  key('keydown', 'ArrowRight');
+
+  expect(distance).toBe(0);
+  expect(wheel.defaultPrevented).toBe(false);
 });
 
 test('modifiers and focused controls keep their keyboard behavior', () => {
@@ -89,13 +92,4 @@ test('modifiers and focused controls keep their keyboard behavior', () => {
   input.update(0.05);
   expect(distance).toBe(0);
   expect(event.defaultPrevented).toBe(false);
-});
-
-test('help leaves wheel events available to the dialog', () => {
-  controlsHelpOpen.set(true);
-  const wheel = new Event('wheel', { cancelable: true });
-  Object.assign(wheel, { deltaY: 100, deltaX: 0, deltaMode: 0 });
-  window.dispatchEvent(wheel);
-  expect(distance).toBe(0);
-  expect(wheel.defaultPrevented).toBe(false);
 });

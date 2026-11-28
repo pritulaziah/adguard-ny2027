@@ -75,7 +75,7 @@ year without a long list of release notes.
 │           ├── finale.ts       # Finale layout and mascot positions
 │           ├── paper-*.ts      # Shared paper assets, material, geometry, batching, shape tree nodes
 │           ├── birds/          # Sky bird classes: wingbeat, flights, season group
-│           ├── year/           # Camera, input, build steps, stories, weather/, sparks, CSS
+│           ├── year/           # Camera, input, build steps, stories, weather/, sparks, CSS, overlays, finale stage
 │           ├── scenery/        # Season builders: meadow, summer bridge and stream, ridges, sky, mascots
 │           ├── animals/        # PaperAnimal classes and shared helpers
 │           └── vehicles/       # Retro van, roof cargo, wheels, exhaust, snow trail
@@ -260,6 +260,22 @@ MUST NOT import `world/` or `ui/`.
   geometry cache as a member of `PaperAssets`, never as module-level mutable
   state and never as another call in `YearWorld.destroy`. Two worlds must be
   able to hold their own assets at once.
+- **Figure lifecycle**: `PaperAnimal` paints its figure from the base
+  constructor and holds the detail, so a figure cannot be painted twice or
+  left half painted. An animal MUST NOT declare instance fields: `paint`
+  runs before a subclass field initializer. Pass the value to `super`, add
+  paper through `canvas`, create parts with `part()`, and bind a motion with
+  `animate(part, …)`. Do not reach for the figure group from an animal.
+- **World input**: `WorldInput` owns the listeners and nothing else. Every
+  input path asks one injected `canScroll` predicate, and the world composes
+  it from the build state, the finale commitment, and `OverlayState.open`. Do
+  not subscribe an input class to a content store: the block must stay
+  testable without Svelte.
+- **World composition**: `YearWorld` is a composition root. A concern with
+  its own state gets its own module, as `CameraSettle`, `Discoveries`,
+  `OverlayState`, and `FinaleStage` do. Do not mirror the journey store in a
+  field: read it once per frame with `get(journey)` and write it only on a
+  transition.
 - **Paper shapes**: Add every paper shape through `PaperNode`. `PaperDetail`
   owns a mesh, `part()` returns a movable owner with its own mesh, and
   `child()` returns a `PaperGroup` whose shapes bake into its owner. All

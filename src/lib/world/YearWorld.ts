@@ -3,25 +3,25 @@ import type { WebGPURenderer } from 'three/webgpu';
 import { get } from 'svelte/store';
 import type { Interaction } from '../content/i18n';
 import { objectFact } from '../content/object-fact';
-import { openStoryId } from '../content/story-modal';
-import { needsMotionStart, type JourneyStore, type JourneyState } from './journey-state';
+import { needsMotionStart, type JourneyStore } from './journey-state';
 import { PaperAssets } from './paper-assets';
 import { createPaperScenery, type PaperSet } from './scenery';
 import { SeasonalFleet } from './vehicles';
 import type { MotionFrame } from './part-motion';
 import { JourneyMotion, stopIndexAt } from './route';
-import { FINALE_CAR_X } from './finale';
 import { runBuildSteps } from './year/build-steps';
 import { CameraRig } from './year/camera';
+import { CameraSettle } from './year/camera-settle';
 import { CssLayer } from './year/css-layer';
+import { Discoveries } from './year/discoveries';
+import { FinaleStage } from './year/finale-stage';
 import { WorldInput, STEP_LIMIT } from './year/input';
+import { OverlayState } from './year/overlay-state';
 import { precompileRoute } from './year/precompile';
 import { SparkLayer } from './year/sparks';
 import { StoryLayer } from './year/stories';
 import { createWalls } from './year/walls';
 import { WeatherLayer } from './year/weather';
-import { FinaleFireworks } from './year/fireworks';
-import { FinaleDeparture } from './year/finale-departure';
 import { disposeSceneResources } from './year/dispose-scene';
 
 // Moving parts farther than this from the camera cannot be seen; skip their math.
@@ -52,8 +52,10 @@ export class YearWorld {
   private paper: PaperSet | null = null;
   private fleet: SeasonalFleet | null = null;
   private readonly weather: WeatherLayer;
-  private fireworks: FinaleFireworks;
-  private departure = new FinaleDeparture();
+  private readonly overlay = new OverlayState();
+  private readonly settle = new CameraSettle();
+  private readonly discoveries = new Discoveries();
+  private readonly finale: FinaleStage;
   private rig: CameraRig;
   private stories: StoryLayer;
   private sparks: SparkLayer;
@@ -61,15 +63,9 @@ export class YearWorld {
   private time = 0;
   private ready = false;
   private disposed = false;
-  private settling = 0;
   private reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  private unsubscribe: () => void;
-  private state: JourneyState;
   private observer: ResizeObserver;
-  private found = new Set<string>();
   private frame: MotionFrame = { time: 0, delta: 0, reduced: false, distance: 0 };
-  private storyOpen = false;
-  private unsubscribeStory: () => void;
 
   constructor(host: WorldHost) {
     this.scene = host.scene;
@@ -80,13 +76,6 @@ export class YearWorld {
     this.loaded = new Promise<void>(resolve => {
       this.resolveLoaded = resolve;
     });
-    this.state = get(host.journey);
-    this.unsubscribe = host.journey.subscribe(state => {
-      this.state = state;
-    });
-    this.unsubscribeStory = openStoryId.subscribe(value => {
-      this.storyOpen = !!value;
-    });
     this.css = new CssLayer(host.layer);
     this.rig = new CameraRig(host.camera, host.renderer, this.reduced);
     this.scene.background = this.rig.background;
@@ -94,11 +83,11 @@ export class YearWorld {
     this.sparks = new SparkLayer(this.css.scene, host.camera);
     createWalls(this.assets, this.scene, this.rig.cameraX);
     this.weather = new WeatherLayer(this.scene, this.reduced);
-    this.fireworks = new FinaleFireworks(this.assets, this.scene, this.camera, this.reduced);
+    this.finale = new FinaleStage(this.assets, this.scene, this.camera, this.rig, this.reduced);
     this.input = new WorldInput({
       scrollBy: (units, limit) => this.scrollBy(units, limit),
       setPointer: (x, y) => this.rig.setPointer(x, y),
-      canScroll: () => this.ready && !this.disposed && !this.motion.committedToFinale,
+      canScroll: () => this.canScroll(),
     });
     this.observer = new ResizeObserver(this.resize);
     this.observer.observe(this.renderer.domElement);
@@ -111,6 +100,11 @@ export class YearWorld {
         this.onerror();
       }
     });
+  }
+
+  /** One decision for every input path: the route is live and no overlay covers it. */
+  private canScroll(): boolean {
+    return this.ready && !this.disposed && !this.motion.committedToFinale && !this.overlay.open;
   }
 
   private async load(): Promise<void> {
@@ -175,8 +169,7 @@ export class YearWorld {
   }
 
   private discover(id: Interaction): void {
-    this.found.add(id);
-    this.journey.update(s => ({ ...s, discoveries: this.found.size }));
+    this.journey.update(s => ({ ...s, discoveries: this.discoveries.add(id) }));
   }
 
   /** Stamps the click time on every part that reacts to this figure. */
@@ -195,7 +188,7 @@ export class YearWorld {
     this.css.resize(width, height);
     this.sparks.resize(width, height);
     this.stories.resize(this.rig.portrait);
-    this.settling = 0;
+    this.settle.reset();
   };
 
   private scrollBy(units: number, limit = STEP_LIMIT): void {
@@ -203,8 +196,10 @@ export class YearWorld {
     const limited = Math.max(-limit, Math.min(limit, units));
     if (!this.motion.scroll(limited)) return;
     this.sparks.closeFact();
-    this.settling = 0;
-    if (needsMotionStart(this.state)) this.journey.update(s => ({ ...s, moving: true, cameraSettled: false }));
+    this.settle.reset();
+    if (needsMotionStart(get(this.journey))) {
+      this.journey.update(s => ({ ...s, moving: true, cameraSettled: false }));
+    }
   }
 
   private updateLayers(): boolean {
@@ -232,19 +227,21 @@ export class YearWorld {
   // Threlte calls this task every frame, before it renders the scene.
   tick = (delta: number): void => {
     if (this.disposed) return;
-    if (this.storyOpen) return;
+    if (this.overlay.story) return;
     const step = Math.min(delta, 0.05);
     this.time += step;
     let layersChanged = false;
     if (this.ready) {
+      // One read of the store per frame, so the frame never keeps a second copy.
+      const state = get(this.journey);
       this.input.update(step);
       const arrived = this.motion.step(step);
       const liveStop = stopIndexAt(this.motion.distance);
 
       if (arrived) {
-        this.settling = 0;
+        this.settle.reset();
         this.journey.update(s => ({ ...s, stop: liveStop, moving: false }));
-      } else if (liveStop !== this.state.stop) {
+      } else if (liveStop !== state.stop) {
         this.journey.update(s => ({ ...s, stop: liveStop }));
       }
 
@@ -252,21 +249,23 @@ export class YearWorld {
       this.weather.update(this.camera);
       this.animateParts(step);
 
-      if (!this.motion.moving && !this.state.cameraSettled) {
-        this.settling += step;
-        const closeEnough = this.camera.position.distanceTo(this.rig.desiredPosition) < 0.08;
-        if (closeEnough || this.settling > 0.9) {
-          this.journey.update(s => ({ ...s, cameraSettled: true }));
-        }
-      }
-      const atFinale = this.motion.finished && !this.motion.moving && this.state.cameraSettled;
-      // Leave room for the entire van beyond the right edge.
-      const halfView = (this.camera.position.z + 0.7) * this.rig.halfViewTan * this.camera.aspect;
-      const exitOffset = Math.max(0, this.camera.position.x + halfView + 5 - FINALE_CAR_X);
-      const departureOffset = this.departure.update(step, this.motion.committedToFinale, this.reduced, exitOffset);
+      const settledNow = this.settle.update(
+        step,
+        this.camera,
+        this.rig.desiredPosition,
+        this.motion.moving,
+        state.cameraSettled,
+      );
+      if (settledNow) this.journey.update(s => ({ ...s, cameraSettled: true }));
+
+      const departureOffset = this.finale.update(
+        step,
+        this.motion,
+        state.cameraSettled || settledNow,
+        this.rig.portrait,
+      );
       this.fleet?.update(this.motion.distance, step, this.time, this.reduced, departureOffset);
       layersChanged = this.updateLayers();
-      this.fireworks.update(step, this.motion.distance, atFinale && this.departure.complete, this.rig.portrait);
     }
     // The CSS layer only changes with the camera or a spark, so a still frame
     // leaves the DOM transforms alone.
@@ -278,15 +277,14 @@ export class YearWorld {
     this.disposed = true;
     this.resolveLoaded();
     this.observer.disconnect();
-    this.unsubscribe();
-    this.unsubscribeStory();
+    this.overlay.destroy();
     this.input.unbind();
     this.stories.destroy();
     this.sparks.destroy();
     this.css.destroy();
     this.weather.destroy();
     this.fleet?.destroy();
-    this.fireworks.destroy();
+    this.finale.destroy();
     disposeSceneResources(this.scene);
     for (const season of this.paper?.birds ?? []) season.destroy();
     this.assets.dispose();
