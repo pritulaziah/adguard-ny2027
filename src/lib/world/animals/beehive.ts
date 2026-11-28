@@ -1,19 +1,13 @@
-import * as THREE from 'three';
 import type { AnimalBuilderContext } from './shared';
 import { PaperAnimal } from './paper-animal';
-import { cut, oval } from '../paper-shapes';
+import type { PaperDetail } from '../paper-detail';
 
-function addPaperBee(parent: THREE.Object3D, x: number, y: number, z: number, facing: 1 | -1): THREE.Group {
-  const bee = new THREE.Group();
-  bee.name = 'paper-bee';
-  bee.position.set(x, y, z);
-  bee.scale.x = facing;
-  parent.add(bee);
+function addPaperBee(parent: PaperDetail, x: number, y: number, z: number, facing: 1 | -1): PaperDetail {
+  const bee = parent.part('paper-bee', x, y, z, [facing, 1, 1]);
 
-  oval(bee, 0.15, 0.1, '#f3ca4d', 0, 0, 0, 0.024);
+  bee.oval(0.15, 0.1, '#f3ca4d', 0, 0, 0, undefined, 0.024);
   for (const sx of [-0.028, 0.022]) {
-    cut(
-      bee,
+    bee.cut(
       [
         [sx - 0.012, -0.048],
         [sx + 0.012, -0.048],
@@ -24,12 +18,13 @@ function addPaperBee(parent: THREE.Object3D, x: number, y: number, z: number, fa
       0,
       0,
       0.022,
+      undefined,
       0.01,
     );
   }
-  oval(bee, 0.026, 0.026, '#2f2822', 0.048, 0.012, 0.026, 0.01);
-  oval(bee, 0.08, 0.11, '#f7f4e9', -0.01, 0.068, -0.018, 0.01);
-  oval(bee, 0.065, 0.095, '#ece8d8', 0.025, 0.062, 0.022, 0.01);
+  bee.oval(0.026, 0.026, '#2f2822', 0.048, 0.012, 0.026, undefined, 0.01);
+  bee.oval(0.08, 0.11, '#f7f4e9', -0.01, 0.068, -0.018, undefined, 0.01);
+  bee.oval(0.065, 0.095, '#ece8d8', 0.025, 0.062, 0.022, undefined, 0.01);
   return bee;
 }
 
@@ -72,8 +67,8 @@ export class Beehive extends PaperAnimal {
     stand.oval(0.04, 0.05, '#f6dfa0', -0.015, 0.86, 0.068, undefined, 0.01);
 
     // Painted sage-green gable roof cap with warm cream trim.
-    const roof = cut(
-      stand.group,
+    const roof = stand.part('beehive-roof', 0, 0.96, 0.045);
+    roof.shape(
       this.shape(s => {
         s.moveTo(-0.43, 0);
         s.lineTo(0, 0.26);
@@ -85,12 +80,12 @@ export class Beehive extends PaperAnimal {
       }),
       '#6a8f6a',
       0,
-      0.96,
-      0.045,
+      0,
+      0,
+      undefined,
       0.056,
     );
-    cut(
-      roof,
+    roof.cut(
       [
         [-0.36, -0.03],
         [0, 0.19],
@@ -100,6 +95,7 @@ export class Beehive extends PaperAnimal {
       0,
       0,
       -0.012,
+      undefined,
       0.04,
     );
 
@@ -114,11 +110,11 @@ export class Beehive extends PaperAnimal {
     }
 
     // Two paper bees hovering lazily near the hive.
-    const leftBee = addPaperBee(stand.group, -0.5, 0.92, 0.09, 1);
-    const rightBee = addPaperBee(stand.group, 0.48, 0.72, 0.09, -1);
+    const leftBee = addPaperBee(stand, -0.5, 0.92, 0.09, 1);
+    const rightBee = addPaperBee(stand, 0.48, 0.72, 0.09, -1);
 
-    this.animate(roof, 'still', 'beehive', 0.42);
-    this.animate(leftBee, 'float', 'beehive');
-    this.animate(rightBee, 'float', 'beehive');
+    this.animate(roof.group, 'still', 'beehive', 0.42);
+    this.animate(leftBee.group, 'float', 'beehive');
+    this.animate(rightBee.group, 'float', 'beehive');
   }
 }

@@ -55,7 +55,7 @@ test('every scenery object has its own mesh and keeps colors', async () => {
     if (!object.name) unnamed++;
   });
   expect(meshes).toBeLessThan(260);
-  expect(unnamed).toBeLessThan(60);
+  expect(unnamed).toBe(0);
 
   // Each story after winter has one fact on either side of its centre.
   const pairs = [
@@ -233,6 +233,25 @@ test('small animals keep their relative size and pond foliage stays clear', asyn
     expect(Math.abs(flowers.position.x - frogX), 'flowers stay outside the pond').toBeGreaterThan(1.5);
   }
 }, 60000);
+
+test('static groups bake into the owner mesh and parts build their own', async () => {
+  const { PaperDetail } = await import('./paper-detail.ts');
+  const root = new THREE.Group();
+  const detail = new PaperDetail(root, 'paper-test', 0, 0, 0);
+  const group = detail.child(1, 0, 0);
+  group.oval(0.2, 0.2, '#ffffff');
+  const part = detail.part('paper-test-part', 0, 1, 0);
+  part.oval(0.2, 0.2, '#ffffff');
+
+  const mesh = detail.build();
+  expect(mesh).toBeInstanceOf(THREE.Mesh);
+  // The owner holds one mesh: the static group leaves no mesh and no node.
+  expect(detail.group.children.filter(child => child instanceof THREE.Mesh)).toHaveLength(1);
+  expect(part.group.children.filter(child => child instanceof THREE.Mesh)).toHaveLength(1);
+  expect(detail.group.children).toHaveLength(2);
+  // A caller can tell the owner by type: a static group has no geometry.
+  expect('buildGeometry' in group).toBe(false);
+});
 
 test('summer meadow trees stay clear of the autumn trees and the central story', async () => {
   const { PaperDetail } = await import('./paper-detail.ts');

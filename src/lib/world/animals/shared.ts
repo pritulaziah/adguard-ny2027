@@ -1,6 +1,5 @@
 import * as THREE from 'three';
-import type { PaperDetail } from '../paper-detail';
-import { oval } from '../paper-shapes';
+import type { PaperNode } from '../paper-node';
 import type { BuilderContext } from '../scene-context';
 
 export type AnimalBuilderContext = BuilderContext;
@@ -16,29 +15,40 @@ export function shapeFrom(draw: (shape: THREE.Shape) => void): THREE.Shape {
   return shape;
 }
 
-export function addGroundShadow(target: PaperDetail, width: number, depth = 0.28, color = '#767a75'): void {
+export function addGroundShadow(target: PaperNode, width: number, depth = 0.28, color = '#767a75'): void {
   target.oval(width, depth, color, 0, 0.015, -0.02, [-Math.PI / 2, 0, 0], 0.012);
 }
 
-export function addSparkleEye(
-  parent: THREE.Object3D,
-  x: number,
-  y: number,
-  z: number,
-  radius = 0.048,
-  iris?: string,
-): void {
+export function addSparkleEye(parent: PaperNode, x: number, y: number, z: number, radius = 0.048, iris?: string): void {
   if (iris) {
-    oval(parent, radius * 2.25, radius * 2.25, iris, x, y, z, 0.014);
-    oval(parent, radius * 1.35, radius * 1.5, INK, x, y, z + 0.014, 0.014);
-    oval(parent, radius * 0.56, radius * 0.56, '#fffdf6', x - radius * 0.25, y + radius * 0.28, z + 0.028, 0.01);
+    parent.oval(radius * 2.25, radius * 2.25, iris, x, y, z, undefined, 0.014);
+    parent.oval(radius * 1.35, radius * 1.5, INK, x, y, z + 0.014, undefined, 0.014);
+    parent.oval(
+      radius * 0.56,
+      radius * 0.56,
+      '#fffdf6',
+      x - radius * 0.25,
+      y + radius * 0.28,
+      z + 0.028,
+      undefined,
+      0.01,
+    );
   } else {
-    oval(parent, radius * 1.9, radius * 2.1, INK, x, y, z, 0.016);
-    oval(parent, radius * 0.62, radius * 0.62, '#fffdf6', x - radius * 0.25, y + radius * 0.3, z + 0.016, 0.01);
+    parent.oval(radius * 1.9, radius * 2.1, INK, x, y, z, undefined, 0.016);
+    parent.oval(
+      radius * 0.62,
+      radius * 0.62,
+      '#fffdf6',
+      x - radius * 0.25,
+      y + radius * 0.3,
+      z + 0.016,
+      undefined,
+      0.01,
+    );
   }
 }
 
-export function addStaticSparkleEye(parent: PaperDetail, x: number, y: number, z: number, radius = 0.048): void {
+export function addStaticSparkleEye(parent: PaperNode, x: number, y: number, z: number, radius = 0.048): void {
   parent.oval(radius * 1.9, radius * 2.1, INK, x, y, z, undefined, 0.016);
   parent.oval(radius * 0.62, radius * 0.62, '#fffdf6', x - radius * 0.24, y + radius * 0.3, z + 0.018, undefined, 0.01);
 }

@@ -1,6 +1,5 @@
 import type { AnimalBuilderContext } from './shared';
 import { PaperAnimal } from './paper-animal';
-import { cut, oval, stroke } from '../paper-shapes';
 import { CREAM, INK } from './shared';
 
 /** Graceful seated spring fox with curled bushy tail and pointed cheek tufts. */
@@ -66,7 +65,8 @@ export class Fox extends PaperAnimal {
       s.bezierCurveTo(-0.36, 0.1, -0.2, 0.26, 0, 0.27);
       s.closePath();
     });
-    const head = cut(fox.group, headShape, '#d48257', 0.02, 0.96, 0.06, 0.044);
+    const head = fox.part('fox-head', 0.02, 0.96, 0.06);
+    head.shape(headShape, '#d48257', 0, 0, 0, undefined, 0.044);
 
     // Cream cheek masks framing the pointed snout.
     for (const sign of [-1, 1]) {
@@ -76,7 +76,7 @@ export class Fox extends PaperAnimal {
         s.quadraticCurveTo(sign * 0.2, 0.02, sign * 0.06, -0.08);
         s.closePath();
       });
-      cut(head, cheek, CREAM, 0, 0, 0.044, 0.016);
+      head.shape(cheek, CREAM, 0, 0, 0.044, undefined, 0.016);
 
       // Tall pointed fox ears with a blush inner ear.
       const ear = this.shape(s => {
@@ -85,9 +85,8 @@ export class Fox extends PaperAnimal {
         s.lineTo(sign * 0.32, 0.08);
         s.closePath();
       });
-      cut(head, ear, '#c57249', 0, 0, -0.016, 0.032);
-      cut(
-        head,
+      head.shape(ear, '#c57249', 0, 0, -0.016, undefined, 0.032);
+      head.cut(
         [
           [sign * 0.14, 0.19],
           [sign * 0.26, 0.38],
@@ -97,15 +96,15 @@ export class Fox extends PaperAnimal {
         0,
         0,
         0.018,
+        undefined,
         0.014,
       );
     }
 
     this.eye(head, -0.12, 0.035, 0.056, 0.042);
     this.eye(head, 0.12, 0.035, 0.056, 0.042);
-    oval(head, 0.09, 0.065, INK, 0, -0.19, 0.068, 0.022);
-    stroke(
-      head,
+    head.oval(0.09, 0.065, INK, 0, -0.19, 0.068, undefined, 0.022);
+    head.stroke(
       [
         [-0.22, -0.1],
         [-0.42, -0.07],
@@ -114,8 +113,7 @@ export class Fox extends PaperAnimal {
       0.01,
       0.065,
     );
-    stroke(
-      head,
+    head.stroke(
       [
         [-0.22, -0.14],
         [-0.41, -0.16],
@@ -124,8 +122,7 @@ export class Fox extends PaperAnimal {
       0.01,
       0.065,
     );
-    stroke(
-      head,
+    head.stroke(
       [
         [0.22, -0.1],
         [0.42, -0.07],
@@ -134,8 +131,7 @@ export class Fox extends PaperAnimal {
       0.01,
       0.065,
     );
-    stroke(
-      head,
+    head.stroke(
       [
         [0.22, -0.14],
         [0.41, -0.16],
@@ -145,6 +141,6 @@ export class Fox extends PaperAnimal {
       0.065,
     );
 
-    this.animate(head, 'sway', 'fox', 0.46);
+    this.animate(head.group, 'sway', 'fox', 0.46);
   }
 }

@@ -1,6 +1,5 @@
 import type { AnimalBuilderContext } from './shared';
 import { PaperAnimal } from './paper-animal';
-import { cut, oval, stroke } from '../paper-shapes';
 import { CREAM } from './shared';
 
 /** A broad-faced owl on an autumn branch with a gentle head tilt. */
@@ -49,15 +48,14 @@ export class Owl extends PaperAnimal {
     );
     branch.leaf(0.18, 0.29, '#cba25e', 0.7, 1.65, 0.06, [0, 0, -0.5]);
     branch.leaf(0.17, 0.28, '#b9754d', -0.77, 1.59, 0.06, [0, 0, 0.7]);
-    const body = oval(branch.group, 0.74, 0.89, '#967b60', -0.08, 1.78, 0.04, 0.04);
-    body.scale.setScalar(0.55);
-    oval(body, 0.47, 0.62, '#d6bf96', 0, -0.04, 0.05, 0.025);
-    oval(body, 0.23, 0.65, '#7a6553', -0.29, -0.03, 0.08, 0.026);
-    oval(body, 0.23, 0.65, '#7a6553', 0.29, -0.03, 0.08, 0.026);
+    const body = branch.part('owl-body', -0.08, 1.78, 0.04, 0.55);
+    body.oval(0.74, 0.89, '#967b60', 0, 0, 0, undefined, 0.04);
+    body.oval(0.47, 0.62, '#d6bf96', 0, -0.04, 0.05, undefined, 0.025);
+    body.oval(0.23, 0.65, '#7a6553', -0.29, -0.03, 0.08, undefined, 0.026);
+    body.oval(0.23, 0.65, '#7a6553', 0.29, -0.03, 0.08, undefined, 0.026);
     for (const py of [-0.08, -0.23]) {
       for (const px of [-0.11, 0.11])
-        stroke(
-          body,
+        body.stroke(
           [
             [px - 0.04, py + 0.025],
             [px, py - 0.02],
@@ -68,9 +66,9 @@ export class Owl extends PaperAnimal {
           0.085,
         );
     }
-    const head = oval(body, 0.8, 0.59, '#967b60', 0, 0.43, 0.02, 0.038);
-    cut(
-      head,
+    const head = body.part('owl-head', 0, 0.43, 0.02);
+    head.oval(0.8, 0.59, '#967b60', 0, 0, 0, undefined, 0.038);
+    head.cut(
       [
         [-0.37, 0.11],
         [-0.35, 0.42],
@@ -80,10 +78,10 @@ export class Owl extends PaperAnimal {
       0,
       0,
       -0.02,
+      undefined,
       0.028,
     );
-    cut(
-      head,
+    head.cut(
       [
         [0.37, 0.11],
         [0.35, 0.42],
@@ -93,18 +91,18 @@ export class Owl extends PaperAnimal {
       0,
       0,
       -0.02,
+      undefined,
       0.028,
     );
     for (const px of [-0.19, 0.19]) {
-      oval(head, 0.38, 0.43, CREAM, px, 0.015, 0.045, 0.022);
+      head.oval(0.38, 0.43, CREAM, px, 0.015, 0.045, undefined, 0.022);
       this.eye(head, px, 0.04, 0.08, 0.068, '#d6b464');
     }
     for (const [side, px] of [
       ['left', -0.18],
       ['right', 0.18],
     ] as const) {
-      const foot = cut(
-        body,
+      body.part(`owl-foot-${side}`, 0, 0, 0.14).cut(
         [
           [px - 0.02, -0.36],
           [px + 0.02, -0.36],
@@ -116,13 +114,12 @@ export class Owl extends PaperAnimal {
         '#b3925e',
         0,
         0,
-        0.14,
+        0,
+        undefined,
         0.018,
       );
-      foot.name = `owl-foot-${side}`;
     }
-    cut(
-      head,
+    head.cut(
       [
         [-0.065, 0.01],
         [0, -0.12],
@@ -132,8 +129,9 @@ export class Owl extends PaperAnimal {
       0,
       0,
       0.105,
+      undefined,
       0.024,
     );
-    this.animate(head, 'sway', 'owl', 0.5);
+    this.animate(head.group, 'sway', 'owl', 0.5);
   }
 }

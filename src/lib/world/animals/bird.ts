@@ -1,6 +1,5 @@
 import type { AnimalBuilderContext } from './shared';
 import { PaperAnimal } from './paper-animal';
-import { cut, oval, stroke } from '../paper-shapes';
 import { CREAM } from './shared';
 
 /** A robin on a flowering branch, clear of the story text. */
@@ -41,10 +40,9 @@ export class Bird extends PaperAnimal {
       branch.oval(0.2, 0.19, '#edc3b7', px - 0.07, py, 0.07);
       branch.oval(0.07, 0.07, '#e4c07c', px - 0.07, py, 0.1);
     }
-    const bird = oval(branch.group, 0.58, 0.62, '#a78465', 0, 1.84, 0.08, 0.035);
-    bird.scale.setScalar(0.5);
-    cut(
-      bird,
+    const bird = branch.part('bird', 0, 1.84, 0.08, 0.5);
+    bird.oval(0.58, 0.62, '#a78465', 0, 0, 0, undefined, 0.035);
+    bird.cut(
       [
         [0.16, -0.12],
         [0.55, -0.36],
@@ -54,12 +52,13 @@ export class Bird extends PaperAnimal {
       0,
       0,
       -0.025,
+      undefined,
       0.03,
     );
-    oval(bird, 0.36, 0.42, '#d38b6c', -0.12, -0.06, 0.04, 0.02);
-    const head = oval(bird, 0.4, 0.37, '#a78465', -0.14, 0.25, 0, 0.03);
-    cut(
-      head,
+    bird.oval(0.36, 0.42, '#d38b6c', -0.12, -0.06, 0.04, undefined, 0.02);
+    const head = bird.part('bird-head', -0.14, 0.25, 0);
+    head.oval(0.4, 0.37, '#a78465', 0, 0, 0, undefined, 0.03);
+    head.cut(
       [
         [-0.16, 0.01],
         [-0.35, -0.07],
@@ -69,11 +68,12 @@ export class Bird extends PaperAnimal {
       0,
       0,
       0.04,
+      undefined,
       0.02,
     );
     this.eye(head, -0.08, 0.02, 0.055, 0.037);
-    const wing = cut(
-      bird,
+    const wing = bird.part('bird-wing', 0, 0, 0.065);
+    wing.shape(
       this.shape(s => {
         s.moveTo(0.04, 0.13);
         s.bezierCurveTo(0.35, 0.1, 0.39, -0.09, 0.25, -0.23);
@@ -83,11 +83,11 @@ export class Bird extends PaperAnimal {
       '#82765c',
       0,
       0,
-      0.065,
+      0,
+      undefined,
       0.024,
     );
-    stroke(
-      wing,
+    wing.stroke(
       [
         [0.13, -0.04],
         [0.26, -0.13],
@@ -96,8 +96,7 @@ export class Bird extends PaperAnimal {
       0.018,
       0.03,
     );
-    const leftFoot = cut(
-      bird,
+    bird.part('bird-foot-left', 0, 0, 0.08).cut(
       [
         [-0.085, -0.27],
         [-0.055, -0.27],
@@ -109,12 +108,11 @@ export class Bird extends PaperAnimal {
       '#765e49',
       0,
       0,
-      0.08,
+      0,
+      undefined,
       0.016,
     );
-    leftFoot.name = 'bird-foot-left';
-    const rightFoot = cut(
-      bird,
+    bird.part('bird-foot-right', 0, 0, 0.08).cut(
       [
         [0.075, -0.27],
         [0.105, -0.27],
@@ -126,12 +124,12 @@ export class Bird extends PaperAnimal {
       '#765e49',
       0,
       0,
-      0.08,
+      0,
+      undefined,
       0.016,
     );
-    rightFoot.name = 'bird-foot-right';
-    this.animate(bird, 'still', 'bird', 0.35);
-    this.animate(head, 'sway', 'bird');
-    this.animate(wing, 'wing', 'bird');
+    this.animate(bird.group, 'still', 'bird', 0.35);
+    this.animate(head.group, 'sway', 'bird');
+    this.animate(wing.group, 'wing', 'bird');
   }
 }

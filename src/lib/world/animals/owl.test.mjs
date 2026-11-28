@@ -13,9 +13,8 @@ function buildOwl() {
     0,
     0,
   ).build();
-  const material = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
-  const branch = new THREE.Mesh(detail.buildGeometry(), material);
-  detail.group.add(branch);
+  const branch = detail.build();
+  if (!branch) throw new Error('the owl trunk has no geometry');
   root.updateMatrixWorld(true);
 
   return {
@@ -25,7 +24,6 @@ function buildOwl() {
       root.traverse(object => {
         if (object instanceof THREE.Mesh) object.geometry.dispose();
       });
-      material.dispose();
     },
   };
 }

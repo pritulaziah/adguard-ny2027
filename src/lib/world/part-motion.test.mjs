@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import * as THREE from 'three';
 import { PART_KINDS, isAnimated, motionFor } from './part-motion.ts';
+import { PaperDetail } from './paper-detail.ts';
 import { stopX } from './route.ts';
 import { SEASON_BORDERS } from './seasons.ts';
 import { addSummerButterflies } from './scenery/summer/butterflies.ts';
@@ -74,12 +75,15 @@ test('a dragonfly faces its flight direction instead of sliding sideways', () =>
 
 test('summer butterflies stay symmetric, clear of the story and road, and fade at season borders', () => {
   const root = new THREE.Group();
+  const details = [];
   const parts = [];
   addSummerButterflies({
     group: root,
     cameraX: null,
-    detail: () => {
-      throw new Error('unexpected detail');
+    detail: (name, x, z = 0, scale = 1, y = 0.34) => {
+      const detail = new PaperDetail(root, name, x, y, z, scale);
+      details.push(detail);
+      return detail;
     },
     place: (name, x, z = 0, scale = 1, y = 0.34) => {
       const group = new THREE.Group();
@@ -90,6 +94,7 @@ test('summer butterflies stay symmetric, clear of the story and road, and fade a
       return group;
     },
     animate: (mesh, kind) => {
+      mesh.matrixAutoUpdate = true;
       parts.push({
         mesh,
         kind,
@@ -102,6 +107,8 @@ test('summer butterflies stay symmetric, clear of the story and road, and fade a
       });
     },
   });
+  for (const detail of details) detail.build();
+  root.updateMatrixWorld(true);
 
   const bodies = parts.filter(part => part.kind === 'dragonfly');
   const wings = parts.filter(part => part.kind === 'dragonfly-wing');

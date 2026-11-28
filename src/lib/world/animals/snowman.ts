@@ -1,6 +1,5 @@
 import type { AnimalBuilderContext } from './shared';
 import { PaperAnimal } from './paper-animal';
-import { cut } from '../paper-shapes';
 import { BLUSH, INK, SNOW } from './shared';
 
 /** Plump grounded winter snowman with felt hat, holly sprig, scarf, and waving arm. */
@@ -58,7 +57,7 @@ export class Snowman extends PaperAnimal {
     }
 
     // Cheerful head with rosy cheeks, carrot nose, and coal smile.
-    const head = man.child('paper-snowman-head', 0, 1.48, 0.095);
+    const head = man.child(0, 1.48, 0.095);
     head.oval(0.58, 0.54, '#f9f5ec', 0, 0, 0, undefined, 0.044);
     this.stillEye(head, -0.1, 0.07, 0.048, 0.038);
     this.stillEye(head, 0.1, 0.07, 0.048, 0.038);
@@ -81,7 +80,7 @@ export class Snowman extends PaperAnimal {
     }
 
     // Jaunty tilted felt top hat with ribbon and holly sprig.
-    const hat = head.child('paper-snowman-hat', -0.02, 0.24, 0.03);
+    const hat = head.child(-0.02, 0.24, 0.03);
     hat.cut(
       [
         [-0.38, -0.03],
@@ -152,8 +151,8 @@ export class Snowman extends PaperAnimal {
     );
 
     // Animated waving right twig arm.
-    const arm = cut(
-      man.group,
+    const arm = man.part('paper-snowman-arm', 0.31, 0.96, 0.04);
+    arm.cut(
       [
         [0, 0],
         [0.36, 0.22],
@@ -165,11 +164,12 @@ export class Snowman extends PaperAnimal {
         [0.03, -0.06],
       ],
       '#7d6250',
-      0.31,
-      0.96,
-      0.04,
+      0,
+      0,
+      0,
+      undefined,
       0.032,
     );
-    this.animate(arm, 'wing', this.interactive ? 'snowman' : undefined, 0.62);
+    this.animate(arm.group, 'wing', this.interactive ? 'snowman' : undefined, 0.62);
   }
 }

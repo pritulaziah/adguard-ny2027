@@ -1,6 +1,5 @@
 import type { AnimalBuilderContext } from './shared';
 import { PaperAnimal } from './paper-animal';
-import { cut, oval } from '../paper-shapes';
 import { BLUSH, INK } from './shared';
 
 /** Spring lily-pad pond with cattails, water lily, and cheerful perched frog. */
@@ -123,7 +122,8 @@ export class PondWithFrog extends PaperAnimal {
       s.quadraticCurveTo(0, -0.16, -0.27, -0.1);
       s.closePath();
     });
-    const frog = cut(pond.group, frogShape, '#7fa56f', -0.27, 0.25, 0.18, 0.044);
+    const frog = pond.part('frog', -0.27, 0.25, 0.18);
+    frog.shape(frogShape, '#7fa56f', 0, 0, 0, undefined, 0.044);
 
     // Tucked haunches, rounded webbed feet, and soft cream belly.
     const footShape = (sign: number) =>
@@ -138,18 +138,18 @@ export class PondWithFrog extends PaperAnimal {
         s.closePath();
       });
     for (const sign of [-1, 1]) {
-      oval(frog, 0.19, 0.21, '#6f9660', sign * 0.23, -0.07, -0.014, 0.036);
-      cut(frog, footShape(sign), '#658b57', 0, 0, 0.01, 0.02);
+      frog.oval(0.19, 0.21, '#6f9660', sign * 0.23, -0.07, -0.014, undefined, 0.036);
+      frog.shape(footShape(sign), '#658b57', 0, 0, 0.01, undefined, 0.02);
     }
-    oval(frog, 0.29, 0.155, '#e2e5c2', 0, -0.062, 0.044, 0.016);
+    frog.oval(0.29, 0.155, '#e2e5c2', 0, -0.062, 0.044, undefined, 0.016);
 
     // Raised eyes, soft cheeks, tiny nostrils, and a wide cheerful smile.
     for (const sign of [-1, 1]) {
-      oval(frog, 0.17, 0.17, '#8db37c', sign * 0.14, 0.17, 0.018, 0.036);
-      oval(frog, 0.11, 0.11, '#fbf7ea', sign * 0.14, 0.17, 0.048, 0.016);
+      frog.oval(0.17, 0.17, '#8db37c', sign * 0.14, 0.17, 0.018, undefined, 0.036);
+      frog.oval(0.11, 0.11, '#fbf7ea', sign * 0.14, 0.17, 0.048, undefined, 0.016);
       this.eye(frog, sign * 0.14, 0.17, 0.064, 0.034);
-      oval(frog, 0.08, 0.05, BLUSH, sign * 0.175, 0.032, 0.048, 0.012);
-      oval(frog, 0.017, 0.013, '#53734a', sign * 0.032, 0.098, 0.048, 0.01);
+      frog.oval(0.08, 0.05, BLUSH, sign * 0.175, 0.032, 0.048, undefined, 0.012);
+      frog.oval(0.017, 0.013, '#53734a', sign * 0.032, 0.098, 0.048, undefined, 0.01);
     }
     const smileShape = this.shape(s => {
       s.moveTo(-0.125, 0.066);
@@ -159,8 +159,8 @@ export class PondWithFrog extends PaperAnimal {
       s.quadraticCurveTo(-0.132, 0.061, -0.125, 0.066);
       s.closePath();
     });
-    cut(frog, smileShape, INK, 0, 0, 0.048, 0.012);
+    frog.shape(smileShape, INK, 0, 0, 0.048, undefined, 0.012);
 
-    this.animate(frog, 'jump', 'frog', 0.34);
+    this.animate(frog.group, 'jump', 'frog', 0.34);
   }
 }

@@ -1,5 +1,3 @@
-import * as THREE from 'three';
-import { cut, oval } from '../../paper-shapes';
 import { stopX } from '../../route';
 import type { SceneryContext } from '../../scene-context';
 import { shapeFrom } from '../palette';
@@ -47,39 +45,42 @@ const SPECS: ButterflySpec[] = [
 /** Warm paper butterflies fluttering above the summer sunflowers, clear of the road and story. */
 export function addSummerButterflies(ctx: SceneryContext): void {
   for (const spec of SPECS) {
-    const insect = ctx.place('summer-butterfly', stopX(4) + spec.dx, spec.z, spec.size, spec.y);
+    const insect = ctx.detail('summer-butterfly', stopX(4) + spec.dx, spec.z, spec.size, spec.y);
 
     // Every body layer is centred on z = 0 so both flight directions show the same details.
-    cut(insect, BODY, '#534337', 0, 0, -0.012, 0.024);
-    oval(insect, 0.072, 0.062, '#624e3f', 0.085, 0.008, -0.016, 0.032);
-    oval(insect, 0.025, 0.025, '#2f2924', 0.105, 0.014, -0.02, 0.04);
+    insect.shape(BODY, '#534337', 0, 0, -0.012, undefined, 0.024);
+    insect.oval(0.072, 0.062, '#624e3f', 0.085, 0.008, -0.016, undefined, 0.032);
+    insect.oval(0.025, 0.025, '#2f2924', 0.105, 0.014, -0.02, undefined, 0.04);
 
     for (const side of [-1, 1]) {
       for (const pair of [-1, 1]) {
-        const wing = new THREE.Group();
-        wing.name = 'summer-butterfly-wing';
         const fore = pair > 0;
-        wing.position.set(fore ? 0.045 : 0.015, fore ? 0.032 : 0.02, side * (fore ? 0.032 : 0.022));
-        wing.rotation.z = side * 0.08;
-        wing.userData.wingSide = side;
-        wing.userData.wingPair = pair;
-        insect.add(wing);
+        const wing = insect.part(
+          'summer-butterfly-wing',
+          fore ? 0.045 : 0.015,
+          fore ? 0.032 : 0.02,
+          side * (fore ? 0.032 : 0.022),
+          1,
+          [0, 0, side * 0.08],
+        );
+        wing.group.userData.wingSide = side;
+        wing.group.userData.wingPair = pair;
 
-        cut(wing, fore ? FOREWING : HINDWING, fore ? spec.fore : spec.hind, 0, 0, -0.004, 0.008);
-        oval(
-          wing,
+        wing.shape(fore ? FOREWING : HINDWING, fore ? spec.fore : spec.hind, 0, 0, -0.004, undefined, 0.008);
+        wing.oval(
           fore ? 0.07 : 0.055,
           fore ? 0.055 : 0.045,
           spec.spot,
           fore ? -0.14 : -0.18,
           fore ? 0.19 : 0.05,
           -0.005,
+          undefined,
           0.01,
         );
-        ctx.animate(wing, 'dragonfly-wing');
+        ctx.animate(wing.group, 'dragonfly-wing');
       }
     }
 
-    ctx.animate(insect, 'dragonfly');
+    ctx.animate(insect.group, 'dragonfly');
   }
 }

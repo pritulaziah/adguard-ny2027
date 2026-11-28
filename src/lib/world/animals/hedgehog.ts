@@ -1,6 +1,5 @@
 import type { AnimalBuilderContext } from './shared';
 import { PaperAnimal } from './paper-animal';
-import { oval, cut } from '../paper-shapes';
 import { CREAM, INK } from './shared';
 
 /** A small hedgehog beside a cut stump, with layered paper spines. */
@@ -37,10 +36,10 @@ export class Hedgehog extends PaperAnimal {
       s.quadraticCurveTo(0, -0.3, -0.43, -0.2);
       s.closePath();
     });
-    const body = cut(scene.group, coat, '#8c6e55', -0.1, 0.34, 0, 0.035);
-    oval(body, 0.65, 0.42, '#9d805f', 0.06, -0.03, 0.045, 0.02);
-    cut(
-      body,
+    const body = scene.part('hedgehog-body', -0.1, 0.34, 0);
+    body.shape(coat, '#8c6e55', 0, 0, 0, undefined, 0.035);
+    body.oval(0.65, 0.42, '#9d805f', 0.06, -0.03, 0.045, undefined, 0.02);
+    body.cut(
       [
         [-0.26, 0.13],
         [-0.6, -0.09],
@@ -51,12 +50,14 @@ export class Hedgehog extends PaperAnimal {
       0,
       0,
       0.08,
+      undefined,
       0.016,
     );
-    oval(body, 0.1, 0.075, INK, -0.56, -0.08, 0.1, 0.018);
+    body.oval(0.1, 0.075, INK, -0.56, -0.08, 0.1, undefined, 0.018);
     this.eye(body, -0.34, 0.01, 0.1, 0.035);
-    oval(body, 0.16, 0.09, '#6f5948', -0.23, -0.25, 0.04, 0.022);
-    oval(body, 0.17, 0.09, '#6f5948', 0.2, -0.25, 0.04, 0.022);
-    this.animate(body, 'sway', 'hedgehog', 0.32);
+    body.oval(0.16, 0.09, '#6f5948', -0.23, -0.25, 0.04, undefined, 0.022);
+    body.oval(0.17, 0.09, '#6f5948', 0.2, -0.25, 0.04, undefined, 0.022);
+
+    this.animate(body.group, 'sway', 'hedgehog', 0.32);
   }
 }

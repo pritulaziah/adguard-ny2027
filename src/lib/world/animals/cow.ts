@@ -1,6 +1,5 @@
 import type { AnimalBuilderContext } from './shared';
 import { PaperAnimal } from './paper-animal';
-import { cut, oval, rect, stroke } from '../paper-shapes';
 import { BLUSH, INK } from './shared';
 
 /** Spotted paper dairy cow standing in the summer meadow with a brass bell and twitching ear. */
@@ -14,8 +13,8 @@ export class Cow extends PaperAnimal {
     this.shadow(1.32, 0.24, '#9a8e5f');
 
     // Swishing rope tail with a dark brown tuft behind the rear haunch.
-    const tail = cut(
-      cow.group,
+    const tail = cow.part('cow-tail', -0.5, 0.72, -0.03);
+    tail.shape(
       this.shape(s => {
         s.moveTo(0, 0);
         s.quadraticCurveTo(-0.14, -0.08, -0.18, -0.34);
@@ -24,12 +23,13 @@ export class Cow extends PaperAnimal {
         s.closePath();
       }),
       '#e8dfd0',
-      -0.5,
-      0.72,
-      -0.03,
+      0,
+      0,
+      0,
+      undefined,
       0.024,
     );
-    oval(tail, 0.12, 0.16, '#654d3c', -0.16, -0.38, 0.015, 0.022);
+    tail.oval(0.12, 0.16, '#654d3c', -0.16, -0.38, 0.015, undefined, 0.022);
 
     // Back legs and front legs with dark hooves.
     for (const [lx, shade, lz] of [
@@ -100,7 +100,7 @@ export class Cow extends PaperAnimal {
     const ring = this.shape(s => s.absellipse(0, 0, 0.021, 0.027, 0, Math.PI * 2, false, 0));
     ring.holes.push(this.shape(s => s.absellipse(0, 0, 0.011, 0.016, 0, Math.PI * 2, true, 0)));
     cow.shape(ring, '#b88c34', 0.51, 0.667, 0.084, undefined, 0.012);
-    const bell = cow.child('cow-bell', 0.51, 0.62, 0.092);
+    const bell = cow.child(0.51, 0.62, 0.092);
     bell.shape(
       this.shape(s => {
         s.moveTo(-0.045, 0.02);
@@ -119,8 +119,8 @@ export class Cow extends PaperAnimal {
     bell.oval(0.05, 0.05, '#b88c34', 0, -0.145, 0.01, undefined, 0.016);
 
     // Friendly cow head with warm cream horns, floppy ear, and pink muzzle.
-    const head = cut(
-      cow.group,
+    const head = cow.part('cow-head', 0.58, 0.96, 0.075);
+    head.shape(
       this.shape(s => {
         s.moveTo(0, 0.24);
         s.bezierCurveTo(0.2, 0.24, 0.27, 0.08, 0.25, -0.1);
@@ -130,17 +130,17 @@ export class Cow extends PaperAnimal {
         s.closePath();
       }),
       '#f6efe2',
-      0.58,
-      0.96,
-      0.075,
+      0,
+      0,
+      0,
+      undefined,
       0.048,
     );
 
     // Forehead spot and two small curved cream horns.
-    oval(head, 0.24, 0.18, '#6b513e', -0.09, 0.12, 0.044, 0.014);
+    head.oval(0.24, 0.18, '#6b513e', -0.09, 0.12, 0.044, undefined, 0.014);
     for (const side of [-1, 1]) {
-      cut(
-        head,
+      head.shape(
         this.shape(s => {
           s.moveTo(0, 0);
           s.quadraticCurveTo(side * 0.07, 0.1, side * 0.03, 0.17);
@@ -151,6 +151,7 @@ export class Cow extends PaperAnimal {
         side * 0.13,
         0.2,
         -0.015,
+        undefined,
         0.024,
       );
     }
@@ -162,23 +163,21 @@ export class Cow extends PaperAnimal {
       s.bezierCurveTo(0.22, -0.12, 0.08, -0.09, 0, -0.02);
       s.closePath();
     });
-    const leftEar = cut(head, earShape, '#6b513e', -0.19, 0.11, -0.02, 0.024);
-    leftEar.scale.x = -1;
-    leftEar.rotation.z = 0.22;
-    const rightEar = cut(head, earShape, '#ede4d3', 0.19, 0.11, -0.015, 0.024);
-    rightEar.rotation.z = -0.18;
-    oval(rightEar, 0.15, 0.065, '#e8b5aa', 0.13, -0.01, 0.022, 0.012);
+    const leftEar = head.child(-0.19, 0.11, -0.02, [-1, 1, 1], [0, 0, 0.22]);
+    leftEar.shape(earShape, '#6b513e', 0, 0, 0, undefined, 0.024);
+    const rightEar = head.part('cow-right-ear', 0.19, 0.11, -0.015, 1, [0, 0, -0.18]);
+    rightEar.shape(earShape, '#ede4d3', 0, 0, 0, undefined, 0.024);
+    rightEar.oval(0.15, 0.065, '#e8b5aa', 0.13, -0.01, 0.022, undefined, 0.012);
 
     // Soft pink snout, nostrils, blush, gentle smile, and sparkle eyes.
-    oval(head, 0.36, 0.22, '#ebb9ad', 0.02, -0.15, 0.052, 0.022);
-    oval(head, 0.052, 0.036, '#875c55', -0.07, -0.14, 0.072, 0.012);
-    oval(head, 0.052, 0.036, '#875c55', 0.11, -0.14, 0.072, 0.012);
-    oval(head, 0.085, 0.05, BLUSH, -0.15, -0.04, 0.052, 0.012);
-    oval(head, 0.085, 0.05, BLUSH, 0.17, -0.04, 0.052, 0.012);
+    head.oval(0.36, 0.22, '#ebb9ad', 0.02, -0.15, 0.052, undefined, 0.022);
+    head.oval(0.052, 0.036, '#875c55', -0.07, -0.14, 0.072, undefined, 0.012);
+    head.oval(0.052, 0.036, '#875c55', 0.11, -0.14, 0.072, undefined, 0.012);
+    head.oval(0.085, 0.05, BLUSH, -0.15, -0.04, 0.052, undefined, 0.012);
+    head.oval(0.085, 0.05, BLUSH, 0.17, -0.04, 0.052, undefined, 0.012);
     this.eye(head, -0.09, 0.05, 0.056, 0.046);
     this.eye(head, 0.11, 0.05, 0.056, 0.046);
-    stroke(
-      head,
+    head.stroke(
       [
         [-0.04, -0.2],
         [0.02, -0.22],
@@ -188,10 +187,10 @@ export class Cow extends PaperAnimal {
       0.011,
       0.074,
     );
-    rect(head, 0.04, 0.02, '#6b513e', -0.02, 0.24, 0.04, 0.014);
+    head.rect(0.04, 0.02, '#6b513e', -0.02, 0.24, 0.04, undefined, 0.014);
 
-    this.animate(head, 'still', 'cow', 0.5);
-    this.animate(rightEar, 'deer-ear', 'cow');
-    this.animate(tail, 'cat-tail', 'cow');
+    this.animate(head.group, 'still', 'cow', 0.5);
+    this.animate(rightEar.group, 'deer-ear', 'cow');
+    this.animate(tail.group, 'cat-tail', 'cow');
   }
 }

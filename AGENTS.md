@@ -73,7 +73,7 @@ year without a long list of release notes.
 │           ├── summer-bridge.ts # Shared summer bridge layout and van elevation
 │           ├── seasons.ts      # Season borders and colour ramps
 │           ├── finale.ts       # Finale layout and mascot positions
-│           ├── paper-*.ts      # Shared paper material, geometry, batching, meshes
+│           ├── paper-*.ts      # Shared paper material, geometry, batching, shape tree nodes
 │           ├── birds/          # Sky bird classes: wingbeat, flights, season group
 │           ├── year/           # Camera, input, build steps, stories, weather/, sparks, CSS
 │           ├── scenery/        # Season builders: meadow, summer bridge and stream, ridges, sky, mascots
@@ -137,8 +137,9 @@ Design for a static, client-side, GPU-bound page:
   runtime secret. The build in `dist/` must work from GitHub Pages with
   the `./` base.
 - The frame budget is the main design constraint. Keep the shared paper
-  material, the merged static batches, and the low draw-call count.
-  Measure before and after a change that can touch the frame cost.
+  material, the one static mesh per paper object and per moving part, and
+  the low draw-call count. Measure before and after a change that can
+  touch the frame cost.
 - Keep both renderers. Test the WebGPU path and the WebGL2 path
   (`?webgl`).
 - Bind animation to each part at build time. Do not add a per-frame
@@ -251,6 +252,12 @@ MUST NOT import `world/` or `ui/`.
   `year/weather/weather-season.ts` for both the particle placement and the
   culling, so a hidden field can never hold a particle in view. A hidden
   field keeps its buffers and returns with one visibility flip.
+- **Paper shapes**: Add every paper shape through `PaperNode`. `PaperDetail`
+  owns a mesh, `part()` returns a movable owner with its own mesh, and
+  `child()` returns a `PaperGroup` whose shapes bake into its owner. All
+  three use one verb set and one argument order. Do not add a second shape
+  API, share a batch between nodes, or merge meshes after the build.
+  `build()` attaches one mesh per owner.
 - **Paper tessellation**: Cut small curved shapes at 8 segments and curves
   wider than `FINE_SIZE` (0.6 world units) at 12. `curveSegmentsForSize`
   in `paper-geometry.ts` owns the rule. Never write a segment count as a
@@ -347,7 +354,8 @@ MUST NOT import `world/` or `ui/`.
 - **Cover files**: `src/lib/content/articles.test.mjs` checks that every
   story cover path exists under `public/`.
 - **Budget tests**: Keep `module-size.test.mjs`, the draw-call tests, and
-  the vertex-colour tests. Do not raise a limit to fit a new change.
+  the vertex-colour tests. Do not raise a limit to fit a new change. The
+  scenery test keeps the unnamed-mesh count at zero.
 - **Route and season tests**: Change `route.test.mjs` together with
   `route.ts` or `seasons.ts`.
 - **Coverage**: No coverage threshold is configured. Cover the changed

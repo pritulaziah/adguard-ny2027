@@ -1,6 +1,5 @@
 import type { AnimalBuilderContext } from './shared';
 import { PaperAnimal } from './paper-animal';
-import { cut, oval } from '../paper-shapes';
 import { CREAM } from './shared';
 
 /** A rust-coloured squirrel holding an acorn, with a tall curled tail. */
@@ -12,8 +11,12 @@ export class Squirrel extends PaperAnimal {
   protected paint(): void {
     const squirrel = this.detail;
     this.shadow(1.12, 0.27, '#876d5d');
-    const tail = cut(
-      squirrel.group,
+    const body = squirrel.part('squirrel-body', -0.1, 0.41, 0.02);
+    body.oval(0.48, 0.7, '#c18050', 0, 0, 0, undefined, 0.038);
+    // Both motions share the body transform, so the tail stays attached.
+    // The tail root sits at the body, and its shape hangs below that point.
+    const tail = body.part('squirrel-tail', 0.1, -0.16, -0.06);
+    tail.shape(
       this.shape(s => {
         s.moveTo(-0.04, 0.14);
         s.bezierCurveTo(0.94, 0.05, 1.04, 1.37, 0.54, 1.55);
@@ -23,19 +26,13 @@ export class Squirrel extends PaperAnimal {
       }),
       '#b96f44',
       0,
+      -0.25,
       0,
-      -0.04,
+      undefined,
       0.04,
     );
-    const body = oval(squirrel.group, 0.48, 0.7, '#c18050', -0.1, 0.41, 0.02, 0.038);
-    // Both motions share the body transform, so the tail stays attached.
-    body.add(tail);
-    // Rotate at the tail root, with the base tucked behind the body.
-    tail.geometry.translate(0, -0.25, 0);
-    tail.position.set(0.1, -0.16, -0.06);
     // A raised warm face follows the curl, leaving a shaded outer fold.
-    cut(
-      tail,
+    tail.shape(
       this.shape(s => {
         s.moveTo(0.03, 0.23);
         s.bezierCurveTo(0.79, 0.2, 0.94, 1.34, 0.53, 1.5);
@@ -47,13 +44,14 @@ export class Squirrel extends PaperAnimal {
       0,
       -0.25,
       0.042,
+      undefined,
       0.022,
     );
-    oval(body, 0.25, 0.48, CREAM, -0.08, 0.03, 0.045, 0.02);
-    oval(body, 0.31, 0.12, '#b96f44', 0, -0.3, 0.06, 0.026);
+    body.oval(0.25, 0.48, CREAM, -0.08, 0.03, 0.045, undefined, 0.02);
+    body.oval(0.31, 0.12, '#b96f44', 0, -0.3, 0.06, undefined, 0.026);
     // Ears belong to the head outline, with no overlapping paper edges.
-    const head = cut(
-      body,
+    const head = body.child(-0.07, 0.52, 0.045);
+    head.shape(
       this.shape(s => {
         s.moveTo(-0.22, -0.03);
         s.quadraticCurveTo(-0.24, 0.08, -0.18, 0.14);
@@ -67,18 +65,19 @@ export class Squirrel extends PaperAnimal {
         s.closePath();
       }),
       '#c18050',
-      -0.07,
-      0.52,
-      0.045,
+      0,
+      0,
+      0,
+      undefined,
       0.03,
     );
-    oval(head, 0.26, 0.14, '#e6c49a', -0.18, -0.09, 0.05, 0.022);
-    oval(head, 0.08, 0.06, '#4e4940', -0.3, -0.06, 0.075, 0.014);
+    head.oval(0.26, 0.14, '#e6c49a', -0.18, -0.09, 0.05, undefined, 0.022);
+    head.oval(0.08, 0.06, '#4e4940', -0.3, -0.06, 0.075, undefined, 0.014);
     this.eye(head, -0.13, 0.04, 0.065, 0.035);
-    oval(body, 0.18, 0.23, '#ab7d4d', -0.26, 0.07, 0.11, 0.026);
-    oval(body, 0.22, 0.09, '#795e41', -0.26, 0.16, 0.14, 0.02);
-    oval(body, 0.19, 0.1, '#c98c5e', -0.14, -0.01, 0.15, 0.022);
-    this.animate(body, 'sway', 'squirrel', 0.64);
-    this.animate(tail, 'cat-tail', 'squirrel');
+    body.oval(0.18, 0.23, '#ab7d4d', -0.26, 0.07, 0.11, undefined, 0.026);
+    body.oval(0.22, 0.09, '#795e41', -0.26, 0.16, 0.14, undefined, 0.02);
+    body.oval(0.19, 0.1, '#c98c5e', -0.14, -0.01, 0.15, undefined, 0.022);
+    this.animate(body.group, 'sway', 'squirrel', 0.64);
+    this.animate(tail.group, 'cat-tail', 'squirrel');
   }
 }

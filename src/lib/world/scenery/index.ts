@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { Interaction } from '../../content/i18n';
 import { STORY_END, TRACK_LENGTH, stopX } from '../route';
-import { paperSheet, seasonalPaperMaterial } from '../paper-materials';
+import { seasonalPaperMaterial } from '../paper-materials';
 import { PaperDetail } from '../paper-detail';
 import { GROUND_RAMP } from '../seasons';
 import { Beehive, Bird, Bunny, Cat, Cow, Deer, Fox, Hedgehog, Owl, PondWithFrog, Snowman, Squirrel } from '../animals';
@@ -15,7 +15,6 @@ import { addFir } from './fir';
 import { addForegroundFraming } from './foreground';
 import { addSpringMeadowCluster } from './meadow';
 import { addFinaleMascots, loadPortraits } from './mascots';
-import { mergeStaticChildren, pruneEmptyGroups } from './merge-static';
 import { addDistantBirds } from './distant-birds';
 import { addDistantRidgeTrees } from './ridge-trees';
 import { addPanoramaRidges } from './ridges';
@@ -77,6 +76,8 @@ export function createPaperScenery(cameraX: SceneryContext['cameraX']): PaperSet
     sparkLift?: number,
     sparkOffsetX?: number,
   ): void {
+    // A part moves on its own, so its local matrix must follow every frame.
+    mesh.matrixAutoUpdate = true;
     mesh.updateWorldMatrix(true, false);
     const part: PaperPart = {
       mesh,
@@ -182,21 +183,8 @@ export function createPaperScenery(cameraX: SceneryContext['cameraX']): PaperSet
   // Close foreground framing elements (bottom-edge foliage and snowbanks).
   addForegroundFraming(ctx);
 
-  // Give every detail its own mesh, then merge its static children into it.
-  for (const object of details) {
-    const geometry = object.buildGeometry();
-    if (!geometry) continue;
-    const mesh = new THREE.Mesh(geometry, paperSheet());
-    mesh.name = `${object.group.name}-mesh`;
-    object.group.add(mesh);
-  }
-
-  const keep = new Set(parts.map(part => part.mesh));
-  for (const object of details) mergeStaticChildren(object.group, keep);
-  for (const part of parts) {
-    if (part.mesh.children.length > 0) mergeStaticChildren(part.mesh, keep, false);
-  }
-  pruneEmptyGroups(group, keep);
+  // Every detail and part builds one mesh. Static groups bake into their owner.
+  for (const object of details) object.build();
 
   return { group, parts, animated, objects, birds, portraits };
 }

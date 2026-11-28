@@ -70,6 +70,11 @@ The console prints a warning when the app uses the WebGL2 fallback.
 | `public/`                        | Fonts, logo, WebP story covers and screenshots                      |
 | `.github/workflows/`             | GitHub Actions: deploy and CI                                       |
 
+The paper shape tree is in `src/lib/world/paper-node.ts`,
+`paper-detail.ts`, and `paper-group.ts`. Every scenery object and every
+figure adds its shapes through these nodes. A detail owns a mesh, a part
+owns a movable mesh, and a static group bakes into its owner.
+
 ## Where to change content
 
 | Change                                                 | File                                 |

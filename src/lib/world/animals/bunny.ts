@@ -1,6 +1,5 @@
 import type { AnimalBuilderContext } from './shared';
 import { PaperAnimal } from './paper-animal';
-import { cut, oval, stroke } from '../paper-shapes';
 import { BLUSH, INK } from './shared';
 
 /** Plump seated storybook bunny with one upright ear, one tilted ear, and cotton tail. */
@@ -44,7 +43,8 @@ export class Bunny extends PaperAnimal {
       s.bezierCurveTo(-0.31, 0.08, -0.21, 0.24, 0, 0.24);
       s.closePath();
     });
-    const head = cut(bunny.group, headShape, '#e3d7c5', -0.05, 0.88, 0.06, 0.044);
+    const head = bunny.part('bunny-head', -0.05, 0.88, 0.06);
+    head.shape(headShape, '#e3d7c5', 0, 0, 0, undefined, 0.044);
 
     // Long expressive rabbit ears: one tall upright, one gently tilted sideways.
     const earShape = (w: number, h: number) =>
@@ -55,24 +55,23 @@ export class Bunny extends PaperAnimal {
         s.closePath();
       });
 
-    const leftEar = cut(head, earShape(0.1, 0.62), '#ddd0bc', -0.1, 0.17, -0.018, 0.03);
-    leftEar.rotation.z = 0.12;
-    cut(leftEar, earShape(0.055, 0.44), '#e8beb3', 0, 0.07, 0.028, 0.014);
+    const leftEar = head.child(-0.1, 0.17, -0.018, 1, [0, 0, 0.12]);
+    leftEar.shape(earShape(0.1, 0.62), '#ddd0bc', 0, 0, 0, undefined, 0.03);
+    leftEar.shape(earShape(0.055, 0.44), '#e8beb3', 0, 0.07, 0.028, undefined, 0.014);
 
-    const rightEar = cut(head, earShape(0.1, 0.58), '#d6c8b3', 0.1, 0.17, -0.024, 0.03);
-    rightEar.rotation.z = -0.44;
-    cut(rightEar, earShape(0.052, 0.4), '#e8beb3', 0, 0.07, 0.028, 0.014);
+    const rightEar = head.part('bunny-right-ear', 0.1, 0.17, -0.024, 1, [0, 0, -0.44]);
+    rightEar.shape(earShape(0.1, 0.58), '#d6c8b3', 0, 0, 0, undefined, 0.03);
+    rightEar.shape(earShape(0.052, 0.4), '#e8beb3', 0, 0.07, 0.028, undefined, 0.014);
 
     // Soft cheek highlights, rosy blush, twitchy pink nose, and gentle eyes.
-    oval(head, 0.15, 0.11, '#f4ede0', -0.08, -0.1, 0.044, 0.014);
-    oval(head, 0.15, 0.11, '#f4ede0', 0.08, -0.1, 0.044, 0.014);
-    oval(head, 0.09, 0.055, BLUSH, -0.19, -0.06, 0.046, 0.012);
-    oval(head, 0.09, 0.055, BLUSH, 0.19, -0.06, 0.046, 0.012);
+    head.oval(0.15, 0.11, '#f4ede0', -0.08, -0.1, 0.044, undefined, 0.014);
+    head.oval(0.15, 0.11, '#f4ede0', 0.08, -0.1, 0.044, undefined, 0.014);
+    head.oval(0.09, 0.055, BLUSH, -0.19, -0.06, 0.046, undefined, 0.012);
+    head.oval(0.09, 0.055, BLUSH, 0.19, -0.06, 0.046, undefined, 0.012);
     this.eye(head, -0.12, 0.03, 0.056, 0.04);
     this.eye(head, 0.11, 0.03, 0.056, 0.04);
-    oval(head, 0.078, 0.056, '#e2968b', -0.01, -0.06, 0.062, 0.016);
-    stroke(
-      head,
+    head.oval(0.078, 0.056, '#e2968b', -0.01, -0.06, 0.062, undefined, 0.016);
+    head.stroke(
       [
         [-0.07, -0.12],
         [-0.035, -0.15],
@@ -85,7 +84,7 @@ export class Bunny extends PaperAnimal {
       0.064,
     );
 
-    this.animate(head, 'still', 'bunny', 0.64);
-    this.animate(rightEar, 'bunny-ear', 'bunny');
+    this.animate(head.group, 'still', 'bunny', 0.64);
+    this.animate(rightEar.group, 'bunny-ear', 'bunny');
   }
 }

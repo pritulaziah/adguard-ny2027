@@ -1,7 +1,5 @@
-import * as THREE from 'three';
 import type { AnimalBuilderContext } from './shared';
 import { PaperAnimal } from './paper-animal';
-import { cut, oval, rect, stroke } from '../paper-shapes';
 import { CREAM, INK } from './shared';
 
 /** Cozy seated slate-tuxedo cat with curled S-tail, crisp whiskers, and golden eyes. */
@@ -33,11 +31,9 @@ export class Cat extends PaperAnimal {
       s.lineTo(-0.58, 0.79);
       s.closePath();
     });
-    const movingTail = new THREE.Group();
-    movingTail.position.set(-0.16, 0.2, -0.08);
-    cat.group.add(movingTail);
-    cut(movingTail, tail, '#566470', 0.16, -0.2, 0, 0.038);
-    cut(movingTail, tailTip, CREAM, 0.16, -0.2, 0.04, 0.022);
+    const movingTail = cat.part('cat-tail', -0.16, 0.2, -0.08);
+    movingTail.shape(tail, '#566470', 0.16, -0.2, 0, undefined, 0.038);
+    movingTail.shape(tailTip, CREAM, 0.16, -0.2, 0.04, undefined, 0.022);
 
     // Seated pear-shaped body with tucked haunch.
     const body = this.shape(s => {
@@ -77,12 +73,12 @@ export class Cat extends PaperAnimal {
       s.bezierCurveTo(-0.34, 0.1, -0.24, 0.26, 0, 0.26);
       s.closePath();
     });
-    const head = cut(cat.group, headShape, '#667683', 0, 0.94, 0.06, 0.044);
+    const head = cat.part('cat-head', 0, 0.94, 0.06);
+    head.shape(headShape, '#667683', 0, 0, 0, undefined, 0.044);
 
     // Pointed cat ears with soft blush inner triangles.
     for (const sign of [-1, 1]) {
-      cut(
-        head,
+      head.cut(
         [
           [sign * 0.08, 0.18],
           [sign * 0.29, 0.45],
@@ -92,10 +88,10 @@ export class Cat extends PaperAnimal {
         0,
         0,
         -0.015,
+        undefined,
         0.032,
       );
-      cut(
-        head,
+      head.cut(
         [
           [sign * 0.13, 0.19],
           [sign * 0.25, 0.36],
@@ -105,20 +101,20 @@ export class Cat extends PaperAnimal {
         0,
         0,
         0.018,
+        undefined,
         0.014,
       );
     }
 
     // Subtle tabby forehead stripes.
     for (const fx of [-0.07, 0, 0.07]) {
-      rect(head, 0.024, 0.095, '#4c5964', fx, 0.15, 0.046, 0.012);
+      head.rect(0.024, 0.095, '#4c5964', fx, 0.15, 0.046, undefined, 0.012);
     }
 
     // Soft cream muzzle cheeks, tiny pink triangle nose, and 'w' smile.
-    oval(head, 0.17, 0.13, CREAM, -0.08, -0.12, 0.046, 0.016);
-    oval(head, 0.17, 0.13, CREAM, 0.08, -0.12, 0.046, 0.016);
-    cut(
-      head,
+    head.oval(0.17, 0.13, CREAM, -0.08, -0.12, 0.046, undefined, 0.016);
+    head.oval(0.17, 0.13, CREAM, 0.08, -0.12, 0.046, undefined, 0.016);
+    head.cut(
       [
         [-0.042, -0.05],
         [0.042, -0.05],
@@ -128,10 +124,10 @@ export class Cat extends PaperAnimal {
       0,
       0,
       0.064,
+      undefined,
       0.014,
     );
-    stroke(
-      head,
+    head.stroke(
       [
         [-0.075, -0.13],
         [-0.035, -0.16],
@@ -145,15 +141,12 @@ export class Cat extends PaperAnimal {
     );
 
     // Warm golden-amber eyes with dark vertical pupils and sparkle.
-    const eyes = new THREE.Group();
-    eyes.position.set(0, 0.02, 0.052);
-    head.add(eyes);
+    const eyes = head.part('cat-eyes', 0, 0.02, 0.052);
     for (const x of [-0.13, 0.13]) this.eye(eyes, x, 0, 0, 0.046, '#e8c474');
 
     // Three crisp splayed whiskers per side.
     for (const sign of [-1, 1]) {
-      stroke(
-        head,
+      head.stroke(
         [
           [sign * 0.18, -0.07],
           [sign * 0.42, -0.03],
@@ -162,8 +155,7 @@ export class Cat extends PaperAnimal {
         0.01,
         0.068,
       );
-      stroke(
-        head,
+      head.stroke(
         [
           [sign * 0.19, -0.11],
           [sign * 0.44, -0.11],
@@ -172,8 +164,7 @@ export class Cat extends PaperAnimal {
         0.01,
         0.068,
       );
-      stroke(
-        head,
+      head.stroke(
         [
           [sign * 0.18, -0.15],
           [sign * 0.41, -0.19],
@@ -184,8 +175,8 @@ export class Cat extends PaperAnimal {
       );
     }
 
-    this.animate(head, 'still', 'cat', 0.42);
-    this.animate(eyes, 'cat-blink', 'cat');
-    this.animate(movingTail, 'cat-tail', 'cat');
+    this.animate(head.group, 'still', 'cat', 0.42);
+    this.animate(eyes.group, 'cat-blink', 'cat');
+    this.animate(movingTail.group, 'cat-tail', 'cat');
   }
 }

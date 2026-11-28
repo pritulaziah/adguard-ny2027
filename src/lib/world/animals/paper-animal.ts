@@ -1,6 +1,7 @@
 import type * as THREE from 'three';
 import type { Interaction } from '../../content/i18n';
 import type { PaperDetail } from '../paper-detail';
+import type { PaperNode } from '../paper-node';
 import type { PartKind } from '../part-motion';
 import { addGroundShadow, addSparkleEye, addStaticSparkleEye, shapeFrom, type AnimalBuilderContext } from './shared';
 
@@ -49,12 +50,12 @@ export abstract class PaperAnimal {
   }
 
   /** Adds one eye with a white sparkle. */
-  protected eye(parent: THREE.Object3D, x: number, y: number, z: number, radius = 0.048, iris?: string): void {
+  protected eye(parent: PaperNode, x: number, y: number, z: number, radius = 0.048, iris?: string): void {
     addSparkleEye(parent, x, y, z, radius, iris);
   }
 
   /** Adds one eye without a motion. */
-  protected stillEye(parent: PaperDetail, x: number, y: number, z: number, radius = 0.048): void {
+  protected stillEye(parent: PaperNode, x: number, y: number, z: number, radius = 0.048): void {
     addStaticSparkleEye(parent, x, y, z, radius);
   }
 

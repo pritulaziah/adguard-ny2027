@@ -1,7 +1,5 @@
-import * as THREE from 'three';
 import type { AnimalBuilderContext } from './shared';
 import { PaperAnimal } from './paper-animal';
-import { cut, oval, stroke } from '../paper-shapes';
 import { BLUSH, CREAM } from './shared';
 
 /** Graceful winter fawn in 3/4 side profile with branched antlers. */
@@ -73,7 +71,8 @@ export class Deer extends PaperAnimal {
       s.bezierCurveTo(-0.18, -0.15, -0.22, -0.11, -0.22, -0.05);
       s.closePath();
     });
-    const head = cut(deer.group, headShape, '#cda482', 0.35, 1.12, 0.055, 0.044);
+    const head = deer.part('deer-head', 0.35, 1.12, 0.055);
+    head.shape(headShape, '#cda482', 0, 0, 0, undefined, 0.044);
 
     // Soft cream muzzle patch and rosy button nose.
     const muzzle = this.shape(s => {
@@ -82,9 +81,9 @@ export class Deer extends PaperAnimal {
       s.quadraticCurveTo(0.24, 0.02, 0.11, -0.04);
       s.closePath();
     });
-    cut(head, muzzle, CREAM, 0, 0, 0.044, 0.016);
-    oval(head, 0.09, 0.075, '#4b3f39', 0.33, -0.03, 0.062, 0.022);
-    oval(head, 0.07, 0.045, BLUSH, 0.1, -0.05, 0.052, 0.012);
+    head.shape(muzzle, CREAM, 0, 0, 0.044, undefined, 0.016);
+    head.oval(0.09, 0.075, '#4b3f39', 0.33, -0.03, 0.062, undefined, 0.022);
+    head.oval(0.07, 0.045, BLUSH, 0.1, -0.05, 0.052, undefined, 0.012);
     this.eye(head, 0.04, 0.045, 0.056, 0.042);
 
     // Expressive leaf-shaped ears.
@@ -94,17 +93,15 @@ export class Deer extends PaperAnimal {
       s.quadraticCurveTo(-0.16, 0.4, -0.06, 0.2);
       s.closePath();
     });
-    const ear = new THREE.Group();
-    ear.position.set(-0.14, 0.14, 0);
-    head.add(ear);
-    cut(ear, leftEar, '#b88f70', 0.14, -0.14, -0.015, 0.028);
+    const ear = head.part('deer-ear', -0.14, 0.14, 0);
+    ear.shape(leftEar, '#b88f70', 0.14, -0.14, -0.015, undefined, 0.028);
     const leftEarIn = this.shape(s => {
       s.moveTo(-0.14, 0.18);
       s.quadraticCurveTo(-0.29, 0.3, -0.28, 0.36);
       s.quadraticCurveTo(-0.17, 0.34, -0.1, 0.22);
       s.closePath();
     });
-    cut(ear, leftEarIn, '#e3bfb0', 0.14, -0.14, 0.014, 0.012);
+    ear.shape(leftEarIn, '#e3bfb0', 0.14, -0.14, 0.014, undefined, 0.012);
 
     const rightEar = this.shape(s => {
       s.moveTo(0.02, 0.18);
@@ -112,11 +109,10 @@ export class Deer extends PaperAnimal {
       s.quadraticCurveTo(0.24, 0.23, 0.1, 0.15);
       s.closePath();
     });
-    cut(head, rightEar, '#b88f70', 0, 0, -0.022, 0.026);
+    head.shape(rightEar, '#b88f70', 0, 0, -0.022, undefined, 0.026);
 
     // Delicate branched antlers.
-    stroke(
-      head,
+    head.stroke(
       [
         [-0.08, 0.19],
         [-0.16, 0.46],
@@ -126,8 +122,7 @@ export class Deer extends PaperAnimal {
       0.032,
       -0.01,
     );
-    stroke(
-      head,
+    head.stroke(
       [
         [-0.14, 0.41],
         [-0.04, 0.56],
@@ -136,8 +131,7 @@ export class Deer extends PaperAnimal {
       0.026,
       -0.01,
     );
-    stroke(
-      head,
+    head.stroke(
       [
         [0.03, 0.19],
         [0.1, 0.47],
@@ -147,8 +141,7 @@ export class Deer extends PaperAnimal {
       0.032,
       0.01,
     );
-    stroke(
-      head,
+    head.stroke(
       [
         [0.09, 0.41],
         [0.01, 0.57],
@@ -158,7 +151,7 @@ export class Deer extends PaperAnimal {
       0.01,
     );
 
-    this.animate(head, 'still', 'deer', 0.62);
-    this.animate(ear, 'deer-ear', 'deer');
+    this.animate(head.group, 'still', 'deer', 0.62);
+    this.animate(ear.group, 'deer-ear', 'deer');
   }
 }
