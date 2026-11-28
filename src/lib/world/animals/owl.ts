@@ -9,7 +9,7 @@ export class Owl extends PaperAnimal {
   }
 
   protected paint(): void {
-    const branch = this.detail;
+    const branch = this.canvas;
     branch.shape(
       this.shape(s => {
         s.moveTo(0.46, 0);
@@ -48,7 +48,7 @@ export class Owl extends PaperAnimal {
     );
     branch.leaf(0.18, 0.29, '#cba25e', 0.7, 1.65, 0.06, [0, 0, -0.5]);
     branch.leaf(0.17, 0.28, '#b9754d', -0.77, 1.59, 0.06, [0, 0, 0.7]);
-    const body = branch.part('owl-body', -0.08, 1.78, 0.04, 0.55);
+    const body = this.part('owl-body', -0.08, 1.78, 0.04, 0.55);
     body.oval(0.74, 0.89, '#967b60', 0, 0, 0, undefined, 0.04);
     body.oval(0.47, 0.62, '#d6bf96', 0, -0.04, 0.05, undefined, 0.025);
     body.oval(0.23, 0.65, '#7a6553', -0.29, -0.03, 0.08, undefined, 0.026);
@@ -132,6 +132,6 @@ export class Owl extends PaperAnimal {
       undefined,
       0.024,
     );
-    this.animate(head.group, 'sway', 'owl', 0.5);
+    this.animate(head, 'sway', 'owl', 0.5);
   }
 }

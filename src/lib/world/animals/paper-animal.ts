@@ -1,19 +1,29 @@
 import type * as THREE from 'three';
 import type { Interaction } from '../../content/i18n';
 import type { PaperDetail } from '../paper-detail';
-import type { PaperNode } from '../paper-node';
+import type { PaperNode, ShapeScale } from '../paper-node';
 import type { PartKind } from '../part-motion';
 import { addGroundShadow, addSparkleEye, addStaticSparkleEye, shapeFrom, type AnimalBuilderContext } from './shared';
 
 /**
- * One figure of the paper world. The base class owns the figure detail, the
- * ground shadow, the sparkle eyes, and the motion registration. A subclass
- * paints the paper shapes of its figure in `paint`.
+ * One figure of the paper world. The base owns the figure detail, the ground
+ * shadow, the sparkle eyes, and the motion registration. A subclass paints the
+ * paper shapes of its figure in `paint`, and the base runs that once from this
+ * constructor: a figure cannot exist half painted, and a second paint has no
+ * way to happen.
+ *
+ * A subclass must not declare instance fields. `paint` runs from `super(...)`,
+ * before any subclass field initializer, so such a field would still be
+ * undefined there. Pass the value to `super`, or keep it local to `paint`.
  */
 export abstract class PaperAnimal {
-  /** The group and the batch of this figure. */
-  protected readonly detail: PaperDetail;
-  private painted = false;
+  /** The finished figure. */
+  readonly detail: PaperDetail;
+  /**
+   * The static shapes of this figure. It is a `PaperNode`, so the group and the
+   * parts stay out of reach: a subclass adds paper without moving the internals.
+   */
+  protected readonly canvas: PaperNode;
 
   protected constructor(
     protected readonly ctx: AnimalBuilderContext,
@@ -21,23 +31,28 @@ export abstract class PaperAnimal {
     x: number,
     z: number,
     scale: number,
+    /** The interaction key of the whole figure. `animate` uses it by default. */
+    protected readonly key?: Interaction,
   ) {
     this.detail = ctx.detail(name, x, z, scale);
-  }
-
-  /**
-   * Adds the shapes of this figure and returns the figure detail. A second
-   * call does nothing, so a caller cannot paint the same figure twice.
-   */
-  build(): PaperDetail {
-    if (this.painted) return this.detail;
-    this.painted = true;
+    this.canvas = this.detail;
     this.paint();
-    return this.detail;
   }
 
-  /** Adds the shapes of this figure. The base class calls it from `build`. */
+  /** Adds the shapes of this figure. The base calls it once, while constructing. */
   protected abstract paint(): void;
+
+  /** Adds a movable part with its own mesh, so a motion can move it alone. */
+  protected part(
+    name: string,
+    x = 0,
+    y = 0,
+    z = 0,
+    scale: ShapeScale = 1,
+    rotate?: [number, number, number],
+  ): PaperDetail {
+    return this.detail.part(name, x, y, z, scale, rotate);
+  }
 
   /** Creates one closed outline from a set of draw calls. */
   protected shape(draw: (shape: THREE.Shape) => void): THREE.Shape {
@@ -59,14 +74,14 @@ export abstract class PaperAnimal {
     addStaticSparkleEye(parent, x, y, z, radius);
   }
 
-  /** Binds a motion to one part of this figure. */
+  /** Binds a motion to one part of this figure, keyed by the figure by default. */
   protected animate(
-    mesh: THREE.Object3D,
+    part: PaperDetail,
     kind: PartKind,
-    key?: Interaction,
+    key: Interaction | undefined = this.key,
     sparkLift?: number,
     sparkOffsetX?: number,
   ): void {
-    this.ctx.animate(mesh, kind, key, sparkLift, sparkOffsetX);
+    this.ctx.animate(part.group, kind, key, sparkLift, sparkOffsetX);
   }
 }

@@ -4,17 +4,12 @@ import { BLUSH, INK, SNOW } from './shared';
 
 /** Plump grounded winter snowman with felt hat, holly sprig, scarf, and waving arm. */
 export class Snowman extends PaperAnimal {
-  constructor(
-    ctx: AnimalBuilderContext,
-    x: number,
-    private readonly interactive = true,
-    z = -1.04,
-  ) {
-    super(ctx, 'paper-snowman', x, z, 0.98);
+  constructor(ctx: AnimalBuilderContext, x: number, interactive = true, z = -1.04) {
+    super(ctx, 'paper-snowman', x, z, 0.98, interactive ? 'snowman' : undefined);
   }
 
   protected paint(): void {
-    const man = this.detail;
+    const man = this.canvas;
     this.shadow(1.02, 0.28, '#83909b');
 
     // Plump lower snowball resting firmly on the ground with subtle rim shadow.
@@ -151,7 +146,7 @@ export class Snowman extends PaperAnimal {
     );
 
     // Animated waving right twig arm.
-    const arm = man.part('paper-snowman-arm', 0.31, 0.96, 0.04);
+    const arm = this.part('paper-snowman-arm', 0.31, 0.96, 0.04);
     arm.cut(
       [
         [0, 0],
@@ -170,6 +165,6 @@ export class Snowman extends PaperAnimal {
       undefined,
       0.032,
     );
-    this.animate(arm.group, 'wing', this.interactive ? 'snowman' : undefined, 0.62);
+    this.animate(arm, 'wing', this.key, 0.62);
   }
 }

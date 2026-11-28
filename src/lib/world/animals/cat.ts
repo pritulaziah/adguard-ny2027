@@ -9,7 +9,7 @@ export class Cat extends PaperAnimal {
   }
 
   protected paint(): void {
-    const cat = this.detail;
+    const cat = this.canvas;
     this.shadow(0.88, 0.26, '#876d5d');
 
     // Graceful upright S-tail with a small cream tip, tucked behind the body.
@@ -31,7 +31,7 @@ export class Cat extends PaperAnimal {
       s.lineTo(-0.58, 0.79);
       s.closePath();
     });
-    const movingTail = cat.part('cat-tail', -0.16, 0.2, -0.08);
+    const movingTail = this.part('cat-tail', -0.16, 0.2, -0.08);
     movingTail.shape(tail, '#566470', 0.16, -0.2, 0, undefined, 0.038);
     movingTail.shape(tailTip, CREAM, 0.16, -0.2, 0.04, undefined, 0.022);
 
@@ -73,7 +73,7 @@ export class Cat extends PaperAnimal {
       s.bezierCurveTo(-0.34, 0.1, -0.24, 0.26, 0, 0.26);
       s.closePath();
     });
-    const head = cat.part('cat-head', 0, 0.94, 0.06);
+    const head = this.part('cat-head', 0, 0.94, 0.06);
     head.shape(headShape, '#667683', 0, 0, 0, undefined, 0.044);
 
     // Pointed cat ears with soft blush inner triangles.
@@ -175,8 +175,8 @@ export class Cat extends PaperAnimal {
       );
     }
 
-    this.animate(head.group, 'still', 'cat', 0.42);
-    this.animate(eyes.group, 'cat-blink', 'cat');
-    this.animate(movingTail.group, 'cat-tail', 'cat');
+    this.animate(head, 'still', 'cat', 0.42);
+    this.animate(eyes, 'cat-blink', 'cat');
+    this.animate(movingTail, 'cat-tail', 'cat');
   }
 }

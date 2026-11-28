@@ -15,7 +15,7 @@ function buildOwl() {
     },
     0,
     0,
-  ).build();
+  ).detail;
   const branch = detail.build();
   if (!branch) throw new Error('the owl trunk has no geometry');
   root.updateMatrixWorld(true);

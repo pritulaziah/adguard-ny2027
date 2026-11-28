@@ -26,7 +26,7 @@ test('the squirrel tail overlaps the body at rest and throughout its motion', ()
         }),
     },
     0,
-  ).build();
+  );
   detail.build();
 
   const body = parts.find(part => part.kind === 'sway').mesh;

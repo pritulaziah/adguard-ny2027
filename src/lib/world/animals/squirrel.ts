@@ -9,9 +9,9 @@ export class Squirrel extends PaperAnimal {
   }
 
   protected paint(): void {
-    const squirrel = this.detail;
+    const squirrel = this.canvas;
     this.shadow(1.12, 0.27, '#876d5d');
-    const body = squirrel.part('squirrel-body', -0.1, 0.41, 0.02);
+    const body = this.part('squirrel-body', -0.1, 0.41, 0.02);
     body.oval(0.48, 0.7, '#c18050', 0, 0, 0, undefined, 0.038);
     // Both motions share the body transform, so the tail stays attached.
     // The tail root sits at the body, and its shape hangs below that point.
@@ -77,7 +77,7 @@ export class Squirrel extends PaperAnimal {
     body.oval(0.18, 0.23, '#ab7d4d', -0.26, 0.07, 0.11, undefined, 0.026);
     body.oval(0.22, 0.09, '#795e41', -0.26, 0.16, 0.14, undefined, 0.02);
     body.oval(0.19, 0.1, '#c98c5e', -0.14, -0.01, 0.15, undefined, 0.022);
-    this.animate(body.group, 'sway', 'squirrel', 0.64);
-    this.animate(tail.group, 'cat-tail', 'squirrel');
+    this.animate(body, 'sway', 'squirrel', 0.64);
+    this.animate(tail, 'cat-tail', 'squirrel');
   }
 }

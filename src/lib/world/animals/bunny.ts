@@ -9,7 +9,7 @@ export class Bunny extends PaperAnimal {
   }
 
   protected paint(): void {
-    const bunny = this.detail;
+    const bunny = this.canvas;
     this.shadow(0.86, 0.26, '#876d5d');
 
     // Fluffy cotton-puff tail behind the seated haunch.
@@ -43,7 +43,7 @@ export class Bunny extends PaperAnimal {
       s.bezierCurveTo(-0.31, 0.08, -0.21, 0.24, 0, 0.24);
       s.closePath();
     });
-    const head = bunny.part('bunny-head', -0.05, 0.88, 0.06);
+    const head = this.part('bunny-head', -0.05, 0.88, 0.06);
     head.shape(headShape, '#e3d7c5', 0, 0, 0, undefined, 0.044);
 
     // Long expressive rabbit ears: one tall upright, one gently tilted sideways.
@@ -84,7 +84,7 @@ export class Bunny extends PaperAnimal {
       0.064,
     );
 
-    this.animate(head.group, 'still', 'bunny', 0.64);
-    this.animate(rightEar.group, 'bunny-ear', 'bunny');
+    this.animate(head, 'still', 'bunny', 0.64);
+    this.animate(rightEar, 'bunny-ear', 'bunny');
   }
 }

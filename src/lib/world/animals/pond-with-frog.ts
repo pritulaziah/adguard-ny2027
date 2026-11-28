@@ -9,7 +9,7 @@ export class PondWithFrog extends PaperAnimal {
   }
 
   protected paint(): void {
-    const pond = this.detail;
+    const pond = this.canvas;
 
     // Layered pond water rim + deeper center.
     pond.oval(2.1, 0.86, '#a5c2b9', 0, 0.02, 0, [-Math.PI / 2, 0, 0], 0.014);
@@ -122,7 +122,7 @@ export class PondWithFrog extends PaperAnimal {
       s.quadraticCurveTo(0, -0.16, -0.27, -0.1);
       s.closePath();
     });
-    const frog = pond.part('frog', -0.27, 0.25, 0.18);
+    const frog = this.part('frog', -0.27, 0.25, 0.18);
     frog.shape(frogShape, '#7fa56f', 0, 0, 0, undefined, 0.044);
 
     // Tucked haunches, rounded webbed feet, and soft cream belly.
@@ -161,6 +161,6 @@ export class PondWithFrog extends PaperAnimal {
     });
     frog.shape(smileShape, INK, 0, 0, 0.048, undefined, 0.012);
 
-    this.animate(frog.group, 'jump', 'frog', 0.34);
+    this.animate(frog, 'jump', 'frog', 0.34);
   }
 }

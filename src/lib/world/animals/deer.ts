@@ -9,7 +9,7 @@ export class Deer extends PaperAnimal {
   }
 
   protected paint(): void {
-    const deer = this.detail;
+    const deer = this.canvas;
     this.shadow(1.06, 0.24, '#849099');
 
     // Far and near legs tucked behind the rounded torso, with dark hooves.
@@ -71,7 +71,7 @@ export class Deer extends PaperAnimal {
       s.bezierCurveTo(-0.18, -0.15, -0.22, -0.11, -0.22, -0.05);
       s.closePath();
     });
-    const head = deer.part('deer-head', 0.35, 1.12, 0.055);
+    const head = this.part('deer-head', 0.35, 1.12, 0.055);
     head.shape(headShape, '#cda482', 0, 0, 0, undefined, 0.044);
 
     // Soft cream muzzle patch and rosy button nose.
@@ -151,7 +151,7 @@ export class Deer extends PaperAnimal {
       0.01,
     );
 
-    this.animate(head.group, 'still', 'deer', 0.62);
-    this.animate(ear.group, 'deer-ear', 'deer');
+    this.animate(head, 'still', 'deer', 0.62);
+    this.animate(ear, 'deer-ear', 'deer');
   }
 }

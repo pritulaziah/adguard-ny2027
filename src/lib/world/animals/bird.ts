@@ -9,7 +9,7 @@ export class Bird extends PaperAnimal {
   }
 
   protected paint(): void {
-    const branch = this.detail;
+    const branch = this.canvas;
     branch.stroke(
       [
         [-0.65, 0],
@@ -40,7 +40,7 @@ export class Bird extends PaperAnimal {
       branch.oval(0.2, 0.19, '#edc3b7', px - 0.07, py, 0.07);
       branch.oval(0.07, 0.07, '#e4c07c', px - 0.07, py, 0.1);
     }
-    const bird = branch.part('bird', 0, 1.84, 0.08, 0.5);
+    const bird = this.part('bird', 0, 1.84, 0.08, 0.5);
     bird.oval(0.58, 0.62, '#a78465', 0, 0, 0, undefined, 0.035);
     bird.cut(
       [
@@ -128,8 +128,8 @@ export class Bird extends PaperAnimal {
       undefined,
       0.016,
     );
-    this.animate(bird.group, 'still', 'bird', 0.35);
-    this.animate(head.group, 'sway', 'bird');
-    this.animate(wing.group, 'wing', 'bird');
+    this.animate(bird, 'still', 'bird', 0.35);
+    this.animate(head, 'sway', 'bird');
+    this.animate(wing, 'wing', 'bird');
   }
 }

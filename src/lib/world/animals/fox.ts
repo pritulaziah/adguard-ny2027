@@ -9,7 +9,7 @@ export class Fox extends PaperAnimal {
   }
 
   protected paint(): void {
-    const fox = this.detail;
+    const fox = this.canvas;
     this.shadow(0.96, 0.26, '#7a8f6f');
 
     // Sweeping bushy tail curling gracefully behind and around the fox.
@@ -65,7 +65,7 @@ export class Fox extends PaperAnimal {
       s.bezierCurveTo(-0.36, 0.1, -0.2, 0.26, 0, 0.27);
       s.closePath();
     });
-    const head = fox.part('fox-head', 0.02, 0.96, 0.06);
+    const head = this.part('fox-head', 0.02, 0.96, 0.06);
     head.shape(headShape, '#d48257', 0, 0, 0, undefined, 0.044);
 
     // Cream cheek masks framing the pointed snout.
@@ -141,6 +141,6 @@ export class Fox extends PaperAnimal {
       0.065,
     );
 
-    this.animate(head.group, 'sway', 'fox', 0.46);
+    this.animate(head, 'sway', 'fox', 0.46);
   }
 }

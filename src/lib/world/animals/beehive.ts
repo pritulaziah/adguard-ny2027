@@ -37,7 +37,7 @@ export class Beehive extends PaperAnimal {
   }
 
   protected paint(): void {
-    const stand = this.detail;
+    const stand = this.canvas;
     this.shadow(0.92, 0.22, '#9a8e5f');
 
     // Timber legs and shelf supporting the wooden hive box.
@@ -69,7 +69,7 @@ export class Beehive extends PaperAnimal {
     stand.oval(0.04, 0.05, '#f6dfa0', -0.015, 0.86, 0.068, undefined, 0.01);
 
     // Painted sage-green gable roof cap with warm cream trim.
-    const roof = stand.part('beehive-roof', 0, 0.96, 0.045);
+    const roof = this.part('beehive-roof', 0, 0.96, 0.045);
     roof.shape(
       this.shape(s => {
         s.moveTo(-0.43, 0);
@@ -112,11 +112,11 @@ export class Beehive extends PaperAnimal {
     }
 
     // Two paper bees hovering lazily near the hive.
-    const leftBee = addPaperBee(stand, -0.5, 0.92, 0.09, 1);
-    const rightBee = addPaperBee(stand, 0.48, 0.72, 0.09, -1);
+    const leftBee = addPaperBee(this.detail, -0.5, 0.92, 0.09, 1);
+    const rightBee = addPaperBee(this.detail, 0.48, 0.72, 0.09, -1);
 
-    this.animate(roof.group, 'still', 'beehive', 0.42);
-    this.animate(leftBee.group, 'float', 'beehive');
-    this.animate(rightBee.group, 'float', 'beehive');
+    this.animate(roof, 'still', 'beehive', 0.42);
+    this.animate(leftBee, 'float', 'beehive');
+    this.animate(rightBee, 'float', 'beehive');
   }
 }

@@ -122,26 +122,26 @@ export function createPaperScenery(assets: PaperAssets, cameraX: SceneryContext[
   // Stop 0 (Winter start, x = 0.00): deer at +2.05.
   addFir(ctx, -6.2, 3.2 * FOREST_FIR_SCALE, true, false, -2.35, 'slender');
   addFir(ctx, -3.6, 3.35 * FOREST_FIR_SCALE, true, false, -2.15, 'leaning');
-  new Deer(ctx, 2.05, -1.08).build();
+  new Deer(ctx, 2.05, -1.08);
   addFir(ctx, 7.0, 3.2 * FOREST_FIR_SCALE, true, false, -2.35, 'slender');
   addFir(ctx, 10.1, 3.25 * FOREST_FIR_SCALE, true, false, -2.15, 'full');
 
   // Stop 1 (iOS v4.5.15, winter, x = 12.65): snowman at +2.35.
-  new Snowman(ctx, stopX(1) + 2.35, true, -1.04).build();
+  new Snowman(ctx, stopX(1) + 2.35, true, -1.04);
   addFir(ctx, stopX(1) + 4.85, 3.25 * FOREST_FIR_SCALE, true, false, -2.2, 'leaning');
 
   // Stop 2 (AdGuard on Meta Quest, spring, x = 25.30): cool blooming spring orchard.
   addBroadTree(ctx, stopX(2) - 6.2, 'spring-blossom', 0.98, -2.55, 'slender');
   addBroadTree(ctx, stopX(2) - 3.6, 'spring-blossom', 1.02, -2.15, 'rounded');
-  new Fox(ctx, stopX(2) - 2.75, -1.02).build();
-  new Hedgehog(ctx, stopX(2) + 2.85, -1.02).build();
+  new Fox(ctx, stopX(2) - 2.75, -1.02);
+  new Hedgehog(ctx, stopX(2) + 2.85, -1.02);
   addBroadTree(ctx, stopX(2) + 3.3, 'spring-green', 1.0, -2.7, 'slender');
 
   // Stop 3 (Browser Extension v5.4, spring, x = 37.95): blossoms and pond with frog.
   addBroadTree(ctx, stopX(3) - 6.25, 'spring-blossom', 0.99, -2.35, 'rounded');
   addBroadTree(ctx, stopX(3) - 3.55, 'spring-blossom', 0.97, -2.8, 'spreading');
-  new Bird(ctx, stopX(3) - 2.9, -1.45).build();
-  new PondWithFrog(ctx, stopX(3) + 3.05, -1.04).build();
+  new Bird(ctx, stopX(3) - 2.9, -1.45);
+  new PondWithFrog(ctx, stopX(3) + 3.05, -1.04);
   const meadowSpots: Array<[number, number]> = [
     [-5.3, -0.78],
     [-3.8, -1.3],
@@ -157,18 +157,18 @@ export function createPaperScenery(assets: PaperAssets, cameraX: SceneryContext[
 
   // Stop 4 (AdGuard for Windows v8.0, summer): meadow with a stream beneath a shallow wooden bridge.
   addSummerMeadow(ctx);
-  new Cow(ctx, stopX(4) - 2.9, -1.04).build();
-  new Beehive(ctx, stopX(4) + 2.95, -1.04).build();
+  new Cow(ctx, stopX(4) - 2.9, -1.04);
+  new Beehive(ctx, stopX(4) + 2.95, -1.04);
 
   // Stop 5 (AdGuard Mini for Android v3.0, autumn): bunny and squirrel flank the story.
   addBroadTree(ctx, stopX(5) - 5.3, 'autumn-maple', 1.02, -2.15, 'rounded');
   addBroadTree(ctx, stopX(5) + 4.8, 'autumn-oak', 0.99, -2.65, 'spreading');
-  new Bunny(ctx, stopX(5) - 2.85, -0.98).build();
-  new Squirrel(ctx, stopX(5) + 2.85, -1.02).build();
+  new Bunny(ctx, stopX(5) - 2.85, -0.98);
+  new Squirrel(ctx, stopX(5) + 2.85, -1.02);
 
   // Stop 6 (AdGuard Home 1.0, autumn): cat and owl flank the story.
-  new Cat(ctx, stopX(6) - 2.85, -1.02).build();
-  new Owl(ctx, stopX(6) + 2.85, -1.4).build();
+  new Cat(ctx, stopX(6) - 2.85, -1.02);
+  new Owl(ctx, stopX(6) + 2.85, -1.4);
   addBroadTree(ctx, stopX(6) - 4.9, 'autumn-birch', 0.99, -2.8, 'slender');
   addBroadTree(ctx, stopX(6) + 4.6, 'autumn-maple', 1.02, -2.15, 'spreading');
   addAutumnUndergrowth(ctx);

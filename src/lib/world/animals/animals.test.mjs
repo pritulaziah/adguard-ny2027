@@ -30,7 +30,7 @@ function context() {
 test('every animal paints one named detail and registers its motions', () => {
   const { details, parts, ctx } = context();
 
-  for (const Animal of ANIMALS) new Animal(ctx, 0).build();
+  for (const Animal of ANIMALS) new Animal(ctx, 0);
 
   expect(details).toHaveLength(ANIMALS.length);
   expect(new Set(details.map(detail => detail.group.name)).size).toBe(ANIMALS.length);
@@ -38,21 +38,23 @@ test('every animal paints one named detail and registers its motions', () => {
   for (const part of parts) expect(part.mesh).toBeInstanceOf(THREE.Object3D);
 });
 
-test('a built animal does not paint twice', () => {
-  const { parts, ctx } = context();
-  const cat = new Cat(ctx, 0);
+test('an animal paints one figure while constructing and never repaints it', () => {
+  const { details, parts, ctx } = context();
 
-  cat.build();
+  new Cat(ctx, 0);
+  expect(details).toHaveLength(1);
   const painted = parts.length;
-  cat.build();
-
   expect(painted).toBeGreaterThan(0);
-  expect(parts.length).toBe(painted);
+
+  // A second figure is a second object, not a repaint of the first.
+  new Cat(ctx, 0);
+  expect(details).toHaveLength(2);
+  expect(parts.length).toBe(painted * 2);
 });
 
 test('the deer has an uncovered tan neck', () => {
   const { ctx } = context();
-  const detail = new Deer(ctx, 0).build();
+  const detail = new Deer(ctx, 0).detail;
   const geometry = detail.buildGeometry();
   const material = new THREE.MeshBasicMaterial();
   detail.group.add(new THREE.Mesh(geometry, material));
@@ -79,7 +81,7 @@ test('the deer has an uncovered tan neck', () => {
 
 test('the deer layers its legs behind a rounded torso like the cow', () => {
   const { ctx } = context();
-  const detail = new Deer(ctx, 0).build();
+  const detail = new Deer(ctx, 0).detail;
   const geometry = detail.buildGeometry();
   const material = new THREE.MeshBasicMaterial();
   detail.group.add(new THREE.Mesh(geometry, material));
@@ -131,7 +133,7 @@ test('the deer layers its legs behind a rounded torso like the cow', () => {
 
 test('the cow collar follows the neck into a ring above the bell', () => {
   const { ctx } = context();
-  const detail = new Cow(ctx, 0).build();
+  const detail = new Cow(ctx, 0).detail;
   const geometry = detail.buildGeometry();
   const material = new THREE.MeshBasicMaterial();
   detail.group.add(new THREE.Mesh(geometry, material));

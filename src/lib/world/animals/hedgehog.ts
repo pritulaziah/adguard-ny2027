@@ -9,7 +9,7 @@ export class Hedgehog extends PaperAnimal {
   }
 
   protected paint(): void {
-    const scene = this.detail;
+    const scene = this.canvas;
     this.shadow(1.35, 0.3, '#7a8f6f');
     scene.rect(0.46, 0.48, '#a08063', 0.46, 0, -0.13);
     scene.oval(0.53, 0.16, '#e1c9a2', 0.46, 0.48, -0.09);
@@ -36,7 +36,7 @@ export class Hedgehog extends PaperAnimal {
       s.quadraticCurveTo(0, -0.3, -0.43, -0.2);
       s.closePath();
     });
-    const body = scene.part('hedgehog-body', -0.1, 0.34, 0);
+    const body = this.part('hedgehog-body', -0.1, 0.34, 0);
     body.shape(coat, '#8c6e55', 0, 0, 0, undefined, 0.035);
     body.oval(0.65, 0.42, '#9d805f', 0.06, -0.03, 0.045, undefined, 0.02);
     body.cut(
@@ -58,6 +58,6 @@ export class Hedgehog extends PaperAnimal {
     body.oval(0.16, 0.09, '#6f5948', -0.23, -0.25, 0.04, undefined, 0.022);
     body.oval(0.17, 0.09, '#6f5948', 0.2, -0.25, 0.04, undefined, 0.022);
 
-    this.animate(body.group, 'sway', 'hedgehog', 0.32);
+    this.animate(body, 'sway', 'hedgehog', 0.32);
   }
 }
