@@ -1,14 +1,16 @@
 import { expect, test, vi } from 'vitest';
 import * as THREE from 'three';
+import { PaperAssets } from './paper-assets.ts';
 import { SeasonalFleet } from './vehicles/index.ts';
 import { SnowTrail } from './vehicles/snow-trail.ts';
 import { VanExhaust } from './vehicles/exhaust.ts';
-import { isSharedWheelGeometry } from './vehicles/wheels.ts';
 import { VAN_REAR_X } from './vehicles/retro-van.ts';
 import { JOURNEY_END, stopX } from './route.ts';
 import { SEASON_BORDERS } from './seasons.ts';
 import { FINALE_CAR_X } from './finale.ts';
 import { bridgeLift, ROAD_SURFACE_Y, SUMMER_BRIDGE_X } from './summer-bridge.ts';
+
+const assets = new PaperAssets();
 
 function inventory(scene) {
   let meshes = 0;
@@ -23,7 +25,7 @@ function inventory(scene) {
 
 test('one retro van drives continuously from start through every season and finale', () => {
   const scene = new THREE.Scene();
-  const fleet = new SeasonalFleet(scene);
+  const fleet = new SeasonalFleet(assets, scene);
   const van = scene.getObjectByName('paper-retro-van');
   expect(van).toBeTruthy();
 
@@ -41,7 +43,7 @@ test('one retro van drives continuously from start through every season and fina
 
 test('the single-car fleet merges still parts and removes legacy seasonal vehicles', () => {
   const scene = new THREE.Scene();
-  new SeasonalFleet(scene);
+  new SeasonalFleet(assets, scene);
   const { meshes, geometries } = inventory(scene);
 
   expect(meshes).toBeLessThan(20);
@@ -60,7 +62,7 @@ test('the single-car fleet merges still parts and removes legacy seasonal vehicl
 
 test('the retro van stays a thin, clearly visible paper silhouette', () => {
   const scene = new THREE.Scene();
-  const fleet = new SeasonalFleet(scene);
+  const fleet = new SeasonalFleet(assets, scene);
   fleet.update(stopX(4), 1 / 60, 1, false);
   scene.updateMatrixWorld(true);
 
@@ -72,7 +74,7 @@ test('the retro van stays a thin, clearly visible paper silhouette', () => {
 
 test('every fleet mesh has baked vertex colors', () => {
   const scene = new THREE.Scene();
-  new SeasonalFleet(scene);
+  new SeasonalFleet(assets, scene);
   scene.traverse(object => {
     if (!(object instanceof THREE.Mesh)) return;
     const color = object.geometry.getAttribute('color');
@@ -83,7 +85,7 @@ test('every fleet mesh has baked vertex colors', () => {
 
 test('van wheels follow the bridge on ascent, descent, reverse travel and reduced motion', () => {
   const scene = new THREE.Scene();
-  const fleet = new SeasonalFleet(scene);
+  const fleet = new SeasonalFleet(assets, scene);
   const van = scene.getObjectByName('paper-retro-van');
   const wheels = van.children.filter(child => child instanceof THREE.Mesh);
   expect(wheels).toHaveLength(2);
@@ -112,7 +114,7 @@ test('van wheels follow the bridge on ascent, descent, reverse travel and reduce
 
 test('exhaust retains its emission height after the van descends from the bridge', () => {
   const scene = new THREE.Scene();
-  const exhaust = new VanExhaust(scene);
+  const exhaust = new VanExhaust(assets, scene);
   exhaust.update(0, 2, 1 / 60, false, 0.5, 0.1);
   exhaust.update(0.1, 0, 0.1, false, 0, 0);
   const puffs = scene.getObjectsByProperty('name', 'paper-van-exhaust');
@@ -127,7 +129,7 @@ test('exhaust retains its emission height after the van descends from the bridge
 
 test('winter snow trail follows behind the van only on snowy road sections', () => {
   const scene = new THREE.Scene();
-  const trail = new SnowTrail(scene, 'test-van-snow');
+  const trail = new SnowTrail(assets, scene, 'test-van-snow');
   const snow = scene.getObjectByName('test-van-snow');
   trail.update(0, 0, 1 / 60, false);
   expect(snow.count).toBe(0);
@@ -149,7 +151,7 @@ test('winter snow trail follows behind the van only on snowy road sections', () 
 
   // Verify the fleet emits snow in winter and suppresses it in summer.
   const fleetScene = new THREE.Scene();
-  const fleet = new SeasonalFleet(fleetScene);
+  const fleet = new SeasonalFleet(assets, fleetScene);
   const fleetSnow = fleetScene.getObjectByName('paper-van-snow');
   for (let frame = 0; frame < 15; frame++) fleet.update(frame * 0.25, 1 / 60, frame / 60, false);
   expect(fleetSnow.count).toBeGreaterThan(0);
@@ -164,14 +166,14 @@ test('winter snow trail follows behind the van only on snowy road sections', () 
 
 test('the fleet disposes its own geometry and leaves the shared wheel buffers', () => {
   const scene = new THREE.Scene();
-  const fleet = new SeasonalFleet(scene);
+  const fleet = new SeasonalFleet(assets, scene);
   const van = scene.getObjectByName('paper-retro-van');
   const meshes = [];
   van.traverse(object => {
     if (object instanceof THREE.Mesh) meshes.push(object);
   });
-  const wheel = meshes.find(mesh => isSharedWheelGeometry(mesh.geometry));
-  const body = meshes.find(mesh => !isSharedWheelGeometry(mesh.geometry));
+  const wheel = meshes.find(mesh => assets.owns(mesh.geometry));
+  const body = meshes.find(mesh => !assets.owns(mesh.geometry));
   expect(wheel).toBeTruthy();
   expect(body).toBeTruthy();
 

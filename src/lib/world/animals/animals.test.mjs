@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import * as THREE from 'three';
+import { PaperAssets } from '../paper-assets.ts';
 import { PaperDetail } from '../paper-detail.ts';
 import { Beehive, Bird, Bunny, Cat, Cow, Deer, Fox, Hedgehog, Owl, PondWithFrog, Snowman, Squirrel } from './index.ts';
 
@@ -7,6 +8,7 @@ const ANIMALS = [Deer, Snowman, Fox, PondWithFrog, Hedgehog, Bird, Squirrel, Owl
 
 function context() {
   const root = new THREE.Group();
+  const assets = new PaperAssets();
   const details = [];
   const parts = [];
   return {
@@ -14,8 +16,9 @@ function context() {
     details,
     parts,
     ctx: {
+      assets,
       detail: (name, x, z = -1.1, scale = 1, y = 0.34) => {
-        const detail = new PaperDetail(root, name, x, y, z, scale);
+        const detail = new PaperDetail(assets, root, name, x, y, z, scale);
         details.push(detail);
         return detail;
       },

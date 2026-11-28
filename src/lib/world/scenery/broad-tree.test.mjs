@@ -1,10 +1,10 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import * as THREE from 'three';
+import { PaperAssets } from '../paper-assets.ts';
 import { PaperDetail } from '../paper-detail.ts';
-import { resetTemplates } from '../paper-geometry.ts';
-import { paperSheet, resetPaperMaterials } from '../paper-materials.ts';
 import { addBroadTree } from './broad-tree.ts';
 
+const assets = new PaperAssets();
 const geometries = [];
 const shapes = ['rounded', 'slender', 'spreading'];
 const variants = [
@@ -19,8 +19,7 @@ const variants = [
 
 afterEach(() => {
   for (const geometry of geometries.splice(0)) geometry.dispose();
-  resetTemplates();
-  resetPaperMaterials();
+  assets.dispose();
 });
 
 function buildTree(variant = 'spring-green', shape, x = 0) {
@@ -28,7 +27,8 @@ function buildTree(variant = 'spring-green', shape, x = 0) {
   const animate = vi.fn();
   const tree = addBroadTree(
     {
-      detail: (name, x, z, scale) => new PaperDetail(root, name, x, 0, z, scale),
+      assets,
+      detail: (name, x, z, scale) => new PaperDetail(assets, root, name, x, 0, z, scale),
       animate,
     },
     x,
@@ -39,7 +39,7 @@ function buildTree(variant = 'spring-green', shape, x = 0) {
   );
   const geometry = tree.buildGeometry();
   geometries.push(geometry);
-  const mesh = new THREE.Mesh(geometry, paperSheet());
+  const mesh = new THREE.Mesh(geometry, assets.sheet());
   tree.group.add(mesh);
   root.updateMatrixWorld(true);
   return { tree: tree.group, mesh, geometry, animate, box: new THREE.Box3().setFromObject(tree.group) };
@@ -64,7 +64,7 @@ test.each(variants)('%s supports distinct related forms without adding geometry 
 
   for (const tree of trees) {
     expect(tree.tree.children).toEqual([tree.mesh]);
-    expect(tree.mesh.material).toBe(paperSheet());
+    expect(tree.mesh.material).toBe(assets.sheet());
     expect(tree.animate).not.toHaveBeenCalled();
     expect(tree.geometry.getAttribute('color').array).toEqual(originalColors);
     expect(tree.geometry.getAttribute('position').count).toBe(originalPositions.count);

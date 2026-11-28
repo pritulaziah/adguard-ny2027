@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import * as THREE from 'three';
+import { PaperAssets } from '../paper-assets.ts';
 import { PaperDetail } from '../paper-detail.ts';
 import { SEASON_BORDERS } from '../seasons.ts';
 import { TRACK_LENGTH } from '../route.ts';
@@ -12,10 +13,12 @@ const VARIANTS = ['winter-spring', 'spring-summer', 'summer-autumn', 'autumn-win
 function buildTransfers() {
   const group = new THREE.Group();
   const details = [];
+  const assets = new PaperAssets();
   const ctx = {
+    assets,
     group,
     detail(name, x, z = -1.1, scale = 1, y = 0.34) {
-      const detail = new PaperDetail(group, name, x, y, z, scale);
+      const detail = new PaperDetail(assets, group, name, x, y, z, scale);
       details.push(detail);
       return detail;
     },

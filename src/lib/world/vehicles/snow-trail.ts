@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { ovalGeometry, paint } from '../paper-geometry';
-import { paperSheet } from '../paper-materials';
+import { paint } from '../paper-geometry';
+import type { PaperAssets } from '../paper-assets';
 import { VAN_REAR_X } from './retro-van';
 
 interface SnowParticle {
@@ -23,10 +23,10 @@ export class SnowTrail {
   private cursor = 0;
   private untilNext = 0;
 
-  constructor(scene: THREE.Scene, name: string) {
+  constructor(assets: PaperAssets, scene: THREE.Scene, name: string) {
     this.snow = new THREE.InstancedMesh(
-      paint(ovalGeometry(0.08, 0.045, 0.012), '#f7f2e4'),
-      paperSheet(),
+      paint(assets.oval(0.08, 0.045, 0.012), '#f7f2e4'),
+      assets.sheet(),
       this.capacity,
     );
     this.snow.name = name;

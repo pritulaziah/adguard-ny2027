@@ -1,5 +1,6 @@
 import type * as THREE from 'three';
 import { FINALE_CAR_X } from '../finale';
+import type { PaperAssets } from '../paper-assets';
 import { SEASON_BORDERS } from '../seasons';
 import { VanExhaust } from './exhaust';
 import { PaperRetroVan } from './retro-van';
@@ -13,10 +14,10 @@ export class SeasonalFleet {
   private prevX = 0;
   private disposed = false;
 
-  constructor(scene: THREE.Scene) {
-    this.van = new PaperRetroVan(scene);
-    this.exhaust = new VanExhaust(scene);
-    this.snowTrail = new SnowTrail(scene, 'paper-van-snow');
+  constructor(assets: PaperAssets, scene: THREE.Scene) {
+    this.van = new PaperRetroVan(assets, scene);
+    this.exhaust = new VanExhaust(assets, scene);
+    this.snowTrail = new SnowTrail(assets, scene, 'paper-van-snow');
   }
 
   update(distance: number, delta: number, time: number, reduced: boolean, finaleOffset = 0): void {

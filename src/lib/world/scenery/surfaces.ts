@@ -1,6 +1,5 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { seasonalPaperMaterial } from '../paper-materials';
 import { ROAD_RAMP, SEASON_BORDERS } from '../seasons';
 import { TRACK_LENGTH } from '../route';
 import type { SceneryContext } from '../scene-context';
@@ -47,10 +46,7 @@ export function addTravelSurfaces(ctx: SceneryContext): void {
     [-10, bridgeStart],
     [bridgeEnd, TRACK_LENGTH + 10],
   ].map(([start, end]) => new THREE.BoxGeometry(end - start, 0.055, 0.84).translate((start + end) / 2, 0.295, 0));
-  const roadMesh = new THREE.Mesh(
-    mergeGeometries(sections),
-    seasonalPaperMaterial(ROAD_RAMP, { grainStrength: 0.075 }),
-  );
+  const roadMesh = new THREE.Mesh(mergeGeometries(sections), ctx.assets.seasonal(ROAD_RAMP, { grainStrength: 0.075 }));
   roadMesh.name = 'paper-continuous-road';
   for (const geometry of sections) geometry.dispose();
   ctx.group.add(roadMesh);

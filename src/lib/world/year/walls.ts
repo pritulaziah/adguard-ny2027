@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { seasonalPaperMaterial, type ScalarUniform } from '../paper-materials';
+import type { PaperAssets } from '../paper-assets';
+import type { ScalarUniform } from '../paper-materials';
 import { TRACK_LENGTH } from '../route';
 import { FLOOR_RAMP, WALL_RAMP } from '../seasons';
 
@@ -7,12 +8,12 @@ import { FLOOR_RAMP, WALL_RAMP } from '../seasons';
 const SKY_WALL_Z = -9.6;
 
 /** Deep panoramic sky wall and floor. */
-export function createWalls(scene: THREE.Scene, cameraX: ScalarUniform): void {
+export function createWalls(assets: PaperAssets, scene: THREE.Scene, cameraX: ScalarUniform): void {
   // Deep panoramic sky wall guarantees no exposed gap on any viewport ratio and
   // shifts slowly behind the distant peaks, rolling hills, and foreground planes.
   const wall = new THREE.Mesh(
     new THREE.PlaneGeometry(TRACK_LENGTH + 115, 28),
-    seasonalPaperMaterial(WALL_RAMP, {
+    assets.seasonal(WALL_RAMP, {
       verticalWash: 0.055,
       grainStrength: 0.075,
       grainScale: 0.35,
@@ -26,7 +27,7 @@ export function createWalls(scene: THREE.Scene, cameraX: ScalarUniform): void {
 
   const floor = new THREE.Mesh(
     new THREE.PlaneGeometry(TRACK_LENGTH + 115, 26),
-    seasonalPaperMaterial(FLOOR_RAMP, { grainStrength: 0.07 }),
+    assets.seasonal(FLOOR_RAMP, { grainStrength: 0.07 }),
   );
   floor.name = 'seasonal-paper-floor';
   floor.rotation.x = -Math.PI / 2;

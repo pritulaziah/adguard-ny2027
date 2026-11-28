@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import * as THREE from 'three';
 import { FINALE_MASCOTS, FINALE_TREE_X, FINALE_STORY_X, finaleCameraOffset } from './finale.ts';
+import { PaperAssets } from './paper-assets.ts';
 import { JOURNEY_END, STORY_END } from './route.ts';
 import { FinaleFireworks } from './year/fireworks.ts';
 
@@ -20,7 +21,7 @@ function setup(reduced) {
   camera.position.set(STORY_END + 1.9, 2.55, 6.12);
   camera.lookAt(STORY_END + 1.9, 3.06, -2.05);
   camera.updateMatrixWorld(true);
-  const fireworks = new FinaleFireworks(scene, camera, reduced);
+  const fireworks = new FinaleFireworks(new PaperAssets(), scene, camera, reduced);
   return { fireworks, camera };
 }
 

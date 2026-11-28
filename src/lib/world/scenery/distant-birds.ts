@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import { paperSheet } from '../paper-materials';
 import { TRACK_LENGTH } from '../route';
 import { SEASON_BORDERS, seasonCenter } from '../seasons';
+import type { PaperAssets } from '../paper-assets';
 import type { SceneryContext } from '../scene-context';
 import { DistantBirdSeason, type BirdSeason, type FlightGroup } from '../birds';
 import { buildBirdMeshes, type BirdMeshes } from './bird-shapes';
@@ -20,8 +20,13 @@ interface SeasonSetup {
   flights: FlightGroup[];
 }
 
-function makeInstanced(geometry: THREE.BufferGeometry, count: number, name: string): THREE.InstancedMesh {
-  const mesh = new THREE.InstancedMesh(geometry, paperSheet(), count);
+function makeInstanced(
+  assets: PaperAssets,
+  geometry: THREE.BufferGeometry,
+  count: number,
+  name: string,
+): THREE.InstancedMesh {
+  const mesh = new THREE.InstancedMesh(geometry, assets.sheet(), count);
   mesh.name = name;
   mesh.frustumCulled = false;
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -45,9 +50,9 @@ function addSeasonGroup(
 
   const spec = BIRD_SPECIES[setup.species];
   const prefix = `distant-birds-${setup.season}-${setup.species}`;
-  const bodies = makeInstanced(meshes.body, count, `${prefix}-bodies`);
-  const leftWings = makeInstanced(meshes.leftWing, count, `${prefix}-wings-left`);
-  const rightWings = makeInstanced(meshes.rightWing, count, `${prefix}-wings-right`);
+  const bodies = makeInstanced(ctx.assets, meshes.body, count, `${prefix}-bodies`);
+  const leftWings = makeInstanced(ctx.assets, meshes.leftWing, count, `${prefix}-wings-left`);
+  const rightWings = makeInstanced(ctx.assets, meshes.rightWing, count, `${prefix}-wings-right`);
   group.add(bodies, leftWings, rightWings);
 
   const season = new DistantBirdSeason({

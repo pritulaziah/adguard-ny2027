@@ -1,34 +1,66 @@
-import { expect, test } from 'vitest';
-import { ovalGeometry, rectGeometry, resetTemplates, templateCacheSize } from './paper-geometry.ts';
-import { resetWheelTemplates, retroCarWheel, wheelTemplateCacheSize } from './vehicles/wheels.ts';
+import { expect, test, vi } from 'vitest';
+import { PaperAssets } from './paper-assets.ts';
+import { retroCarWheel } from './vehicles/wheels.ts';
 
-test('paper shape templates are disposed and cleared', () => {
-  const geometry = rectGeometry(1, 1, 0.02);
-  expect(templateCacheSize()).toBeGreaterThan(0);
+test('one owner disposes every paper shape template', () => {
+  const assets = new PaperAssets();
+  const geometry = assets.rect(1, 1, 0.02);
+  expect(assets.templateCount).toBeGreaterThan(0);
 
-  resetTemplates();
+  assets.dispose();
 
-  expect(templateCacheSize()).toBe(0);
+  expect(assets.templateCount).toBe(0);
   geometry.dispose();
 });
 
 test('paper shape templates do not depend on the size', () => {
-  resetTemplates();
-  const first = ovalGeometry(1, 2, 0.02);
-  const second = ovalGeometry(5, 7, 0.02);
+  const assets = new PaperAssets();
+  const first = assets.oval(1, 2, 0.02);
+  const second = assets.oval(5, 7, 0.02);
 
-  expect(templateCacheSize()).toBe(1);
+  expect(assets.templateCount).toBe(1);
 
   first.dispose();
   second.dispose();
-  resetTemplates();
+  assets.dispose();
 });
 
-test('wheel templates are disposed and cleared', () => {
-  retroCarWheel(0.2);
-  expect(wheelTemplateCacheSize()).toBeGreaterThan(0);
+test('dispose releases the shared sheet and gives a remount fresh materials', () => {
+  const assets = new PaperAssets();
+  const sheet = assets.sheet();
+  const transparent = assets.transparentSheet();
+  const sheetDispose = vi.spyOn(sheet, 'dispose');
+  const transparentDispose = vi.spyOn(transparent, 'dispose');
 
-  resetWheelTemplates();
+  assets.dispose();
 
-  expect(wheelTemplateCacheSize()).toBe(0);
+  expect(sheetDispose).toHaveBeenCalled();
+  expect(transparentDispose).toHaveBeenCalled();
+  expect(assets.sheet()).not.toBe(sheet);
+  expect(assets.transparentSheet()).not.toBe(transparent);
+});
+
+test('wheel templates are disposed and cleared with the same owner', () => {
+  const assets = new PaperAssets();
+  retroCarWheel(assets, 0.2);
+  expect(assets.templateCount).toBeGreaterThan(0);
+
+  assets.dispose();
+
+  expect(assets.templateCount).toBe(0);
+});
+
+test('two worlds hold separate paper resources', () => {
+  const first = new PaperAssets();
+  const second = new PaperAssets();
+
+  expect(second.sheet()).not.toBe(first.sheet());
+
+  const wheel = retroCarWheel(first, 0.2);
+  expect(first.owns(wheel.geometry)).toBe(true);
+  expect(second.owns(wheel.geometry)).toBe(false);
+
+  first.dispose();
+  second.dispose();
+  expect(first.owns(wheel.geometry)).toBe(false);
 });

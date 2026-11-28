@@ -1,5 +1,6 @@
 import { expect, test, vi } from 'vitest';
 import * as THREE from 'three';
+import { PaperAssets } from '../../paper-assets.ts';
 import { PaperDetail } from '../../paper-detail.ts';
 import { bridgeLift, ROAD_SURFACE_Y, SUMMER_BRIDGE_HALF_SPAN, SUMMER_BRIDGE_X } from '../../summer-bridge.ts';
 import { addForegroundFraming } from '../foreground.ts';
@@ -12,11 +13,13 @@ test('bridge leaves its arch open and joins the road above a continuous stream',
   const details = [];
   const animate = vi.fn();
   const material = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
+  const assets = new PaperAssets();
   const ctx = {
+    assets,
     group,
     animate,
     detail(name, x, z, scale, y) {
-      const detail = new PaperDetail(group, name, x, y, z, scale);
+      const detail = new PaperDetail(assets, group, name, x, y, z, scale);
       details.push(detail);
       return detail;
     },
@@ -73,11 +76,13 @@ test('bridge leaves its arch open and joins the road above a continuous stream',
 test('summer foreground tufts stay clear of the stream beneath the bridge', () => {
   const group = new THREE.Group();
   const tufts = [];
+  const assets = new PaperAssets();
   addForegroundFraming({
+    assets,
     group,
     animate: vi.fn(),
     detail(name, x, z, scale, y) {
-      const detail = new PaperDetail(group, name, x, y, z, scale);
+      const detail = new PaperDetail(assets, group, name, x, y, z, scale);
       if (name === 'fg-summer-meadow') tufts.push(x);
       return detail;
     },

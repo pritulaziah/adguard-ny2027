@@ -5,11 +5,9 @@ import type { Interaction } from '../content/i18n';
 import { objectFact } from '../content/object-fact';
 import { openStoryId } from '../content/story-modal';
 import { needsMotionStart, type JourneyStore, type JourneyState } from './journey-state';
-import { resetPaperMaterials } from './paper-materials';
-import { resetTemplates } from './paper-geometry';
+import { PaperAssets } from './paper-assets';
 import { createPaperScenery, type PaperSet } from './scenery';
 import { SeasonalFleet } from './vehicles';
-import { resetWheelTemplates } from './vehicles/wheels';
 import type { MotionFrame } from './part-motion';
 import { JourneyMotion, stopIndexAt } from './route';
 import { FINALE_CAR_X } from './finale';
@@ -49,6 +47,8 @@ export class YearWorld {
   private css: CssLayer;
   private journey: JourneyStore;
   private onerror: () => void;
+  /** The one owner of every shared paper resource of this world. */
+  private readonly assets = new PaperAssets();
   private paper: PaperSet | null = null;
   private fleet: SeasonalFleet | null = null;
   private readonly weather: WeatherLayer;
@@ -92,9 +92,9 @@ export class YearWorld {
     this.scene.background = this.rig.background;
     this.stories = new StoryLayer(host.layer);
     this.sparks = new SparkLayer(this.css.scene, host.camera);
-    createWalls(this.scene, this.rig.cameraX);
+    createWalls(this.assets, this.scene, this.rig.cameraX);
     this.weather = new WeatherLayer(this.scene, this.reduced);
-    this.fireworks = new FinaleFireworks(this.scene, this.camera, this.reduced);
+    this.fireworks = new FinaleFireworks(this.assets, this.scene, this.camera, this.reduced);
     this.input = new WorldInput({
       scrollBy: (units, limit) => this.scrollBy(units, limit),
       setPointer: (x, y) => this.rig.setPointer(x, y),
@@ -122,13 +122,13 @@ export class YearWorld {
     const finished = await runBuildSteps(
       [
         () => {
-          this.paper = createPaperScenery(this.rig.cameraX);
+          this.paper = createPaperScenery(this.assets, this.rig.cameraX);
         },
         () => {
           if (this.paper) this.scene.add(this.paper.group);
         },
         () => {
-          const fleet = new SeasonalFleet(this.scene);
+          const fleet = new SeasonalFleet(this.assets, this.scene);
           this.fleet = fleet;
           fleet.update(0, 1 / 60, 0, this.reduced);
         },
@@ -289,8 +289,6 @@ export class YearWorld {
     this.fireworks.destroy();
     disposeSceneResources(this.scene);
     for (const season of this.paper?.birds ?? []) season.destroy();
-    resetPaperMaterials();
-    resetTemplates();
-    resetWheelTemplates();
+    this.assets.dispose();
   }
 }

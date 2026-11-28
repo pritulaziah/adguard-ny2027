@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import * as THREE from 'three';
+import { PaperAssets } from './paper-assets.ts';
 import { PART_KINDS, isAnimated, motionFor } from './part-motion.ts';
 import { PaperDetail } from './paper-detail.ts';
 import { stopX } from './route.ts';
@@ -73,11 +74,13 @@ test('summer butterflies stay symmetric, clear of the story and road, and fade a
   const root = new THREE.Group();
   const details = [];
   const parts = [];
+  const assets = new PaperAssets();
   addSummerButterflies({
+    assets,
     group: root,
     cameraX: null,
     detail: (name, x, z = 0, scale = 1, y = 0.34) => {
-      const detail = new PaperDetail(root, name, x, y, z, scale);
+      const detail = new PaperDetail(assets, root, name, x, y, z, scale);
       details.push(detail);
       return detail;
     },

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { PaperBatch } from './paper-batch';
 import { PaperGroup } from './paper-group';
 import { PaperNode, placementOf, type ShapeScale } from './paper-node';
-import { paperSheet } from './paper-materials';
+import type { PaperAssets } from './paper-assets';
 import { matrixOf, type Placement } from './paper-placement';
 
 /**
@@ -16,8 +16,8 @@ export class PaperDetail extends PaperNode {
   private readonly batch = new PaperBatch();
   private readonly parts: PaperDetail[] = [];
 
-  constructor(parent: THREE.Object3D, name: string, x: number, y: number, z: number, scale = 1) {
-    super();
+  constructor(assets: PaperAssets, parent: THREE.Object3D, name: string, x: number, y: number, z: number, scale = 1) {
+    super(assets);
     this.group = new THREE.Group();
     this.group.name = name;
     this.group.position.set(x, y, z);
@@ -48,7 +48,7 @@ export class PaperDetail extends PaperNode {
 
   /** Adds a movable part with its own mesh, so the motion can move it alone. */
   part(name: string, x = 0, y = 0, z = 0, scale: ShapeScale = 1, rotate?: [number, number, number]): PaperDetail {
-    const part = new PaperDetail(this.group, name, x, y, z, typeof scale === 'number' ? scale : 1);
+    const part = new PaperDetail(this.assets, this.group, name, x, y, z, typeof scale === 'number' ? scale : 1);
     if (typeof scale !== 'number') part.group.scale.set(scale[0], scale[1], scale[2]);
     if (rotate) part.group.rotation.set(rotate[0], rotate[1], rotate[2]);
     part.group.matrixAutoUpdate = true;
@@ -61,7 +61,7 @@ export class PaperDetail extends PaperNode {
     const frame = new THREE.Matrix4();
     const local = matrixOf(placementOf(x, y, z, scale, rotate));
     if (local) frame.copy(local);
-    return new PaperGroup(this, frame);
+    return new PaperGroup(this.assets, this, frame);
   }
 
   /** Builds the static shapes of this detail into one geometry. */
@@ -74,7 +74,7 @@ export class PaperDetail extends PaperNode {
     for (const part of this.parts) part.build();
     const geometry = this.buildGeometry();
     if (!geometry) return null;
-    const mesh = new THREE.Mesh(geometry, paperSheet());
+    const mesh = new THREE.Mesh(geometry, this.assets.sheet());
     mesh.name = `${this.group.name}-mesh`;
     this.group.add(mesh);
     return mesh;

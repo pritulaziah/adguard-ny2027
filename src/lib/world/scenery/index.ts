@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { Interaction } from '../../content/i18n';
 import { STORY_END, TRACK_LENGTH, stopX } from '../route';
-import { seasonalPaperMaterial } from '../paper-materials';
+import type { PaperAssets } from '../paper-assets';
 import { PaperDetail } from '../paper-detail';
 import { GROUND_RAMP } from '../seasons';
 import { Beehive, Bird, Bunny, Cat, Cow, Deer, Fox, Hedgehog, Owl, PondWithFrog, Snowman, Squirrel } from '../animals';
@@ -44,7 +44,7 @@ const FOREST_FIR_SCALE = 1.1;
  * Original paper scenery. Each object module adds its own shapes along the
  * route. Every shape builds in one pass; only the finale portraits load later.
  */
-export function createPaperScenery(cameraX: SceneryContext['cameraX']): PaperSet {
+export function createPaperScenery(assets: PaperAssets, cameraX: SceneryContext['cameraX']): PaperSet {
   const portraitTextures = loadPortraits();
   const group = new THREE.Group();
   group.name = 'adguard-paper-scenery';
@@ -55,7 +55,7 @@ export function createPaperScenery(cameraX: SceneryContext['cameraX']): PaperSet
   const birds: DistantBirdSeason[] = [];
 
   function detail(name: string, x: number, z = -1.1, scale = 1, y = 0.34): PaperDetail {
-    const object = new PaperDetail(group, name, x, y, z, scale);
+    const object = new PaperDetail(assets, group, name, x, y, z, scale);
     details.push(object);
     return object;
   }
@@ -102,10 +102,10 @@ export function createPaperScenery(cameraX: SceneryContext['cameraX']): PaperSet
     }
   }
 
-  const ctx: SceneryContext = { group, cameraX, detail, place, animate };
+  const ctx: SceneryContext = { assets, group, cameraX, detail, place, animate };
 
   // Seamless panoramic ground extending back behind the near ridge (-3.35 .. +12.65).
-  const ground = new THREE.Mesh(new THREE.BoxGeometry(TRACK_LENGTH + 90, 0.18, 16), seasonalPaperMaterial(GROUND_RAMP));
+  const ground = new THREE.Mesh(new THREE.BoxGeometry(TRACK_LENGTH + 90, 0.18, 16), assets.seasonal(GROUND_RAMP));
   ground.name = 'seasonal-paper-ground';
   ground.position.set(TRACK_LENGTH / 2, 0.17, 4.65);
   group.add(ground);

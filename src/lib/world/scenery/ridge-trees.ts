@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { PaperBatch } from '../paper-batch';
-import { cutGeometry, unitOvalGeometry } from '../paper-geometry';
-import { paperSheet } from '../paper-materials';
+import { cutGeometry } from '../paper-geometry';
 import { stopX } from '../route';
 import type { SceneryContext } from '../scene-context';
 import { farRidgeHeight } from './ridges';
@@ -52,9 +51,9 @@ function addTree(ctx: SceneryContext, item: DistantTree, baseY: number): void {
       ),
       '#7d695b',
     );
-    batch.add(unitOvalGeometry(0.025), item.color, { y: 0.52, z: 0.03, scale: [0.68, 0.66, 1] });
-    batch.add(unitOvalGeometry(0.025), item.color, { x: 0.25, y: 0.36, z: 0.05, scale: [0.46, 0.46, 1] });
-    batch.add(unitOvalGeometry(0.025), item.color, { x: -0.23, y: 0.34, z: 0.05, scale: [0.42, 0.42, 1] });
+    batch.add(ctx.assets.unitOval(0.025), item.color, { y: 0.52, z: 0.03, scale: [0.68, 0.66, 1] });
+    batch.add(ctx.assets.unitOval(0.025), item.color, { x: 0.25, y: 0.36, z: 0.05, scale: [0.46, 0.46, 1] });
+    batch.add(ctx.assets.unitOval(0.025), item.color, { x: -0.23, y: 0.34, z: 0.05, scale: [0.42, 0.42, 1] });
   }
 
   const geometry = batch.build();
@@ -63,7 +62,7 @@ function addTree(ctx: SceneryContext, item: DistantTree, baseY: number): void {
   object.name = 'distant-ridge-tree';
   object.position.set(item.x, baseY, item.kind === 'fir' ? -5.06 : -5.08);
   object.scale.set(item.scale, item.scale, 1);
-  const mesh = new THREE.Mesh(geometry, paperSheet());
+  const mesh = new THREE.Mesh(geometry, ctx.assets.sheet());
   mesh.name = 'distant-ridge-tree-mesh';
   object.add(mesh);
   ctx.group.add(object);

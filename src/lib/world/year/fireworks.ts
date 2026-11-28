@@ -1,36 +1,36 @@
 import * as THREE from 'three';
+import type { MeshBasicNodeMaterial } from 'three/webgpu';
 import { PaperBatch } from '../paper-batch';
-import { unitRectGeometry, unitStarGeometry } from '../paper-geometry';
-import { transparentPaperSheet } from '../paper-materials';
+import type { PaperAssets } from '../paper-assets';
 import { STORY_END } from '../route';
 
 interface Burst {
   mesh: THREE.Mesh;
-  material: ReturnType<typeof transparentPaperSheet>;
+  material: MeshBasicNodeMaterial;
   delay: number;
 }
 
-function burstGeometry(index: number): THREE.BufferGeometry {
+function burstGeometry(assets: PaperAssets, index: number): THREE.BufferGeometry {
   const batch = new PaperBatch();
   const colors = ['#e9cc8c', '#d9a9b1', '#a9c2aa'];
   for (let ray = 0; ray < 12; ray++) {
     const angle = (ray / 12) * Math.PI * 2 + index * 0.2;
     const radius = ray % 2 ? 0.43 : 0.52;
-    batch.add(unitRectGeometry(), colors[index], {
+    batch.add(assets.unitRect(), colors[index], {
       x: Math.cos(angle) * radius,
       y: Math.sin(angle) * radius,
       rotate: [0, 0, angle - Math.PI / 2],
       scale: [0.026, ray % 2 ? 0.23 : 0.32, 1],
     });
     if (ray % 3 === 0)
-      batch.add(unitStarGeometry(), '#f4dfaf', {
+      batch.add(assets.unitStar(), '#f4dfaf', {
         x: Math.cos(angle + 0.12) * 0.88,
         y: Math.sin(angle + 0.12) * 0.88,
         z: 0.012,
         scale: [0.07, 0.07, 1],
       });
   }
-  batch.add(unitStarGeometry(), colors[index], { scale: [0.065, 0.065, 1] });
+  batch.add(assets.unitStar(), colors[index], { scale: [0.065, 0.065, 1] });
   return batch.build()!;
 }
 
@@ -56,6 +56,7 @@ export class FinaleFireworks {
   private entered = false;
 
   constructor(
+    private readonly assets: PaperAssets,
     scene: THREE.Scene,
     private readonly camera: THREE.PerspectiveCamera,
     private readonly reduced: boolean,
@@ -63,9 +64,9 @@ export class FinaleFireworks {
     this.group.name = 'paper-finale-fireworks';
     scene.add(this.group);
     for (let index = 0; index < 3; index++) {
-      const material = transparentPaperSheet().clone();
+      const material = assets.transparentSheet().clone();
       material.opacity = 0;
-      const geometry = reduced ? unitStarGeometry().clone().scale(0.12, 0.12, 1) : burstGeometry(index);
+      const geometry = reduced ? assets.unitStar().clone().scale(0.12, 0.12, 1) : burstGeometry(assets, index);
       if (reduced) {
         const color = new THREE.Color(['#e9cc8c', '#d9a9b1', '#a9c2aa'][index]);
         const values = new Float32Array(geometry.getAttribute('position').count * 3);

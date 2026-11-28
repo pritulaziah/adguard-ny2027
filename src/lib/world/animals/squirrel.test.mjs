@@ -1,15 +1,18 @@
 import { expect, test } from 'vitest';
 import * as THREE from 'three';
+import { PaperAssets } from '../paper-assets.ts';
 import { PaperDetail } from '../paper-detail.ts';
 import { Squirrel } from './squirrel.ts';
 import { motionFor } from '../part-motion.ts';
 
 test('the squirrel tail overlaps the body at rest and throughout its motion', () => {
   const root = new THREE.Group();
-  const detail = new PaperDetail(root, 'paper-squirrel', 0, 0, 0);
+  const assets = new PaperAssets();
+  const detail = new PaperDetail(assets, root, 'paper-squirrel', 0, 0, 0);
   const parts = [];
   new Squirrel(
     {
+      assets,
       detail: () => detail,
       animate: (mesh, kind) =>
         parts.push({

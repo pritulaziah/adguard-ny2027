@@ -1,13 +1,16 @@
 import { expect, test } from 'vitest';
 import * as THREE from 'three';
+import { PaperAssets } from '../paper-assets.ts';
 import { PaperDetail } from '../paper-detail.ts';
 import { Owl } from './owl.ts';
 
 function buildOwl() {
   const root = new THREE.Group();
+  const assets = new PaperAssets();
   const detail = new Owl(
     {
-      detail: (name, x, z, scale) => new PaperDetail(root, name, x, 0, z, scale),
+      assets,
+      detail: (name, x, z, scale) => new PaperDetail(assets, root, name, x, 0, z, scale),
       animate: () => {},
     },
     0,

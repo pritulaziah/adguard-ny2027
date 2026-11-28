@@ -1,11 +1,12 @@
 import { expect, test, vi } from 'vitest';
 import * as THREE from 'three';
+import { PaperAssets } from '../paper-assets.ts';
 import { FinaleFireworks } from './fireworks.ts';
 
 function setup(reduced = false) {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(55, 1.6, 0.1, 100);
-  return { scene, fireworks: new FinaleFireworks(scene, camera, reduced) };
+  return { scene, fireworks: new FinaleFireworks(new PaperAssets(), scene, camera, reduced) };
 }
 
 test('the finale fireworks build three bursts in one group', () => {

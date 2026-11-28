@@ -1,17 +1,16 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import * as THREE from 'three';
 import { FINALE_TREE_X } from '../finale.ts';
+import { PaperAssets } from '../paper-assets.ts';
 import { PaperDetail } from '../paper-detail.ts';
-import { resetTemplates } from '../paper-geometry.ts';
-import { paperSheet, resetPaperMaterials } from '../paper-materials.ts';
 import { addFinaleTree } from './finale-tree.ts';
 
+const assets = new PaperAssets();
 const geometries = [];
 
 afterEach(() => {
   for (const geometry of geometries.splice(0)) geometry.dispose();
-  resetTemplates();
-  resetPaperMaterials();
+  assets.dispose();
 });
 
 function buildFinale(originalTreeSize = false) {
@@ -19,9 +18,10 @@ function buildFinale(originalTreeSize = false) {
   const details = [];
   const animate = vi.fn();
   addFinaleTree({
+    assets,
     detail(name, x, z, scale = 1) {
       const effectiveScale = originalTreeSize && name === 'paper-finale-tree' ? 1 : scale;
-      const detail = new PaperDetail(group, name, x, 0.34, z, effectiveScale);
+      const detail = new PaperDetail(assets, group, name, x, 0.34, z, effectiveScale);
       details.push(detail);
       return detail;
     },
@@ -30,7 +30,7 @@ function buildFinale(originalTreeSize = false) {
   for (const detail of details) {
     const geometry = detail.buildGeometry();
     geometries.push(geometry);
-    detail.group.add(new THREE.Mesh(geometry, paperSheet()));
+    detail.group.add(new THREE.Mesh(geometry, assets.sheet()));
   }
   group.updateMatrixWorld(true);
   const tree = group.getObjectByName('paper-finale-tree');
@@ -69,7 +69,7 @@ test('the finale tree grows uniformly by ten percent with its root fixed', () =>
   expect(enlargedBox.max.y).toBeCloseTo(0.34 + 3.78 * 1.1, 5);
   expect(enlarged.tree.children).toHaveLength(1);
   const mesh = enlarged.tree.children[0];
-  expect(mesh.material).toBe(paperSheet());
+  expect(mesh.material).toBe(assets.sheet());
   expect(mesh.geometry.getAttribute('position').array).toEqual(
     original.tree.children[0].geometry.getAttribute('position').array,
   );

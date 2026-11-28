@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { PaperNode, placementOf, type ShapeScale } from './paper-node';
 import { matrixOf } from './paper-placement';
+import type { PaperAssets } from './paper-assets';
 import type { PaperDetail } from './paper-detail';
 
 const scratchWorld = new THREE.Matrix4();
@@ -12,10 +13,11 @@ const scratchWorld = new THREE.Matrix4();
  */
 export class PaperGroup extends PaperNode {
   constructor(
+    assets: PaperAssets,
     private readonly owner: PaperDetail,
     private readonly frame: THREE.Matrix4,
   ) {
-    super();
+    super(assets);
   }
 
   private world(
@@ -47,6 +49,6 @@ export class PaperGroup extends PaperNode {
     const frame = new THREE.Matrix4().copy(this.frame);
     const local = matrixOf(placementOf(x, y, z, scale, rotate));
     if (local) frame.multiply(local);
-    return new PaperGroup(this.owner, frame);
+    return new PaperGroup(this.assets, this.owner, frame);
   }
 }

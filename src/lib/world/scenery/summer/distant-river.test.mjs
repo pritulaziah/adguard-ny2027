@@ -1,5 +1,6 @@
 import { expect, test, vi } from 'vitest';
 import * as THREE from 'three';
+import { PaperAssets } from '../../paper-assets.ts';
 import { PaperDetail } from '../../paper-detail.ts';
 import { stopX } from '../../route.ts';
 import { SEASON_BORDERS } from '../../seasons.ts';
@@ -9,11 +10,13 @@ test('summer stream is one compact flat static paper mesh from the near ridge th
   const group = new THREE.Group();
   const details = [];
   const animate = vi.fn();
+  const assets = new PaperAssets();
   addDistantRiver({
+    assets,
     group,
     animate,
     detail(name, x, z, scale, y) {
-      const detail = new PaperDetail(group, name, x, y, z, scale);
+      const detail = new PaperDetail(assets, group, name, x, y, z, scale);
       details.push(detail);
       return detail;
     },

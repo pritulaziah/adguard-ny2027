@@ -73,7 +73,7 @@ year without a long list of release notes.
 │           ├── summer-bridge.ts # Shared summer bridge layout and van elevation
 │           ├── seasons.ts      # Season borders and colour ramps
 │           ├── finale.ts       # Finale layout and mascot positions
-│           ├── paper-*.ts      # Shared paper material, geometry, batching, shape tree nodes
+│           ├── paper-*.ts      # Shared paper assets, material, geometry, batching, shape tree nodes
 │           ├── birds/          # Sky bird classes: wingbeat, flights, season group
 │           ├── year/           # Camera, input, build steps, stories, weather/, sparks, CSS
 │           ├── scenery/        # Season builders: meadow, summer bridge and stream, ridges, sky, mascots
@@ -146,8 +146,8 @@ Design for a static, client-side, GPU-bound page:
   `switch` or a motion lookup. Skip the motion of parts that are far
   from the camera.
 - Dispose every GPU resource on teardown: geometry, material, texture,
-  instance buffer, and renderer. Reset module caches as well, so a remount
-  starts clean.
+  instance buffer, and renderer. Release the shared paper resources through
+  `PaperAssets.dispose()`, so a remount starts clean.
 - Stop the animation loop when the tab is hidden and while a story
   dialog is open.
 - Respect `prefers-reduced-motion` in every animated subsystem.
@@ -252,6 +252,14 @@ MUST NOT import `world/` or `ui/`.
   `year/weather/weather-season.ts` for both the particle placement and the
   culling, so a hidden field can never hold a particle in view. A hidden
   field keeps its buffers and returns with one visibility flip.
+- **Shared paper assets**: One `PaperAssets` in `paper-assets.ts` owns every
+  shared resource of one world: the grain texture, the sheet and the
+  transparent sheet material, and the cached shape and wheel geometry. The
+  world creates one, hands it to builders as `BuilderContext.assets`, and
+  calls `dispose()` a single time. Add a new shared texture, material, or
+  geometry cache as a member of `PaperAssets`, never as module-level mutable
+  state and never as another call in `YearWorld.destroy`. Two worlds must be
+  able to hold their own assets at once.
 - **Paper shapes**: Add every paper shape through `PaperNode`. `PaperDetail`
   owns a mesh, `part()` returns a movable owner with its own mesh, and
   `child()` returns a `PaperGroup` whose shapes bake into its owner. All

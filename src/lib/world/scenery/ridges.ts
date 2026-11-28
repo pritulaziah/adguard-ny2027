@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { seasonalPaperMaterial } from '../paper-materials';
 import { TRACK_LENGTH } from '../route';
 import { DISTANT_PEAKS_RAMP, FAR_RIDGE_RAMP, NEAR_RIDGE_RAMP, seasonCenter } from '../seasons';
 import type { SceneryContext } from '../scene-context';
@@ -42,7 +41,7 @@ export function addPanoramaRidges(ctx: SceneryContext): void {
     'torn-paper-distant-peaks',
     -7.6,
     -0.25,
-    seasonalPaperMaterial(DISTANT_PEAKS_RAMP, {
+    ctx.assets.seasonal(DISTANT_PEAKS_RAMP, {
       grainStrength: 0.055,
       grainScale: 0.4,
       cameraX: ctx.cameraX,
@@ -62,7 +61,7 @@ export function addPanoramaRidges(ctx: SceneryContext): void {
     'torn-paper-far-ridge',
     -5.2,
     -0.08,
-    seasonalPaperMaterial(FAR_RIDGE_RAMP, {
+    ctx.assets.seasonal(FAR_RIDGE_RAMP, {
       grainStrength: 0.065,
       grainScale: 0.48,
       cameraX: ctx.cameraX,
@@ -77,7 +76,7 @@ export function addPanoramaRidges(ctx: SceneryContext): void {
     'torn-paper-near-ridge',
     -3.1,
     0.1,
-    seasonalPaperMaterial(NEAR_RIDGE_RAMP, {
+    ctx.assets.seasonal(NEAR_RIDGE_RAMP, {
       grainStrength: 0.075,
       grainScale: 0.54,
       cameraX: ctx.cameraX,

@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { PaperBatch } from '../paper-batch';
-import { paperSheet } from '../paper-materials';
+import type { PaperAssets } from '../paper-assets';
 import { bar, cutout, shapedCutout } from './shared';
-import { isSharedWheelGeometry, retroCarWheel } from './wheels';
+import { retroCarWheel } from './wheels';
 import { addVanLuggage } from './van-luggage';
 import { bridgeLift } from '../summer-bridge';
 
@@ -19,12 +19,15 @@ export class PaperRetroVan {
   private readonly body = new THREE.Group();
   private readonly wheels: THREE.Mesh[] = [];
 
-  constructor(scene: THREE.Scene) {
+  constructor(
+    private readonly assets: PaperAssets,
+    scene: THREE.Scene,
+  ) {
     this.group.name = 'paper-retro-van';
     this.group.add(this.body);
     this.addShell();
     for (const axle of [REAR_AXLE_X, FRONT_AXLE_X]) {
-      const wheel = retroCarWheel(WHEEL_RADIUS);
+      const wheel = retroCarWheel(assets, WHEEL_RADIUS);
       wheel.position.set(axle, WHEEL_RADIUS, 0.112);
       this.group.add(wheel);
       this.wheels.push(wheel);
@@ -60,7 +63,7 @@ export class PaperRetroVan {
     this.group.removeFromParent();
     this.group.traverse(object => {
       // The wheel template cache owns the shared wheel geometry.
-      if (object instanceof THREE.Mesh && !isSharedWheelGeometry(object.geometry)) object.geometry.dispose();
+      if (object instanceof THREE.Mesh && !this.assets.owns(object.geometry)) object.geometry.dispose();
     });
     this.wheels.length = 0;
   }
@@ -264,7 +267,7 @@ export class PaperRetroVan {
 
     const geometry = shell.build();
     if (!geometry) return;
-    const mesh = new THREE.Mesh(geometry, paperSheet());
+    const mesh = new THREE.Mesh(geometry, this.assets.sheet());
     mesh.name = 'paper-retro-van-body';
     this.body.add(mesh);
   }

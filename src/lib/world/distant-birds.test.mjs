@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { addDistantBirds } from './scenery/distant-birds.ts';
 import { Wingbeat } from './birds/index.ts';
 import { createPaperScenery } from './scenery/index.ts';
+import { PaperAssets } from './paper-assets.ts';
 import { createScalarUniform } from './paper-materials.ts';
 import { PART_KINDS, motionFor } from './part-motion.ts';
 import { TRACK_LENGTH, stopX } from './route.ts';
@@ -12,6 +13,7 @@ function buildDistantBirds() {
   const root = new THREE.Group();
   const parts = [];
   const seasons = addDistantBirds({
+    assets: new PaperAssets(),
     group: root,
     cameraX: null,
     detail: () => {
@@ -303,7 +305,7 @@ test('light gulls are replaced by seasonal birds in the full scenery', async () 
   expect(PART_KINDS).not.toContain('gull');
   expect(PART_KINDS).toContain('distant-birds');
 
-  const set = await createPaperScenery(createScalarUniform(0));
+  const set = await createPaperScenery(new PaperAssets(), createScalarUniform(0));
   expect(set.group.getObjectByName('gull-wing-left')).toBeUndefined();
   expect(set.group.getObjectByName('gull-wing-right')).toBeUndefined();
   expect(set.animated.filter(part => part.kind === 'distant-birds')).toHaveLength(5);

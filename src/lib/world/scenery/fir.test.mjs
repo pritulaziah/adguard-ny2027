@@ -1,21 +1,20 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import * as THREE from 'three';
-import { resetTemplates } from '../paper-geometry.ts';
-import { paperSheet, resetPaperMaterials } from '../paper-materials.ts';
+import { PaperAssets } from '../paper-assets.ts';
 import { addFir } from './fir.ts';
 
+const assets = new PaperAssets();
 const geometries = [];
 
 afterEach(() => {
   for (const geometry of geometries.splice(0)) geometry.dispose();
-  resetTemplates();
-  resetPaperMaterials();
+  assets.dispose();
 });
 
 function buildFir({ height = 3.3, snowy = false, festive = false, x = 0, z = -2.05, silhouette = 'full' } = {}) {
   const group = new THREE.Group();
   const animate = vi.fn();
-  addFir({ group, animate }, x, height, snowy, festive, z, silhouette);
+  addFir({ assets, group, animate }, x, height, snowy, festive, z, silhouette);
   group.updateMatrixWorld(true);
   const fir = group.getObjectByName('paper-fir');
   const mesh = fir.getObjectByName('paper-fir-mesh');
@@ -92,7 +91,7 @@ test('slender and leaning firs change the silhouette while keeping the trunk roo
 test('four paper tiers narrow toward the top and stay in one static mesh', () => {
   const { fir, mesh, animate } = buildFir();
   expect(fir.children).toEqual([mesh]);
-  expect(mesh.material).toBe(paperSheet());
+  expect(mesh.material).toBe(assets.sheet());
   expect(animate).not.toHaveBeenCalled();
   const tiers = ['#668574', '#739380', '#80a08a', '#8aaa94'].map(hex => colorBounds(mesh.geometry, hex));
   for (const tier of tiers) expect(tier.isEmpty()).toBe(false);

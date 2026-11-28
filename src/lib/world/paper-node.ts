@@ -5,15 +5,9 @@ import {
   curveSegmentsForSize,
   shapeGeometry,
   strokeGeometry,
-  unitBirchLeafGeometry,
-  unitLeafGeometry,
-  unitMapleLeafGeometry,
-  unitOakLeafGeometry,
-  unitOvalGeometry,
-  unitRectGeometry,
-  unitStarGeometry,
   type Outline,
 } from './paper-geometry';
+import type { PaperAssets } from './paper-assets';
 import type { Placement } from './paper-placement';
 import type { PaperGroup } from './paper-group';
 
@@ -42,6 +36,8 @@ export function placementOf(
  * figure moves between the two uses by a change of receiver only.
  */
 export abstract class PaperNode {
+  protected constructor(protected readonly assets: PaperAssets) {}
+
   /** Adds one painted shape with a placement local to this node. */
   protected abstract put(
     geometry: THREE.BufferGeometry,
@@ -115,7 +111,7 @@ export abstract class PaperNode {
     depth = FACE_DEPTH,
   ): this {
     const segments = curveSegmentsForSize(Math.max(width, height));
-    return this.put(unitOvalGeometry(depth, segments), color, x, y, z, rotate, [width, height, 1]);
+    return this.put(this.assets.unitOval(depth, segments), color, x, y, z, rotate, [width, height, 1]);
   }
 
   rect(
@@ -128,7 +124,7 @@ export abstract class PaperNode {
     rotate?: [number, number, number],
     depth = FACE_DEPTH,
   ): this {
-    return this.put(unitRectGeometry(depth), color, x, y, z, rotate, [width, height, 1]);
+    return this.put(this.assets.unitRect(depth), color, x, y, z, rotate, [width, height, 1]);
   }
 
   mapleLeaf(
@@ -139,7 +135,7 @@ export abstract class PaperNode {
     z = 0,
     rotate?: [number, number, number],
   ): this {
-    return this.put(unitMapleLeafGeometry(), color, x, y, z, rotate, [size, size, 1]);
+    return this.put(this.assets.unitMapleLeaf(), color, x, y, z, rotate, [size, size, 1]);
   }
 
   oakLeaf(
@@ -150,7 +146,7 @@ export abstract class PaperNode {
     z = 0,
     rotate?: [number, number, number],
   ): this {
-    return this.put(unitOakLeafGeometry(), color, x, y, z, rotate, [size, size, 1]);
+    return this.put(this.assets.unitOakLeaf(), color, x, y, z, rotate, [size, size, 1]);
   }
 
   birchLeaf(
@@ -161,7 +157,7 @@ export abstract class PaperNode {
     z = 0,
     rotate?: [number, number, number],
   ): this {
-    return this.put(unitBirchLeafGeometry(), color, x, y, z, rotate, [size, size, 1]);
+    return this.put(this.assets.unitBirchLeaf(), color, x, y, z, rotate, [size, size, 1]);
   }
 
   leaf(
@@ -174,7 +170,7 @@ export abstract class PaperNode {
     rotate?: [number, number, number],
     depth = FACE_DEPTH,
   ): this {
-    this.put(unitLeafGeometry(depth), color, x, y, z, rotate, [width, height, 1]);
+    this.put(this.assets.unitLeaf(depth), color, x, y, z, rotate, [width, height, 1]);
     return this.put(
       strokeGeometry(
         [
@@ -192,7 +188,7 @@ export abstract class PaperNode {
   }
 
   star(radius: number, color: THREE.ColorRepresentation, x = 0, y = 0, z = 0, rotate?: [number, number, number]): this {
-    return this.put(unitStarGeometry(), color, x, y, z, rotate, [radius, radius, 1]);
+    return this.put(this.assets.unitStar(), color, x, y, z, rotate, [radius, radius, 1]);
   }
 
   stroke(points: Outline, color: THREE.ColorRepresentation, width = 0.025, z = 0.1): this {

@@ -1,10 +1,12 @@
 import * as THREE from 'three';
 import { PaperBatch } from '../paper-batch';
-import { curveSegmentsForSize, unitOvalGeometry } from '../paper-geometry';
-import { paperSheet } from '../paper-materials';
+import { curveSegmentsForSize } from '../paper-geometry';
+import type { PaperAssets } from '../paper-assets';
+import type { SceneryContext } from '../scene-context';
 
 /** One folded-paper cloud: a soft shadow layer and five lighter puffs. */
-export function addCloud(
+function addCloud(
+  assets: PaperAssets,
   parent: THREE.Object3D,
   x: number,
   y: number,
@@ -23,13 +25,13 @@ export function addCloud(
   ];
   for (const [px, py, pw, ph] of puffs) {
     const segments = curveSegmentsForSize(Math.max(pw, ph) * scale);
-    batch.add(unitOvalGeometry(0.03, segments), shadow, {
+    batch.add(assets.unitOval(0.03, segments), shadow, {
       x: (px + 0.06) * scale,
       y: (py - 0.05) * scale,
       z: -0.04,
       scale: [pw * scale, ph * scale, 1],
     });
-    batch.add(unitOvalGeometry(0.03, segments), tint, {
+    batch.add(assets.unitOval(0.03, segments), tint, {
       x: px * scale,
       y: py * scale,
       z: 0,
@@ -42,14 +44,14 @@ export function addCloud(
   const object = new THREE.Group();
   object.name = 'paper-cloud';
   object.position.set(x, y, z);
-  const mesh = new THREE.Mesh(geometry, paperSheet());
+  const mesh = new THREE.Mesh(geometry, assets.sheet());
   mesh.name = 'paper-cloud-mesh';
   object.add(mesh);
   parent.add(object);
 }
 
 /** Low-contrast folded-paper clouds floating in the far sky plane (z = -8.4, 0.42x speed). */
-export function addSkyClouds(parent: THREE.Object3D): void {
+export function addSkyClouds(ctx: SceneryContext): void {
   const clouds: Array<[number, number, number, string, string]> = [
     [-7.2, 7.6, 1.15, '#9eaec4', '#8d9eb6'],
     [5.8, 8.3, 1.0, '#a0b0c6', '#8f9fb7'],
@@ -68,6 +70,6 @@ export function addSkyClouds(parent: THREE.Object3D): void {
     [96.0, 7.6, 1.1, '#98aac2', '#8698b2'],
   ];
   for (const [cx, cy, scale, tint, shadow] of clouds) {
-    addCloud(parent, cx, cy, -8.4, scale, tint, shadow);
+    addCloud(ctx.assets, ctx.group, cx, cy, -8.4, scale, tint, shadow);
   }
 }

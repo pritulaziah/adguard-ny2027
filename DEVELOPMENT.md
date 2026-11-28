@@ -59,21 +59,27 @@ The console prints a warning when the app uses the WebGL2 fallback.
 
 ## Project layout
 
-| Path                             | Content                                                             |
-| -------------------------------- | ------------------------------------------------------------------- |
-| `src/lib/content/`               | Stories, dialog copy, figure notes, UI strings, language store      |
-| `src/lib/ui/`                    | Svelte components: wall story, story dialog, figure note            |
-| `src/lib/world/`                 | Three.js scene: route, seasons, scenery, vehicles, camera, weather  |
-| `src/lib/world/summer-bridge.ts` | Summer bridge position and deck profile shared with the van         |
-| `src/lib/world/vehicles/`        | Retro van, separate roof cargo builder, wheels, exhaust, snow trail |
-| `src/App.svelte`                 | Page frame, language switch, loading and error states               |
-| `public/`                        | Fonts, logo, WebP story covers and screenshots                      |
-| `.github/workflows/`             | GitHub Actions: deploy and CI                                       |
+| Path                             | Content                                                                   |
+| -------------------------------- | ------------------------------------------------------------------------- |
+| `src/lib/content/`               | Stories, dialog copy, figure notes, UI strings, language store            |
+| `src/lib/ui/`                    | Svelte components: wall story, story dialog, figure note                  |
+| `src/lib/world/`                 | Three.js scene: route, seasons, scenery, vehicles, camera, weather        |
+| `src/lib/world/paper-assets.ts`  | One owner of the shared sheet, grain, and cached shape and wheel geometry |
+| `src/lib/world/summer-bridge.ts` | Summer bridge position and deck profile shared with the van               |
+| `src/lib/world/vehicles/`        | Retro van, separate roof cargo builder, wheels, exhaust, snow trail       |
+| `src/App.svelte`                 | Page frame, language switch, loading and error states                     |
+| `public/`                        | Fonts, logo, WebP story covers and screenshots                            |
+| `.github/workflows/`             | GitHub Actions: deploy and CI                                             |
 
 The paper shape tree is in `src/lib/world/paper-node.ts`,
 `paper-detail.ts`, and `paper-group.ts`. Every scenery object and every
 figure adds its shapes through these nodes. A detail owns a mesh, a part
 owns a movable mesh, and a static group bakes into its owner.
+
+`PaperAssets` in `src/lib/world/paper-assets.ts` holds every shared paper
+resource of one world: the grain texture, the sheet and transparent sheet
+materials, and the cached shape and wheel geometry. The world creates one
+and calls `dispose()` once, so a new cache needs no new teardown call.
 
 ## Where to change content
 

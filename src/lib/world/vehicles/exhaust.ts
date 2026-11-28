@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { ovalGeometry } from '../paper-geometry';
+import type { PaperAssets } from '../paper-assets';
 import { carded } from '../paper-mesh';
 
 const LIFETIME = 0.85;
@@ -18,9 +18,9 @@ export class VanExhaust {
   private readonly puffs: ExhaustPuff[];
   private untilNextPuff = 0;
 
-  constructor(scene: THREE.Scene) {
+  constructor(assets: PaperAssets, scene: THREE.Scene) {
     this.puffs = Array.from({ length: CAPACITY }, (_, index) => {
-      const puff = carded(ovalGeometry(0.18, 0.105, 0.018), index % 2 === 0 ? '#d5cfc4' : '#e5dbcb');
+      const puff = carded(assets, assets.oval(0.18, 0.105, 0.018), index % 2 === 0 ? '#d5cfc4' : '#e5dbcb');
       puff.name = 'paper-van-exhaust';
       puff.visible = false;
       scene.add(puff);

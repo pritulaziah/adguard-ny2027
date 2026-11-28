@@ -1,17 +1,18 @@
 import { expect, test, vi } from 'vitest';
 import * as THREE from 'three';
 import { createPaperScenery } from './scenery/index.ts';
+import { PaperAssets } from './paper-assets.ts';
 import { createScalarUniform } from './paper-materials.ts';
-import { templateCacheSize } from './paper-geometry.ts';
 import { STORY_END, stopX } from './route.ts';
 import { SEASON_BORDERS } from './seasons.ts';
 import { CameraRig } from './year/camera.ts';
 
 test('every scenery object has its own mesh and keeps colors', async () => {
-  const set = await createPaperScenery(createScalarUniform(0));
+  const assets = new PaperAssets();
+  const set = await createPaperScenery(assets, createScalarUniform(0));
 
   // Shape templates are keyed by depth, not by size. A size-keyed cache grows to hundreds.
-  expect(templateCacheSize()).toBeLessThan(100);
+  expect(assets.templateCount).toBeLessThan(100);
   expect(set.parts.length).toBeGreaterThan(30);
   for (const part of set.parts) expect(typeof part.apply, part.kind).toBe('function');
 
@@ -86,7 +87,7 @@ test('every scenery object has its own mesh and keeps colors', async () => {
 }, 60000);
 
 test('every animated part can run its motion', async () => {
-  const set = await createPaperScenery(createScalarUniform(0));
+  const set = await createPaperScenery(new PaperAssets(), createScalarUniform(0));
   for (const part of set.animated) {
     expect(
       () =>
@@ -102,7 +103,7 @@ test('every animated part can run its motion', async () => {
 }, 60000);
 
 test('main trees keep a similar apparent height across seasons while distant trees stay small', async () => {
-  const set = await createPaperScenery(createScalarUniform(0));
+  const set = await createPaperScenery(new PaperAssets(), createScalarUniform(0));
   set.group.updateMatrixWorld(true);
   const camera = new THREE.PerspectiveCamera(54, 1440 / 900, 0.1, 100);
   const rig = new CameraRig(camera, undefined, true);
@@ -135,7 +136,7 @@ test('main trees keep a similar apparent height across seasons while distant tre
 }, 60000);
 
 test('forest firs grow by 10% from the spaced layout while their roots stay on the ground', async () => {
-  const set = await createPaperScenery(createScalarUniform(0));
+  const set = await createPaperScenery(new PaperAssets(), createScalarUniform(0));
   set.group.updateMatrixWorld(true);
   const firs = set.group.getObjectsByProperty('name', 'paper-fir');
   const previousHeights = [
@@ -159,7 +160,7 @@ test('forest firs grow by 10% from the spaced layout while their roots stay on t
 }, 60000);
 
 test('nearby tree crowns leave gaps between small groups along the full route', async () => {
-  const set = await createPaperScenery(createScalarUniform(0));
+  const set = await createPaperScenery(new PaperAssets(), createScalarUniform(0));
   set.group.updateMatrixWorld(true);
   const trees = set.group.children.filter(
     object =>
@@ -178,7 +179,7 @@ test('nearby tree crowns leave gaps between small groups along the full route', 
 }, 60000);
 
 test('perched birds keep two small feet attached while reacting', async () => {
-  const set = await createPaperScenery(createScalarUniform(0));
+  const set = await createPaperScenery(new PaperAssets(), createScalarUniform(0));
   set.group.updateMatrixWorld(true);
   for (const key of ['bird', 'owl']) {
     const anchor = set.objects.get(key);
@@ -211,7 +212,7 @@ test('perched birds keep two small feet attached while reacting', async () => {
 }, 60000);
 
 test('small animals keep their relative size and pond foliage stays clear', async () => {
-  const set = await createPaperScenery(createScalarUniform(0));
+  const set = await createPaperScenery(new PaperAssets(), createScalarUniform(0));
   set.group.updateMatrixWorld(true);
   for (const [key, width, height] of [
     ['hedgehog', 0.95, 0.6],
@@ -237,7 +238,7 @@ test('small animals keep their relative size and pond foliage stays clear', asyn
 test('static groups bake into the owner mesh and parts build their own', async () => {
   const { PaperDetail } = await import('./paper-detail.ts');
   const root = new THREE.Group();
-  const detail = new PaperDetail(root, 'paper-test', 0, 0, 0);
+  const detail = new PaperDetail(new PaperAssets(), root, 'paper-test', 0, 0, 0);
   const group = detail.child(1, 0, 0);
   group.oval(0.2, 0.2, '#ffffff');
   const part = detail.part('paper-test-part', 0, 1, 0);
@@ -254,7 +255,7 @@ test('static groups bake into the owner mesh and parts build their own', async (
 });
 
 test('summer butterflies stay left of the beehive and its bees', async () => {
-  const set = await createPaperScenery(createScalarUniform(0));
+  const set = await createPaperScenery(new PaperAssets(), createScalarUniform(0));
   const hive = set.group.getObjectByName('paper-beehive');
   if (!hive) throw new Error('the beehive is missing');
   const butterflies = set.parts.filter(part => part.kind === 'butterfly');
@@ -270,10 +271,12 @@ test('summer meadow trees stay clear of the autumn trees and the central story',
   const { addSummerMeadow } = await import('./scenery/summer/index.ts');
   const root = new THREE.Group();
   const details = [];
+  const assets = new PaperAssets();
   addSummerMeadow({
+    assets,
     group: root,
     detail: (name, x, z = 0, scale = 1, y = 0.34) => {
-      const detail = new PaperDetail(root, name, x, y, z, scale);
+      const detail = new PaperDetail(assets, root, name, x, y, z, scale);
       details.push(detail);
       return detail;
     },
@@ -306,7 +309,7 @@ test('summer meadow trees stay clear of the autumn trees and the central story',
 });
 
 test('autumn undergrowth stays inside its season and leaves the road and figures clear', async () => {
-  const set = await createPaperScenery(createScalarUniform(0));
+  const set = await createPaperScenery(new PaperAssets(), createScalarUniform(0));
   set.group.updateMatrixWorld(true);
   const shrubs = set.group.getObjectsByProperty('name', 'autumn-berry-shrub');
   const floor = set.group.getObjectsByProperty('name', 'autumn-forest-floor');
@@ -340,7 +343,7 @@ test('the scenery builds in one pass without yielding to the frame loop', async 
   const frame = vi.fn(callback => setTimeout(() => callback(performance.now()), 0));
   vi.stubGlobal('requestAnimationFrame', frame);
   try {
-    await createPaperScenery(createScalarUniform(0));
+    await createPaperScenery(new PaperAssets(), createScalarUniform(0));
     expect(frame).not.toHaveBeenCalled();
   } finally {
     vi.unstubAllGlobals();
@@ -350,7 +353,7 @@ test('the scenery builds in one pass without yielding to the frame loop', async 
 test('the finale portraits load while the scene builds', async () => {
   // No await on the call: the build is synchronous, so the portraits can only
   // arrive as promises that the world waits for before the first frame.
-  const set = createPaperScenery(createScalarUniform(0));
+  const set = createPaperScenery(new PaperAssets(), createScalarUniform(0));
   expect(set.group).toBeInstanceOf(THREE.Group);
   expect(set.portraits).toHaveLength(3);
   await expect(Promise.all(set.portraits)).resolves.toHaveLength(3);
