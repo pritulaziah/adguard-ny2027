@@ -49,8 +49,10 @@ export class SparkLayer {
   }
 
   create(paper: PaperSet, onActivate: (key: Interaction) => void): void {
+    // One lookup per object, instead of a scan of every part for each object.
+    const parts = new Map(paper.parts.map(part => [part.mesh, part]));
     for (const [key, anchor] of paper.objects) {
-      const part = paper.parts.find(item => item.mesh === anchor);
+      const part = parts.get(anchor);
       if (!part) continue;
       this.spark(anchor, key, () => onActivate(key), part.sparkLift, part.sparkOffsetX);
     }
@@ -125,6 +127,8 @@ export class SparkLayer {
   update(distance: number, portrait: boolean): boolean {
     let changed = false;
     const labels = this.labels;
+    // Every spark of this frame reads the same inverse view matrix.
+    const view = this.camera.matrixWorldInverse.elements;
     for (const spark of this.sparks) {
       const label = labels[spark.key].label;
       if (spark.button.title !== label) {
@@ -135,7 +139,6 @@ export class SparkLayer {
       // The mark keeps its anchor while the paper character moves underneath it,
       // so only the scale and the visibility need a look each frame.
       if (portrait) {
-        const view = this.camera.matrixWorldInverse.elements;
         const point = spark.position;
         const depth = -(view[2] * point.x + view[6] * point.y + view[10] * point.z + view[14]);
         spark.object.scale.setScalar((Math.max(depth, 0.1) * this.portraitPixels * 44) / 42);
