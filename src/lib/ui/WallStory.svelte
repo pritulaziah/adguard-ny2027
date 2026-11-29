@@ -2,7 +2,7 @@
   import { articlesByLanguage } from '../content/articles';
   import { language, copy } from '../content/i18n';
   import { STOP_COUNT } from '../world/route';
-  import { openStory, storyChrome } from '../content/story-modal';
+  import { openStory, storyChrome, storyNumber } from '../content/story-modal';
 
   let { index }: { index: number } = $props();
   let isFinal = $derived(index === STOP_COUNT);
@@ -11,7 +11,7 @@
 
 <article class="wall-story" class:welcome={index === 0 || isFinal} aria-label={article?.station ?? $copy.station}>
   {#if article}
-    <p class="wall-eyebrow">{$copy.story} 0{index} · ADGUARD 2026</p>
+    <p class="wall-eyebrow">{$copy.story} {storyNumber(index)} · ADGUARD 2026</p>
     <h1>{article.title}</h1>
     <p class="wall-summary">{article.summary}</p>
     <p class="wall-note">{article.facts.join(' · ')}</p>

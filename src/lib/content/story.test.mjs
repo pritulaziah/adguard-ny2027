@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { deepDives } from './story-deep-dive.ts';
 import { figureFacts } from './figure-facts.ts';
-import { storyProducts } from './story-modal.ts';
+import { storyNumber, storyProducts } from './story-modal.ts';
 
 const storyIds = ['ios-pqc', 'quest', 'extension', 'windows', 'mini-android', 'home'];
 const interactionKeys = [
@@ -64,6 +64,12 @@ test('every product has a name in both languages', () => {
     expect(storyProducts[id].en.length, `${id} en product`).toBeGreaterThan(0);
     expect(storyProducts[id].ru.length, `${id} ru product`).toBeGreaterThan(0);
   }
+});
+
+test('a story number keeps two digits', () => {
+  expect([storyNumber(1), storyNumber(6)]).toEqual(['01', '06']);
+  // A tenth story reads 10, not 010.
+  expect(storyNumber(10)).toBe('10');
 });
 
 test('every figure carries its own fact in both languages', () => {

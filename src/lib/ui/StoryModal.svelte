@@ -2,7 +2,7 @@
   import { articlesByLanguage } from '../content/articles';
   import { copy, language } from '../content/i18n';
   import { objectFact } from '../content/object-fact';
-  import { closeStory, openStoryId, storyChrome, storyProducts } from '../content/story-modal';
+  import { closeStory, openStoryId, storyChrome, storyNumber, storyProducts } from '../content/story-modal';
   import { deepDives } from '../content/story-deep-dive';
 
   let dialog = $state<HTMLDialogElement>();
@@ -48,7 +48,7 @@
 >
   {#if $openStoryId && article && story}
     <header class="story-toolbar">
-      <span>{$copy.story} 0{position} · {product}</span>
+      <span>{$copy.story} {storyNumber(position)} · {product}</span>
       <button class="story-close" type="button" aria-label={$storyChrome.close} onclick={closeStory}>
         <span aria-hidden="true">×</span>
       </button>

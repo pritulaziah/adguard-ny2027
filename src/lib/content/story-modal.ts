@@ -13,6 +13,11 @@ export function closeStory(): void {
   openStoryId.set(null);
 }
 
+/** The two-digit story number, so the tenth story reads 10 and not 010. */
+export function storyNumber(position: number): string {
+  return String(position).padStart(2, '0');
+}
+
 /** Product name for the dialog eyebrow and the release label. */
 export const storyProducts: Record<ArticleId, { ru: string; en: string }> = {
   'ios-pqc': { en: 'AdGuard for iOS', ru: 'AdGuard для iOS' },
