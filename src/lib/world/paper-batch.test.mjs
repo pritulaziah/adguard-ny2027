@@ -68,6 +68,23 @@ test('a side color replaces the darkened fold', () => {
   expect(black).toBeGreaterThan(0);
 });
 
+test('a second build keeps the geometry of the first', () => {
+  const batch = new PaperBatch();
+  batch.add(new THREE.BoxGeometry(1, 1, 1), '#ff0000');
+  const first = batch.build();
+  batch.add(new THREE.BoxGeometry(1, 1, 1), '#00ff00', { x: 5 });
+  const second = batch.build();
+
+  // The build hands its buffer to the geometry, so the next add cannot write
+  // into the vertices that the first geometry still draws.
+  first.computeBoundingBox();
+  second.computeBoundingBox();
+  expect(first.boundingBox.max.x).toBeCloseTo(0.5);
+  expect(second.boundingBox.max.x).toBeCloseTo(5.5);
+  expect(numberOf(first, 'position')).toBe(36);
+  expect(numberOf(second, 'position')).toBe(36);
+});
+
 test('a placement composes position, rotation, and scale like an Object3D', () => {
   const batch = new PaperBatch();
   batch.add(new THREE.BoxGeometry(1, 2, 1), '#ffffff', {
