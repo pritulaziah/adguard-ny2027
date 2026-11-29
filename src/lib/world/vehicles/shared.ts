@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { PaperBatch } from '../paper-batch';
+import { shapeGeometry } from '../paper-geometry';
 
 export const CUT_SIDE = '#e5d6ba';
 
@@ -31,12 +32,7 @@ export function shapedCutout(
   x = 0,
   y = 0,
 ): void {
-  batch.add(
-    new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 14 }),
-    color,
-    { x, y, z },
-    CUT_SIDE,
-  );
+  batch.add(shapeGeometry(shape, depth), color, { x, y, z }, CUT_SIDE);
 }
 
 export function bar(

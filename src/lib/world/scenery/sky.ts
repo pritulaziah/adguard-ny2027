@@ -1,12 +1,11 @@
 import * as THREE from 'three';
 import { PaperBatch } from '../paper-batch';
-import { curveSegmentsForSize } from '../paper-geometry';
+import { curveSegmentsForSize, shapeFrom, shapeGeometry } from '../paper-geometry';
 import type { PaperAssets } from '../paper-assets';
 import { stopX } from '../route';
 import { seasonCenter } from '../seasons';
 import type { SceneryContext } from '../scene-context';
 import { addSkyClouds } from './clouds';
-import { shapeFrom } from './palette';
 
 function addObject(
   assets: PaperAssets,
@@ -39,7 +38,7 @@ function addMoon(assets: PaperAssets, parent: THREE.Object3D, x: number, y: numb
     s.bezierCurveTo(-0.24, 0.4, -0.02, 0.56, 0.26, 0.62);
     s.closePath();
   });
-  batch.add(new THREE.ExtrudeGeometry(crescent, { depth: 0.025, bevelEnabled: false, curveSegments: 18 }), '#efe6cb');
+  batch.add(shapeGeometry(crescent, 0.025), '#efe6cb');
   addObject(assets, parent, 'paper-moon', batch, x, y, -8.1);
 }
 
