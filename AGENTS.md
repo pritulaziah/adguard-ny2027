@@ -50,7 +50,7 @@ year without a long list of release notes.
   motion, keyboard access, and ARIA state must stay. Interface and story
   copy exist in Russian and English.
 - **Scale/Scope**: One page, four seasons, a route of story stops, six
-  stories, one release dialog per story, and 39 test files. The audience
+  stories, one release dialog per story, and 40 test files. The audience
   is public.
 
 ## Project Structure
@@ -273,7 +273,10 @@ MUST NOT import `world/` or `ui/`.
   calls `dispose()` a single time. Add a new shared texture, material, or
   geometry cache as a member of `PaperAssets`, never as module-level mutable
   state and never as another call in `YearWorld.destroy`. Two worlds must be
-  able to hold their own assets at once.
+  able to hold their own assets at once. The scene sweep receives
+  `assets.owns` as its `owned` predicate, so the sweep and `dispose()` never
+  release the same resource. The sweep also reads a texture out of a node
+  graph, where it never becomes a material field.
 - **Figure lifecycle**: `PaperAnimal` paints its figure from the base
   constructor and holds the detail, so a figure cannot be painted twice or
   left half painted. An animal MUST NOT declare instance fields: `paint`
@@ -327,6 +330,11 @@ MUST NOT import `world/` or `ui/`.
 - **Part motion**: Match the motion to the animal. A butterfly flaps two
   wings on one beat and drifts in a slow loop. Do not reuse the motion of
   another animal because the part kind is close enough.
+- **Spark anchor**: Place a spark from the world bounds of its anchor
+  (`sparkPoint` in `year/sparks.ts`), never from the anchor origin. The
+  anchor is a mesh for a mascot and a group for an animal part, so one rule
+  must give the same point for both. The lift is in world units and sits
+  above the top of the paper.
 - **Paper tessellation**: Cut small curved shapes at 8 segments and curves
   wider than `FINE_SIZE` (0.6 world units) at 12. `curveSegmentsForSize`
   in `paper-geometry.ts` owns the rule. Never write a segment count as a
