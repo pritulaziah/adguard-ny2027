@@ -50,7 +50,7 @@ year without a long list of release notes.
   motion, keyboard access, and ARIA state must stay. Interface and story
   copy exist in Russian and English.
 - **Scale/Scope**: One page, four seasons, a route of story stops, six
-  stories, one release dialog per story, and 37 test files. The audience
+  stories, one release dialog per story, and 39 test files. The audience
   is public.
 
 ## Project Structure
@@ -161,6 +161,15 @@ Design for a static, client-side, GPU-bound page:
 - Keep keyboard access and ARIA state. The arrow keys move between
   stops.
 - Render only after the world is built and the shaders are precompiled.
+- **Precompile coverage**: `precompileView` takes the field of view from the
+  scene bounds, not from a fixed angle. `year/precompile.test.mjs` asserts
+  that every mesh of the route and the finale sits inside that view at a
+  landscape and a portrait shape. A new object near the route end must keep
+  the test green.
+- **Particle fields**: Put a small repeated paper field, such as the van
+  exhaust or the snow trail, in one `InstancedMesh` with a dynamic instance
+  buffer. Do not add one mesh per particle. A per-instance colour multiplies
+  the sheet colour node.
 - Do not hold the user on a blank page. The loading and error states in
   `App.svelte` must stay.
 
@@ -293,6 +302,15 @@ MUST NOT import `world/` or `ui/`.
   three use one verb set and one argument order. Do not add a second shape
   API, share a batch between nodes, or merge meshes after the build.
   `build()` attaches one mesh per owner.
+- **Paper batch buffers**: `PaperBatch` writes vertices into growable
+  `Float32Array` buffers, and `build()` returns the used range as a view of
+  its buffer. Do not collect vertices in `number[]` or copy them into a second
+  array at the end of the build. A batch that was built hands its buffer to
+  the geometry, so the next `add` starts a new one.
+- **Deterministic build**: Take a random build-time value from `seeded()` in
+  `random.ts`. The paper grain, the leaf drifts, and the flower beds then look
+  the same on every load, and a screenshot compares across builds. Do not call
+  `Math.random` in `PaperAssets`, `PaperBatch`, or a scenery builder.
 - **Paper layering (z-fighting)**: Two painted layers at one depth fight for
   the depth buffer. The fight shows as flicker, and a layer that starts inside
   another shows an intersection line that moves with the animation. Give every
