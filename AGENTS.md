@@ -261,6 +261,9 @@ MUST NOT import `world/` or `ui/`.
   their targets below 1e-3 world units. The CSS3D layer compares the camera
   position exactly, so an asymptotic approach keeps it writing every spark
   transform on a still frame.
+- **Camera field of view**: `BASE_FOV` in `year/camera.ts` is the widest
+  view. Pass it to the stage camera and keep the rig in the same range. Do
+  not write 55 at a call site.
 - **Weather culling**: Keep every weather field in the scene and toggle
   `points.visible` from the camera. Use the season bands in
   `year/weather/weather-season.ts` for both the particle placement and the
@@ -277,6 +280,10 @@ MUST NOT import `world/` or `ui/`.
   `assets.owns` as its `owned` predicate, so the sweep and `dispose()` never
   release the same resource. The sweep also reads a texture out of a node
   graph, where it never becomes a material field.
+- **Paper colours**: Take a shared paper colour from `paper-colors.ts`. One
+  name holds one value, so a figure and a scenery prop cannot drift to two
+  shades of the same cream. Do not add a second palette for a figure or a
+  prop.
 - **Figure lifecycle**: `PaperAnimal` paints its figure from the base
   constructor and holds the detail, so a figure cannot be painted twice or
   left half painted. An animal MUST NOT declare instance fields: `paint`
@@ -340,7 +347,9 @@ MUST NOT import `world/` or `ui/`.
   in `paper-geometry.ts` owns the rule. Never write a segment count as a
   literal at a call site: compute it from the size, so a large ellipse
   never turns into a visible polygon. Keep the unit oval templates keyed by
-  depth and segment count.
+  depth and segment count. Cut a `THREE.Shape` through
+  `shapeGeometry(shape, depth)`, which applies the rule; do not build an
+  `ExtrudeGeometry` with a literal `curveSegments` next to it.
 - **Summer limits**: `SUMMER_START` and `SUMMER_END` live in `route.ts`.
   `routeDistance` adds `SUMMER_EXTENSION` between them. `seasons.ts` builds
   the summer borders with `routeDistance(SUMMER_START)` and
