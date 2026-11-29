@@ -12,23 +12,11 @@ import {
   STORY_END,
   JOURNEY_END,
   TRACK_LENGTH,
-  pointOnTrack,
   stopX,
 } from './route.ts';
 import { SEASON_BORDERS, seasonAt, seasonCenter } from './seasons.ts';
 
 const close = (a, b, tolerance = 1e-6) => expect(Math.abs(a - b), `${a} differs from ${b}`).toBeLessThan(tolerance);
-
-test('the vehicles follow a straight route without wrapping', () => {
-  for (let distance = 0; distance < TRACK_LENGTH * 3; distance += 0.17) {
-    for (const offset of [0, 1.55, 3.1]) {
-      const p = pointOnTrack(distance - offset);
-      close(p.x, distance - offset);
-      close(p.z, 0);
-      close(p.rotation, 0);
-    }
-  }
-});
 
 test('scrolling moves the target and clamps at both ends of the route', () => {
   const motion = new JourneyMotion();

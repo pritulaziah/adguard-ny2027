@@ -33,16 +33,11 @@ export const STORY_END = routeDistance(STOP_COUNT * STOP_SPACING);
 /** The retro van continues through the New Year scene. */
 export const JOURNEY_END = STORY_END + 6;
 export const TRACK_LENGTH = STORY_END + 14;
-export const WALL_Z = -2.92;
 export const STORY_Z = -2.23;
 
 const FOLLOW_RATE = 2.6;
 const REST = 0.002;
 const FINALE_HANDOFF = 0.6;
-
-export function pointOnTrack(distance: number): { x: number; z: number; rotation: number } {
-  return { x: distance, z: 0, rotation: 0 };
-}
 
 export function clampDistance(distance: number): number {
   return Math.max(0, Math.min(JOURNEY_END, distance));
