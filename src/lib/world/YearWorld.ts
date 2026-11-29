@@ -64,7 +64,6 @@ export class YearWorld {
   private started: Promise<boolean> | null = null;
   private readonly partFrames = new PartFrames();
   private reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  private observer: ResizeObserver;
 
   constructor(host: WorldHost) {
     this.scene = host.scene;
@@ -86,7 +85,6 @@ export class YearWorld {
       setPointer: (x, y) => this.rig.setPointer(x, y),
       canScroll: () => this.canScroll(),
     });
-    this.observer = new ResizeObserver(this.resize);
   }
 
   /**
@@ -101,9 +99,7 @@ export class YearWorld {
 
   private async begin(): Promise<boolean> {
     if (!this.phase.begin()) return false;
-    this.observer.observe(this.renderer.domElement);
     this.input.bind();
-    this.resize();
     this.rig.update(1, true, 0, 0);
     try {
       return await this.load();
@@ -149,7 +145,6 @@ export class YearWorld {
             this.sparks.toggle(key);
           });
         },
-        () => this.resize(),
         async () => {
           const settled = await Promise.allSettled(this.paper?.portraits ?? []);
           for (const result of settled) {
@@ -192,16 +187,18 @@ export class YearWorld {
     }
   }
 
-  private resize = (): void => {
-    const width = this.renderer.domElement.clientWidth;
-    const height = this.renderer.domElement.clientHeight;
-    if (!width || !height) return;
+  /**
+   * Applies the stage size that the shell measured. The shell owns the drawing
+   * buffer and the only viewport observer, so this command is the one source of
+   * the box for the camera, the CSS3D layer, the sparks, and the story cards.
+   */
+  resize(width: number, height: number): void {
     this.rig.resize(width, height);
     this.css.resize(width, height);
     this.sparks.resize(width, height);
     this.stories.resize(this.rig.portrait);
     this.settle.reset();
-  };
+  }
 
   private scrollBy(units: number, limit = STEP_LIMIT): void {
     if (!Number.isFinite(units)) return;
@@ -274,7 +271,6 @@ export class YearWorld {
   stop(): void {
     if (!this.phase.stop()) return;
     objectFact.set(null);
-    this.observer.disconnect();
     this.input.unbind();
     this.stories.destroy();
     this.sparks.destroy();

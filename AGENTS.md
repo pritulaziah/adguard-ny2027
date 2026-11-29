@@ -50,7 +50,7 @@ year without a long list of release notes.
   motion, keyboard access, and ARIA state must stay. Interface and story
   copy exist in Russian and English.
 - **Scale/Scope**: One page, four seasons, a route of story stops, six
-  stories, one release dialog per story, and 27 test files. The audience
+  stories, one release dialog per story, and 37 test files. The audience
   is public.
 
 ## Project Structure
@@ -142,6 +142,11 @@ Design for a static, client-side, GPU-bound page:
   touch the frame cost.
 - Keep both renderers. Test the WebGPU path and the WebGL2 path
   (`?webgl`).
+- **Viewport size**: `Stage.svelte` owns the viewport size. It holds the
+  one `ResizeObserver`, measures `.world-stage` on a change, sizes the
+  drawing buffer, and passes the same numbers to `YearWorld.resize`. A
+  world module MUST NOT observe the canvas or measure a box of its own.
+  `src/lib/world/viewport-owner.test.mjs` enforces this rule.
 - Bind animation to each part at build time. Do not add a per-frame
   `switch` or a motion lookup. Skip the motion of parts that are far
   from the camera.

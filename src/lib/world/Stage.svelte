@@ -45,16 +45,25 @@
     let loaded = false;
     let blocked = false;
 
-    const size = (): void => {
+    // The shell owns the viewport size. It measures the stage, sizes the drawing
+    // buffer, and pushes the same numbers to the world, so the canvas and the
+    // CSS3D layer always share one box.
+    let stageWidth = 0;
+    let stageHeight = 0;
+
+    const syncSize = (): void => {
       const width = host.clientWidth;
       const height = host.clientHeight;
       if (!width || !height) return;
+      stageWidth = width;
+      stageHeight = height;
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.6));
       renderer.setSize(width, height, false);
+      world?.resize(width, height);
     };
-    const observer = new ResizeObserver(size);
+    const observer = new ResizeObserver(syncSize);
     observer.observe(host);
-    size();
+    syncSize();
 
     const run = (): void => {
       if (stopped || blocked || document.hidden || !loaded) return;
@@ -108,6 +117,9 @@
           onerror: () => onerror('loadError'),
         });
         world = created;
+        // The observer measured the stage before the world existed, so the world
+        // takes the last measured box before it builds its camera.
+        if (stageWidth && stageHeight) created.resize(stageWidth, stageHeight);
         // Render only after the world is fully built and its shaders are ready.
         // Drawing during the build would compile every pipeline on a half-built
         // scene and stall the loading screen.

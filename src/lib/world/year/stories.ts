@@ -17,6 +17,8 @@ interface Story {
 /** One screen-space story card above every stop. */
 export class StoryLayer {
   private stories: Story[] = [];
+  /** The last viewport shape, so a card created later starts in the right layout. */
+  private portrait = false;
 
   constructor(private readonly layer: HTMLDivElement) {}
 
@@ -25,6 +27,7 @@ export class StoryLayer {
       const x = index === STOP_COUNT ? FINALE_STORY_X : stopX(index);
       const element = document.createElement('div');
       element.className = 'wall-copy';
+      if (this.portrait) element.classList.add('is-portrait');
       if (index === STOP_COUNT) element.classList.add('is-finale');
       const component = mount(WallStory, { target: element, props: { index } });
       // Stories live in screen space, so every viewport centres them the same way
@@ -37,6 +40,7 @@ export class StoryLayer {
   }
 
   resize(portrait: boolean): void {
+    this.portrait = portrait;
     for (const story of this.stories) story.element.classList.toggle('is-portrait', portrait);
   }
 
