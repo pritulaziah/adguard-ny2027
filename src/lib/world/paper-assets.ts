@@ -7,6 +7,8 @@ import {
   RepeatWrapping,
   type BufferGeometry,
   type ColorRepresentation,
+  type Material,
+  type Texture,
 } from 'three';
 import { MeshBasicNodeMaterial } from 'three/webgpu';
 import { attribute, color, float, mix, positionWorld, smoothstep, texture, vec2 } from 'three/tsl';
@@ -47,13 +49,17 @@ const GRAIN_SEED = 2026;
  * materials, and each cached shape and wheel geometry. A world creates one and
  * disposes it as a whole, so its teardown cannot forget a cache that a later
  * change adds, and a second world can build while this one still lives.
+ *
+ * `owns()` names these resources for the scene sweep, which then leaves them
+ * to this owner instead of releasing them a second time.
  */
 export class PaperAssets {
   private grainTexture: DataTexture | null = null;
   private sheetMaterial: MeshBasicNodeMaterial | null = null;
   private transparentMaterial: MeshBasicNodeMaterial | null = null;
   private readonly templates = new Map<string, BufferGeometry>();
-  private readonly owned = new Set<BufferGeometry>();
+  /** Everything this owner releases in `dispose`. */
+  private readonly owned = new Set<BufferGeometry | Material | Texture>();
 
   /** Number of cached templates, shapes and wheels together. A test helper. */
   get templateCount(): number {
@@ -70,6 +76,7 @@ export class PaperAssets {
     material.colorNode = attribute('color', 'vec3').add(grain);
 
     this.sheetMaterial = material;
+    this.owned.add(material);
     return material;
   }
 
@@ -83,6 +90,7 @@ export class PaperAssets {
     material.transparent = true;
     material.depthWrite = false;
     this.transparentMaterial = material;
+    this.owned.add(material);
     return material;
   }
 
@@ -134,9 +142,9 @@ export class PaperAssets {
     return geometry;
   }
 
-  /** True for a geometry that this owner caches and disposes. */
-  owns(geometry: BufferGeometry): boolean {
-    return this.owned.has(geometry);
+  /** True for a resource that this owner holds and disposes. */
+  owns(resource: BufferGeometry | Material | Texture): boolean {
+    return this.owned.has(resource);
   }
 
   /** One cached unit oval: one unit wide and one unit high, at the origin. */
@@ -188,15 +196,12 @@ export class PaperAssets {
 
   /** Releases every texture, material, and cached geometry that this owner holds. */
   dispose(): void {
-    this.sheetMaterial?.dispose();
-    this.sheetMaterial = null;
-    this.transparentMaterial?.dispose();
-    this.transparentMaterial = null;
-    this.grainTexture?.dispose();
-    this.grainTexture = null;
-    for (const geometry of this.templates.values()) geometry.dispose();
-    this.templates.clear();
+    for (const resource of this.owned) resource.dispose();
     this.owned.clear();
+    this.templates.clear();
+    this.sheetMaterial = null;
+    this.transparentMaterial = null;
+    this.grainTexture = null;
   }
 
   private grain(): DataTexture {
@@ -217,6 +222,7 @@ export class PaperAssets {
     grain.anisotropy = 4;
     grain.needsUpdate = true;
     this.grainTexture = grain;
+    this.owned.add(grain);
     return grain;
   }
 }

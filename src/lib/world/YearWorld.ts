@@ -278,7 +278,9 @@ export class YearWorld {
     this.weather.destroy();
     this.fleet?.destroy();
     this.finale.destroy();
-    disposeSceneResources(this.scene);
+    // The sweep releases what its builders own. The shared paper resources go
+    // back to `PaperAssets`, their one owner, so nothing is released twice.
+    disposeSceneResources(this.scene, resource => this.assets.owns(resource));
     for (const season of this.paper?.birds ?? []) season.destroy();
     this.assets.dispose();
   }
