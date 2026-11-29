@@ -1,13 +1,22 @@
 import { expect, test } from 'vitest';
 import * as THREE from 'three';
-import { CameraRig } from './camera.ts';
+import { CameraRig, BASE_FOV } from './camera.ts';
 
 function setup(reduced = false) {
-  const camera = new THREE.PerspectiveCamera(55, 1.6, 0.1, 100);
+  const camera = new THREE.PerspectiveCamera(BASE_FOV, 1.6, 0.1, 100);
   const rig = new CameraRig(camera, {}, reduced);
   rig.resize(1440, 900);
   return { camera, rig };
 }
+
+test('a short screen widens the view up to the base field of view', () => {
+  const { camera, rig } = setup();
+  // The tall 1440x900 viewport takes the narrower field of view.
+  expect(camera.fov).toBeLessThan(BASE_FOV);
+
+  rig.resize(1440, 360);
+  expect(camera.fov).toBeCloseTo(BASE_FOV, 6);
+});
 
 test('a camera that is already close lands exactly on its target', () => {
   const { camera, rig } = setup();

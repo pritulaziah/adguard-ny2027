@@ -8,13 +8,17 @@ import { finaleCameraOffset } from '../finale';
 /** Below this distance the camera is visually at its target, so it snaps. */
 const SNAP_EPSILON = 1e-3;
 const SNAP_SQUARED = SNAP_EPSILON * SNAP_EPSILON;
+/** The vertical field of view on a short screen, the widest view. */
+export const BASE_FOV = 55;
+/** A tall screen narrows the view by one degree. */
+const TALL_FOV = 54;
 
 /** Camera position, parallax, pointer smoothing, and the seasonal background. */
 export class CameraRig {
   readonly cameraX: ScalarUniform = createScalarUniform(0);
   readonly background = new THREE.Color(WALL_RAMP.base);
   /** Tangent of the half vertical field of view; the route uses it for the exit view. */
-  halfViewTan = Math.tan(THREE.MathUtils.degToRad(55 / 2));
+  halfViewTan = Math.tan(THREE.MathUtils.degToRad(BASE_FOV / 2));
   portrait = false;
   private readonly desiredPosition = new THREE.Vector3();
   private viewDistance = 8.35;
@@ -38,7 +42,7 @@ export class CameraRig {
     }
     // Short screens need a slightly wider view; both values change on resize only.
     const shortT = THREE.MathUtils.clamp((560 - height) / (560 - 360), 0, 1);
-    const desiredFov = THREE.MathUtils.lerp(54, 55, shortT);
+    const desiredFov = THREE.MathUtils.lerp(TALL_FOV, BASE_FOV, shortT);
     if (Math.abs(this.camera.fov - desiredFov) > 0.001) {
       this.camera.fov = desiredFov;
       this.camera.updateProjectionMatrix();

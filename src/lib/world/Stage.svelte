@@ -4,6 +4,7 @@
   import { WebGPUBackend, WebGPURenderer } from 'three/webgpu';
   import { YearWorld } from './YearWorld';
   import type { JourneyStore } from './journey-state';
+  import { BASE_FOV } from './year/camera';
   import { OverlayState } from './year/overlay-state';
 
   let {
@@ -28,7 +29,7 @@
     host.append(canvas);
 
     const scene = new Scene();
-    const camera = new PerspectiveCamera(55, 1, 0.1, 100);
+    const camera = new PerspectiveCamera(BASE_FOV, 1, 0.1, 100);
     const renderer = new WebGPURenderer({
       canvas,
       antialias: true,
