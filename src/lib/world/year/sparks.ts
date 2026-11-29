@@ -10,10 +10,22 @@ interface Spark {
   object: CSS3DSprite;
   button: HTMLButtonElement;
   anchor: THREE.Object3D;
-  local: THREE.Vector3;
   /** World position of the mark; its x also decides when the mark hides. */
   position: THREE.Vector3;
   expanded: boolean;
+}
+
+/**
+ * The world point of a spark: the top of the paper that the anchor holds, plus
+ * `lift`. A mascot anchors on a mesh and an animal part on a group, so the
+ * bounds cover the whole subtree of either.
+ */
+export function sparkPoint(anchor: THREE.Object3D, lift: number): THREE.Vector3 {
+  anchor.updateWorldMatrix(true, false);
+  const box = new THREE.Box3().setFromObject(anchor);
+  const point = box.getCenter(new THREE.Vector3());
+  point.y = box.max.y + lift;
+  return point;
 }
 
 /** The glowing marks above the interactive figures, and the note they open. */
@@ -54,11 +66,11 @@ export class SparkLayer {
     for (const [key, anchor] of paper.objects) {
       const part = parts.get(anchor);
       if (!part) continue;
-      this.spark(anchor, key, () => onActivate(key), part.sparkLift, part.sparkOffsetX);
+      this.spark(anchor, key, () => onActivate(key), part.sparkLift);
     }
   }
 
-  private spark(anchor: THREE.Object3D, key: Interaction, onclick: () => void, lift = 0.16, offsetX = 0): void {
+  private spark(anchor: THREE.Object3D, key: Interaction, onclick: () => void, lift = 0.16): void {
     const label = this.labels[key].label;
     const button = document.createElement('button');
     button.className = 'object-spark';
@@ -75,18 +87,10 @@ export class SparkLayer {
     });
     const sprite = new CSS3DSprite(button);
     sprite.scale.setScalar(0.0075);
-    let local = new THREE.Vector3(offsetX, 0.5, 0);
-    if (anchor instanceof THREE.Mesh) {
-      anchor.geometry.computeBoundingBox();
-      local = anchor.geometry.boundingBox!.getCenter(new THREE.Vector3());
-      local.x += offsetX;
-      local.y = anchor.geometry.boundingBox!.max.y + lift;
-    }
-    anchor.updateWorldMatrix(true, false);
-    const world = local.clone().applyMatrix4(anchor.matrixWorld);
+    const world = sparkPoint(anchor, lift);
     sprite.position.copy(world);
     this.cssScene.add(sprite);
-    this.sparks.push({ key, object: sprite, button, anchor, local, position: world, expanded: false });
+    this.sparks.push({ key, object: sprite, button, anchor, position: world, expanded: false });
   }
 
   toggle(key: Interaction): void {

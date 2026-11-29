@@ -47,7 +47,6 @@ export interface PaperPart {
   startedAt?: number;
   key?: Interaction;
   sparkLift?: number;
-  sparkOffsetX?: number;
   /** Bound motion. The loop calls it without a lookup or a branch. */
   apply: PartMotion;
 }

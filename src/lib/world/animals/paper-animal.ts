@@ -80,8 +80,7 @@ export abstract class PaperAnimal {
     kind: PartKind,
     key: Interaction | undefined = this.key,
     sparkLift?: number,
-    sparkOffsetX?: number,
   ): void {
-    this.ctx.animate(part.group, kind, key, sparkLift, sparkOffsetX);
+    this.ctx.animate(part.group, kind, key, sparkLift);
   }
 }

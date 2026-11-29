@@ -69,13 +69,7 @@ export function createPaperScenery(assets: PaperAssets, cameraX: SceneryContext[
     return object;
   }
 
-  function animate(
-    mesh: THREE.Object3D,
-    kind: PaperPart['kind'],
-    key?: Interaction,
-    sparkLift?: number,
-    sparkOffsetX?: number,
-  ): void {
+  function animate(mesh: THREE.Object3D, kind: PaperPart['kind'], key?: Interaction, sparkLift?: number): void {
     // A part moves on its own, so its local matrix must follow every frame.
     mesh.matrixAutoUpdate = true;
     mesh.updateWorldMatrix(true, false);
@@ -90,7 +84,6 @@ export function createPaperScenery(assets: PaperAssets, cameraX: SceneryContext[
       span: typeof mesh.userData.motionSpan === 'number' ? mesh.userData.motionSpan : undefined,
       key,
       sparkLift,
-      sparkOffsetX,
       // The motion binds here, once. The frame loop never selects a case.
       apply: motionFor(kind),
     };
