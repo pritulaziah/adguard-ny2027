@@ -1,5 +1,6 @@
 import type { SceneryContext } from '../scene-context';
-import { colors, seeded, shapeFrom } from './palette';
+import { colors, shapeFrom } from './palette';
+import { seeded } from '../random';
 
 /** Natural clustered spring wildflowers (daisies, tulips, and grass blades). */
 export function addSpringMeadowCluster(ctx: SceneryContext, x: number, z: number, seedVal: number): void {

@@ -14,12 +14,3 @@ export function shapeFrom(draw: (shape: THREE.Shape) => void): THREE.Shape {
   draw(shape);
   return shape;
 }
-
-/** Deterministic PRNG so leaf drifts and flower beds stay stable across reloads. */
-export function seeded(seed: number): () => number {
-  let state = seed >>> 0;
-  return () => {
-    state = (state * 1664525 + 1013904223) >>> 0;
-    return state / 4294967296;
-  };
-}

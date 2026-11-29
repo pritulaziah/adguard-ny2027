@@ -64,6 +64,8 @@ export class FinaleFireworks {
     this.group.name = 'paper-finale-fireworks';
     scene.add(this.group);
     for (let index = 0; index < 3; index++) {
+      // Each burst fades on its own delay, and opacity belongs to the material,
+      // so each one takes a copy of the shared transparent sheet.
       const material = assets.transparentSheet().clone();
       material.opacity = 0;
       const geometry = reduced ? assets.unitStar().clone().scale(0.12, 0.12, 1) : burstGeometry(assets, index);

@@ -1,6 +1,7 @@
 import type { PaperDetail } from '../paper-detail';
 import type { SceneryContext } from '../scene-context';
-import { seeded, shapeFrom } from './palette';
+import { shapeFrom } from './palette';
+import { seeded } from '../random';
 
 const shrubGreens = ['#7d9063', '#788c5e', '#81966b'];
 

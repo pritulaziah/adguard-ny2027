@@ -23,6 +23,7 @@ import {
   curveSegmentsForSize,
 } from './paper-geometry';
 import type { ScalarUniform } from './paper-materials';
+import { seeded } from './random';
 import type { SeasonalRamp } from './seasons';
 
 /** How the seasonally blended sheet samples its grain and colour ramp. */
@@ -38,6 +39,8 @@ export interface SeasonalPaperOptions {
 // procedural noise node made the GPU shader compiler stall for seconds.
 const GRAIN_SIZE = 256;
 const DEFAULT_GRAIN_STRENGTH = 0.085;
+/** The grain is part of the look, so it stays the same on every load. */
+const GRAIN_SEED = 2026;
 
 /**
  * Every shared resource of one paper world: the grain texture, the two sheet
@@ -70,7 +73,10 @@ export class PaperAssets {
     return material;
   }
 
-  /** One transparent copy of the sheet serves every fading shape. */
+  /**
+   * One transparent copy of the sheet. A shape that fades on its own clones
+   * this, because the opacity belongs to the material.
+   */
   transparentSheet(): MeshBasicNodeMaterial {
     if (this.transparentMaterial) return this.transparentMaterial;
     const material = this.sheet().clone();
@@ -195,9 +201,10 @@ export class PaperAssets {
 
   private grain(): DataTexture {
     if (this.grainTexture) return this.grainTexture;
+    const random = seeded(GRAIN_SEED);
     const data = new Uint8Array(GRAIN_SIZE * GRAIN_SIZE * 4);
     for (let i = 0; i < data.length; i += 4) {
-      const value = 128 + (Math.random() - 0.5) * 110;
+      const value = 128 + (random() - 0.5) * 110;
       data[i] = data[i + 1] = data[i + 2] = value;
       data[i + 3] = 255;
     }

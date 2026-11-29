@@ -1,6 +1,7 @@
 import { stopX } from '../../route';
 import type { SceneryContext } from '../../scene-context';
-import { seeded, shapeFrom } from '../palette';
+import { shapeFrom } from '../palette';
+import { seeded } from '../../random';
 
 function addWoodenFence(ctx: SceneryContext, startX: number, endX: number, z: number): void {
   const span = endX - startX;
