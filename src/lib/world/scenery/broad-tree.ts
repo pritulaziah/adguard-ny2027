@@ -1,6 +1,6 @@
 import type { SceneryContext } from '../scene-context';
 import type { PaperDetail } from '../paper-detail';
-import { shapeFrom } from './palette';
+import { shapeFrom } from '../paper-geometry';
 
 export type TreeVariant =
   'spring-green' | 'spring-blossom' | 'summer-alder' | 'summer-birch' | 'autumn-maple' | 'autumn-birch' | 'autumn-oak';

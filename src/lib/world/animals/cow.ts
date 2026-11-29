@@ -1,7 +1,7 @@
 import type { PaperDetail } from '../paper-detail';
 import type { AnimalBuilderContext } from './shared';
 import { PaperAnimal } from './paper-animal';
-import { BLUSH, INK } from './shared';
+import { BLUSH, INK } from '../paper-colors';
 
 /** Spotted paper dairy cow standing in the summer meadow with a brass bell and twitching ear. */
 export class Cow extends PaperAnimal {

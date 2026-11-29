@@ -1,6 +1,6 @@
 import type { AnimalBuilderContext } from './shared';
 import { PaperAnimal } from './paper-animal';
-import { CREAM } from './shared';
+import { CREAM } from '../paper-colors';
 
 /** A rust-coloured squirrel holding an acorn, with a tall curled tail. */
 export class Squirrel extends PaperAnimal {

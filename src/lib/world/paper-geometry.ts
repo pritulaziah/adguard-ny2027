@@ -33,7 +33,15 @@ function extrude(shape: THREE.Shape, depth: number, segments = CURVE_SEGMENTS): 
   return new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: segments });
 }
 
-function shapeFrom(outline: Outline): THREE.Shape {
+/** One closed shape from a set of draw calls. */
+export function shapeFrom(draw: (shape: THREE.Shape) => void): THREE.Shape {
+  const shape = new THREE.Shape();
+  draw(shape);
+  return shape;
+}
+
+/** One closed shape from a polyline in the local plane. */
+function outlineShape(outline: Outline): THREE.Shape {
   const shape = new THREE.Shape();
   outline.forEach(([x, y], index) => (index ? shape.lineTo(x, y) : shape.moveTo(x, y)));
   shape.closePath();
@@ -101,7 +109,7 @@ export function paint(
 }
 
 export function cutGeometry(outline: Outline, depth = FACE_DEPTH): THREE.BufferGeometry {
-  return extrude(shapeFrom(outline), depth);
+  return extrude(outlineShape(outline), depth);
 }
 
 /** One unit oval: one unit wide and one unit high, centred at the origin. */
@@ -114,7 +122,7 @@ export function createUnitOvalGeometry(depth = FACE_DEPTH, segments = CURVE_SEGM
 /** One unit rectangle: one unit wide and one unit high, from y = 0 to 1. */
 export function createUnitRectGeometry(depth = FACE_DEPTH): THREE.BufferGeometry {
   return extrude(
-    shapeFrom([
+    outlineShape([
       [-0.5, 0],
       [0.5, 0],
       [0.5, 1],
@@ -196,7 +204,7 @@ export function createUnitStarGeometry(depth = FACE_DEPTH): THREE.BufferGeometry
     const r = i % 2 ? 0.45 : 1;
     return [Math.cos(angle) * r, Math.sin(angle) * r] as [number, number];
   });
-  return extrude(shapeFrom(outline), depth);
+  return extrude(outlineShape(outline), depth);
 }
 
 /** One ribbon per segment, merged, so a polyline stays a single part. */
@@ -210,7 +218,7 @@ export function strokeGeometry(points: Outline, width: number, depth = STROKE_DE
     const ny = (((xx - x) / length) * width) / 2;
     segments.push(
       extrude(
-        shapeFrom([
+        outlineShape([
           [x + nx, y + ny],
           [x - nx, y - ny],
           [xx - nx, yy - ny],

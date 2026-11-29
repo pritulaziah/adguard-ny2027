@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { PaperBatch } from '../paper-batch';
-import { shapeFrom } from './palette';
+import { shapeFrom } from '../paper-geometry';
 import type { BirdSpeciesSpec } from './bird-species';
 
 function extrude(shape: THREE.Shape, depth: number, curveSegments = 10): THREE.BufferGeometry {

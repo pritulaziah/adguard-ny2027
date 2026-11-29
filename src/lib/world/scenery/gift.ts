@@ -1,6 +1,6 @@
 import type { PaperDetail } from '../paper-detail';
 import { addGroundShadow } from '../animals/shared';
-import { shapeFrom } from './palette';
+import { shapeFrom } from '../paper-geometry';
 
 interface GiftColors {
   paper: string;

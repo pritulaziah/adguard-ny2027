@@ -1,6 +1,6 @@
 import type { AnimalBuilderContext } from './shared';
 import { PaperAnimal } from './paper-animal';
-import { CREAM } from './shared';
+import { CREAM } from '../paper-colors';
 
 /** A broad-faced owl on an autumn branch with a gentle head tilt. */
 export class Owl extends PaperAnimal {

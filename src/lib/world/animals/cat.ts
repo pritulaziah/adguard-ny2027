@@ -1,6 +1,6 @@
 import type { AnimalBuilderContext } from './shared';
 import { PaperAnimal } from './paper-animal';
-import { CREAM, INK } from './shared';
+import { CREAM, INK } from '../paper-colors';
 
 /** Cozy seated slate-tuxedo cat with curled S-tail, crisp whiskers, and golden eyes. */
 export class Cat extends PaperAnimal {

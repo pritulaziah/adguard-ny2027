@@ -1,6 +1,6 @@
 import type { AnimalBuilderContext } from './shared';
 import { PaperAnimal } from './paper-animal';
-import { BLUSH, CREAM } from './shared';
+import { BLUSH, CREAM } from '../paper-colors';
 
 /** Graceful winter fawn in 3/4 side profile with branched antlers. */
 export class Deer extends PaperAnimal {

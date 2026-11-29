@@ -1,6 +1,6 @@
 import type { AnimalBuilderContext } from './shared';
 import { PaperAnimal } from './paper-animal';
-import { CREAM } from './shared';
+import { CREAM } from '../paper-colors';
 
 /** A robin on a flowering branch, clear of the story text. */
 export class Bird extends PaperAnimal {

@@ -1,6 +1,6 @@
 import type { SceneryContext } from '../../scene-context';
 import { SUMMER_BRIDGE_X } from '../../summer-bridge';
-import { shapeFrom } from '../palette';
+import { shapeFrom } from '../../paper-geometry';
 
 function streamOutline(margin = 0) {
   const farMargin = margin * 0.5;

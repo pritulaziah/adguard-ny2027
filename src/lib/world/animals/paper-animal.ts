@@ -1,9 +1,10 @@
 import type * as THREE from 'three';
 import type { Interaction } from '../../content/i18n';
 import type { PaperDetail } from '../paper-detail';
+import { shapeFrom } from '../paper-geometry';
 import type { PaperNode, ShapeScale } from '../paper-node';
 import type { PartKind } from '../part-motion';
-import { addGroundShadow, addSparkleEye, addStaticSparkleEye, shapeFrom, type AnimalBuilderContext } from './shared';
+import { addGroundShadow, addSparkleEye, addStaticSparkleEye, type AnimalBuilderContext } from './shared';
 
 /**
  * One figure of the paper world. The base owns the figure detail, the ground

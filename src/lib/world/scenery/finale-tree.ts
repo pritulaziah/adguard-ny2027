@@ -1,7 +1,7 @@
 import type { SceneryContext } from '../scene-context';
 import { FINALE_TREE_X } from '../finale';
 import { drawGift } from './gift';
-import { shapeFrom } from './palette';
+import { shapeFrom } from '../paper-geometry';
 
 /** One decorated paper tree anchors the destination and its gift boxes. */
 export function addFinaleTree(ctx: SceneryContext): void {

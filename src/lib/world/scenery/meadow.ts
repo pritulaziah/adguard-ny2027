@@ -1,6 +1,7 @@
-import type { SceneryContext } from '../scene-context';
-import { colors, shapeFrom } from './palette';
+import { GOLD } from '../paper-colors';
+import { shapeFrom } from '../paper-geometry';
 import { seeded } from '../random';
+import type { SceneryContext } from '../scene-context';
 
 /** Natural clustered spring wildflowers (daisies, tulips, and grass blades). */
 export function addSpringMeadowCluster(ctx: SceneryContext, x: number, z: number, seedVal: number): void {
@@ -51,7 +52,7 @@ export function addSpringMeadowCluster(ctx: SceneryContext, x: number, z: number
           0.014,
         );
       }
-      cluster.oval(0.065, 0.065, colors.gold, fx, fh, fz + 0.032, undefined, 0.014);
+      cluster.oval(0.065, 0.065, GOLD, fx, fh, fz + 0.032, undefined, 0.014);
     } else {
       // Cupped paper tulip bud.
       const tulip = shapeFrom(s => {

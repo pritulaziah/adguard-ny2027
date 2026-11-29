@@ -1,6 +1,6 @@
 import type { AnimalBuilderContext } from './shared';
 import { PaperAnimal } from './paper-animal';
-import { BLUSH, INK } from './shared';
+import { BLUSH, INK } from '../paper-colors';
 
 /** Plump seated storybook bunny with one upright ear, one tilted ear, and cotton tail. */
 export class Bunny extends PaperAnimal {

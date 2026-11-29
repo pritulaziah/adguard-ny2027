@@ -1,6 +1,6 @@
 import type { AnimalBuilderContext } from './shared';
 import { PaperAnimal } from './paper-animal';
-import { CREAM, INK } from './shared';
+import { CREAM, INK } from '../paper-colors';
 
 /** A small hedgehog beside a cut stump, with layered paper spines. */
 export class Hedgehog extends PaperAnimal {

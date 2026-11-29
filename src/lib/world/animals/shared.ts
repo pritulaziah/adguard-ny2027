@@ -1,19 +1,8 @@
-import * as THREE from 'three';
 import type { PaperNode } from '../paper-node';
+import { INK } from '../paper-colors';
 import type { BuilderContext } from '../scene-context';
 
 export type AnimalBuilderContext = BuilderContext;
-
-export const INK = '#3f4744';
-export const CREAM = '#f5ecd7';
-export const SNOW = '#f2eee4';
-export const BLUSH = '#dfa093';
-
-export function shapeFrom(draw: (shape: THREE.Shape) => void): THREE.Shape {
-  const shape = new THREE.Shape();
-  draw(shape);
-  return shape;
-}
 
 export function addGroundShadow(target: PaperNode, width: number, depth = 0.28, color = '#767a75'): void {
   target.oval(width, depth, color, 0, 0.015, -0.02, [-Math.PI / 2, 0, 0], 0.012);

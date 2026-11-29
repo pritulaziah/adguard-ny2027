@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { PaperBatch } from '../paper-batch';
-import { shapeGeometry } from '../paper-geometry';
+import { GOLD } from '../paper-colors';
+import { shapeFrom, shapeGeometry } from '../paper-geometry';
 import type { Placement } from '../paper-placement';
 import type { SceneryContext } from '../scene-context';
-import { colors, shapeFrom } from './palette';
 
 export type FirSilhouette = 'full' | 'slender' | 'leaning';
 
@@ -140,17 +140,17 @@ export function addFir(
     if (festive && tier < 3) {
       batch.add(
         ctx.assets.unitOval(),
-        tier % 2 ? '#cf8572' : colors.gold,
+        tier % 2 ? '#cf8572' : GOLD,
         at(-0.18 + tier * 0.14, bottom + 0.28, 0.22, 0.14, 0.16),
       );
       batch.add(
         ctx.assets.unitOval(),
-        tier % 2 ? colors.gold : '#cf8572',
+        tier % 2 ? GOLD : '#cf8572',
         at(0.24 - tier * 0.09, bottom + 0.44, 0.22, 0.12, 0.14),
       );
     }
   }
-  if (festive) batch.add(ctx.assets.unitStar(), colors.gold, at(0, FIR_HEIGHT + 0.13, 0.26, 0.24, 0.24));
+  if (festive) batch.add(ctx.assets.unitStar(), GOLD, at(0, FIR_HEIGHT + 0.13, 0.26, 0.24, 0.24));
 
   const geometry = batch.build();
   if (!geometry) return;

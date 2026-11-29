@@ -3,7 +3,7 @@ import { SEASON_BORDERS } from '../seasons';
 import { SUMMER_BRIDGE_HALF_SPAN, SUMMER_BRIDGE_X } from '../summer-bridge';
 import type { SceneryContext } from '../scene-context';
 import { addAutumnFloor } from './autumn-plants';
-import { shapeFrom } from './palette';
+import { shapeFrom } from '../paper-geometry';
 
 /** Sparse plants and snowbanks at the bottom edge (z = +1.15). */
 export function addForegroundFraming(ctx: SceneryContext): void {

@@ -1,6 +1,6 @@
 import type { AnimalBuilderContext } from './shared';
 import { PaperAnimal } from './paper-animal';
-import { BLUSH, INK } from './shared';
+import { BLUSH, INK } from '../paper-colors';
 
 /** Spring lily-pad pond with cattails, water lily, and cheerful perched frog. */
 export class PondWithFrog extends PaperAnimal {

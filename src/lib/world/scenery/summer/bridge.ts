@@ -1,7 +1,7 @@
 import { BufferGeometry, Float32BufferAttribute } from 'three';
 import type { SceneryContext } from '../../scene-context';
 import { bridgeLift, ROAD_SURFACE_Y, SUMMER_BRIDGE_HALF_SPAN, SUMMER_BRIDGE_X } from '../../summer-bridge';
-import { shapeFrom } from '../palette';
+import { shapeFrom } from '../../paper-geometry';
 
 /** Separate deck planks and open timber rails share one static paper batch. */
 export function addSummerBridge(ctx: SceneryContext): void {

@@ -1,6 +1,6 @@
 import type { AnimalBuilderContext } from './shared';
 import { PaperAnimal } from './paper-animal';
-import { BLUSH, INK, SNOW } from './shared';
+import { BLUSH, INK, SNOW } from '../paper-colors';
 
 /** Plump grounded winter snowman with felt hat, holly sprig, scarf, and waving arm. */
 export class Snowman extends PaperAnimal {

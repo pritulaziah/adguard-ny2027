@@ -1,6 +1,6 @@
 import type { AnimalBuilderContext } from './shared';
 import { PaperAnimal } from './paper-animal';
-import { CREAM, INK } from './shared';
+import { CREAM, INK } from '../paper-colors';
 
 /** Graceful seated spring fox with curled bushy tail and pointed cheek tufts. */
 export class Fox extends PaperAnimal {
