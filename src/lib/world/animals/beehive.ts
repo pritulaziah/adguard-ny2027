@@ -1,10 +1,8 @@
 import type { AnimalBuilderContext } from './shared';
 import { PaperAnimal } from './paper-animal';
-import type { PaperDetail } from '../paper-detail';
+import type { PaperNode } from '../paper-node';
 
-function addPaperBee(parent: PaperDetail, x: number, y: number, z: number, facing: 1 | -1): PaperDetail {
-  const bee = parent.part('paper-bee', x, y, z, [facing, 1, 1]);
-
+function paintBee(bee: PaperNode): void {
   bee.oval(0.15, 0.1, '#f3ca4d', 0, 0, 0, undefined, 0.024);
   for (const sx of [-0.028, 0.022]) {
     bee.cut(
@@ -27,7 +25,6 @@ function addPaperBee(parent: PaperDetail, x: number, y: number, z: number, facin
   // of the body cut through the stripes, and the cut moved with the float.
   bee.oval(0.08, 0.11, '#f7f4e9', -0.025, 0.072, -0.034, undefined, 0.008);
   bee.oval(0.065, 0.095, '#ece8d8', 0.03, 0.062, -0.02, undefined, 0.008);
-  return bee;
 }
 
 /** Cozy countryside wooden beehive on a timber stand with two hovering paper bees. */
@@ -112,8 +109,10 @@ export class Beehive extends PaperAnimal {
     }
 
     // Two paper bees hovering lazily near the hive.
-    const leftBee = addPaperBee(this.detail, -0.5, 0.92, 0.09, 1);
-    const rightBee = addPaperBee(this.detail, 0.48, 0.72, 0.09, -1);
+    const leftBee = this.part('paper-bee', -0.5, 0.92, 0.09, [1, 1, 1]);
+    paintBee(leftBee);
+    const rightBee = this.part('paper-bee', 0.48, 0.72, 0.09, [-1, 1, 1]);
+    paintBee(rightBee);
 
     this.animate(roof, 'still', 'beehive', 0.42);
     this.animate(leftBee, 'float', 'beehive');
