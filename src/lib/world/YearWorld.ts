@@ -5,6 +5,7 @@ import type { Interaction } from '../content/i18n';
 import { objectFact } from '../content/object-fact';
 import { needsMotionStart, type JourneyStore } from './journey-state';
 import { PaperAssets } from './paper-assets';
+import { seeded } from './random';
 import { createPaperScenery, type PaperSet } from './scenery';
 import { SeasonalFleet } from './vehicles';
 import { JourneyMotion, stopIndexAt } from './route';
@@ -24,6 +25,9 @@ import { WeatherLayer } from './year/weather';
 import { disposeSceneResources } from './year/dispose-scene';
 import { PartFrames } from './year/part-frames';
 import { WorldPhase } from './year/world-phase';
+
+/** Build-time seed of the weather particles, so a screenshot compares across loads. */
+const WEATHER_SEED = 20261129;
 
 export interface WorldHost {
   renderer: WebGPURenderer;
@@ -73,12 +77,12 @@ export class YearWorld {
     this.overlay = host.overlay;
     this.onerror = host.onerror;
     this.css = new CssLayer(host.layer);
-    this.rig = new CameraRig(host.camera, host.renderer, this.reduced);
+    this.rig = new CameraRig(host.camera, this.reduced);
     this.scene.background = this.rig.background;
     this.stories = new StoryLayer(host.layer);
     this.sparks = new SparkLayer(this.css.scene, host.camera);
     createWalls(this.assets, this.scene, this.rig.cameraX);
-    this.weather = new WeatherLayer(this.scene, this.reduced);
+    this.weather = new WeatherLayer(this.scene, this.reduced, seeded(WEATHER_SEED));
     this.finale = new FinaleStage(this.assets, this.scene, this.camera, this.rig, this.reduced);
     this.input = new WorldInput({
       scrollBy: (units, limit) => this.scrollBy(units, limit),

@@ -1,0 +1,188 @@
+import { expect, test, vi } from 'vitest';
+import * as THREE from 'three';
+import { createPaperScenery } from './scenery/index.ts';
+import { PaperAssets } from './paper-assets.ts';
+import { createScalarUniform } from './paper-materials.ts';
+import { stopX } from './route.ts';
+import { SEASON_BORDERS } from './seasons.ts';
+
+test('perched birds keep two small feet attached while reacting', async () => {
+  const set = await createPaperScenery(new PaperAssets(), createScalarUniform(0));
+  set.group.updateMatrixWorld(true);
+  for (const key of ['bird', 'owl']) {
+    const anchor = set.objects.get(key);
+    const body = key === 'owl' ? anchor.parent : anchor;
+    const feet = ['left', 'right'].map(side => body.getObjectByName(`${key}-foot-${side}`));
+    for (const foot of feet) {
+      expect(Boolean(foot), `${key} has two feet inside its body group`).toBe(true);
+      const size = new THREE.Box3().setFromObject(foot).getSize(new THREE.Vector3());
+      expect(size.y, `${key} feet stay small`).toBeLessThan(0.13);
+      const branchFace = body.parent.localToWorld(new THREE.Vector3(0, 0, 0.112));
+      expect(new THREE.Box3().setFromObject(foot).max.z, `${key} toes remain visible over the branch`).toBeGreaterThan(
+        branchFace.z,
+      );
+    }
+    const before = feet.map(foot => foot.getWorldPosition(new THREE.Vector3()));
+    for (const time of [0.05, 0.2, 0.7]) {
+      for (const part of set.parts.filter(part => part.key === key)) {
+        part.startedAt = 0;
+        part.apply(part, { time, delta: 1 / 60, reduced: false, distance: part.worldX });
+      }
+      set.group.updateMatrixWorld(true);
+      feet.forEach((foot, index) => {
+        expect(
+          foot.getWorldPosition(new THREE.Vector3()).distanceTo(before[index]),
+          `${key} keeps its grip during a reaction`,
+        ).toBeLessThan(1e-6);
+      });
+    }
+  }
+}, 60000);
+
+test('small animals keep their relative size and pond foliage stays clear', async () => {
+  const set = await createPaperScenery(new PaperAssets(), createScalarUniform(0));
+  set.group.updateMatrixWorld(true);
+  for (const [key, width, height] of [
+    ['hedgehog', 0.95, 0.6],
+    ['bird', 0.6, 0.5],
+    ['squirrel', 0.95, 1.1],
+    ['owl', 0.65, 1.0],
+  ]) {
+    const anchor = set.objects.get(key);
+    const figure = key === 'owl' ? anchor.parent : anchor;
+    const size = new THREE.Box3().setFromObject(figure).getSize(new THREE.Vector3());
+    expect(size.x, `${key} width`).toBeLessThanOrEqual(width);
+    expect(size.y, `${key} height`).toBeLessThanOrEqual(height);
+  }
+  const squirrel = set.objects.get('squirrel');
+  const tail = set.parts.find(part => part.key === 'squirrel' && part.mesh !== squirrel).mesh;
+  expect(squirrel.getObjectById(tail.id), 'tail follows the body').toBe(tail);
+  const frogX = stopX(3) + 3.05;
+  for (const flowers of set.group.getObjectsByProperty('name', 'spring-meadow-cluster')) {
+    expect(Math.abs(flowers.position.x - frogX), 'flowers stay outside the pond').toBeGreaterThan(1.5);
+  }
+}, 60000);
+
+test('static groups bake into the owner mesh and parts build their own', async () => {
+  const { PaperDetail } = await import('./paper-detail.ts');
+  const root = new THREE.Group();
+  const detail = new PaperDetail(new PaperAssets(), root, 'paper-test', 0, 0, 0);
+  const group = detail.child(1, 0, 0);
+  group.oval(0.2, 0.2, '#ffffff');
+  const part = detail.part('paper-test-part', 0, 1, 0);
+  part.oval(0.2, 0.2, '#ffffff');
+
+  const mesh = detail.build();
+  expect(mesh).toBeInstanceOf(THREE.Mesh);
+  // The owner holds one mesh: the static group leaves no mesh and no node.
+  expect(detail.group.children.filter(child => child instanceof THREE.Mesh)).toHaveLength(1);
+  expect(part.group.children.filter(child => child instanceof THREE.Mesh)).toHaveLength(1);
+  expect(detail.group.children).toHaveLength(2);
+  // A caller can tell the owner by type: a static group has no geometry.
+  expect('buildGeometry' in group).toBe(false);
+});
+
+test('summer butterflies stay left of the beehive and its bees', async () => {
+  const set = await createPaperScenery(new PaperAssets(), createScalarUniform(0));
+  const hive = set.group.getObjectByName('paper-beehive');
+  if (!hive) throw new Error('the beehive is missing');
+  const butterflies = set.parts.filter(part => part.kind === 'butterfly');
+  expect(butterflies).toHaveLength(3);
+  for (const butterfly of butterflies) {
+    // The bees hover at the hive, so the butterflies must keep clear of it.
+    expect(butterfly.worldX, 'butterfly stays left of the hive').toBeLessThan(hive.position.x - 2);
+  }
+});
+
+test('summer meadow trees stay clear of the autumn trees and the central story', async () => {
+  const { PaperDetail } = await import('./paper-detail.ts');
+  const { addSummerMeadow } = await import('./scenery/summer/index.ts');
+  const root = new THREE.Group();
+  const details = [];
+  const assets = new PaperAssets();
+  addSummerMeadow({
+    assets,
+    group: root,
+    detail: (name, x, z = 0, scale = 1, y = 0.34) => {
+      const detail = new PaperDetail(assets, root, name, x, y, z, scale);
+      details.push(detail);
+      return detail;
+    },
+    place: (name, x, z = 0, scale = 1, y = 0.34) => {
+      const group = new THREE.Group();
+      group.name = name;
+      group.position.set(x, y, z);
+      group.scale.setScalar(scale);
+      root.add(group);
+      return group;
+    },
+    animate: () => {},
+  });
+  const trees = details.filter(detail => ['summer-meadow-linden', 'summer-meadow-birch'].includes(detail.group.name));
+  expect(trees).toHaveLength(2);
+  for (const detail of trees) {
+    const geometry = detail.buildGeometry();
+    expect(geometry, detail.group.name).not.toBeNull();
+    const mesh = new THREE.Mesh(geometry);
+    detail.group.add(mesh);
+    root.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(mesh);
+    // The first autumn canopy begins near stopX(4) + 4.9.
+    expect(box.max.x).toBeLessThan(stopX(4) + 4.8);
+    expect(box.min.x).toBeGreaterThan(stopX(4) - 6.0);
+    const inCentre = box.min.x < stopX(4) + 2 && box.max.x > stopX(4) - 2;
+    expect(inCentre, `${detail.group.name} stays outside the story column`).toBe(false);
+    geometry.dispose();
+  }
+});
+
+test('autumn undergrowth stays inside its season and leaves the road and figures clear', async () => {
+  const set = await createPaperScenery(new PaperAssets(), createScalarUniform(0));
+  set.group.updateMatrixWorld(true);
+  const shrubs = set.group.getObjectsByProperty('name', 'autumn-berry-shrub');
+  const floor = set.group.getObjectsByProperty('name', 'autumn-forest-floor');
+  expect(shrubs.length).toBeGreaterThan(0);
+  expect(floor.some(plant => plant.position.z > 1)).toBe(true);
+  expect(floor.some(plant => plant.position.z < -0.5)).toBe(true);
+
+  const figures = ['paper-bunny', 'paper-squirrel', 'paper-cat'].map(name => ({
+    name,
+    box: new THREE.Box3().setFromObject(set.group.getObjectByName(name)),
+  }));
+  for (const plant of [...shrubs, ...floor]) {
+    const box = new THREE.Box3().setFromObject(plant);
+    expect(box.min.x, 'plants start after the river').toBeGreaterThan(SEASON_BORDERS.autumn);
+    expect(box.max.x, 'plants end before winter').toBeLessThan(SEASON_BORDERS.winterEnd);
+    expect(box.max.y, 'plants stay below the story').toBeLessThan(1.4);
+    expect(box.min.z > 0.5 || box.max.z < -0.5, 'plants stay outside the road').toBe(true);
+    if (!floor.includes(plant)) continue;
+    for (const figure of figures) {
+      expect(
+        box.max.x < figure.box.min.x - 0.05 || box.min.x > figure.box.max.x + 0.05,
+        `${plant.name} at ${plant.position.x}, z ${plant.position.z}, bounds ${box.min.x}..${box.max.x} leaves space around ${figure.name} ${figure.box.min.x}..${figure.box.max.x}`,
+      ).toBe(true);
+    }
+  }
+}, 60000);
+
+test('the scenery builds in one pass without yielding to the frame loop', async () => {
+  // The build no longer slices itself. A yield here would let the loading
+  // screen paint mid-build again, which the project dropped on purpose.
+  const frame = vi.fn(callback => setTimeout(() => callback(performance.now()), 0));
+  vi.stubGlobal('requestAnimationFrame', frame);
+  try {
+    await createPaperScenery(new PaperAssets(), createScalarUniform(0));
+    expect(frame).not.toHaveBeenCalled();
+  } finally {
+    vi.unstubAllGlobals();
+  }
+}, 60000);
+
+test('the finale portraits load while the scene builds', async () => {
+  // No await on the call: the build is synchronous, so the portraits can only
+  // arrive as promises that the world waits for before the first frame.
+  const set = createPaperScenery(new PaperAssets(), createScalarUniform(0));
+  expect(set.group).toBeInstanceOf(THREE.Group);
+  expect(set.portraits).toHaveLength(3);
+  await expect(Promise.all(set.portraits)).resolves.toHaveLength(3);
+}, 60000);

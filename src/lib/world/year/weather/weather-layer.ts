@@ -33,7 +33,7 @@ export class WeatherLayer {
   constructor(
     private readonly scene: THREE.Scene,
     private readonly reduced: boolean,
-    private readonly rng: () => number = Math.random,
+    private readonly rng: () => number,
   ) {
     for (const stratum of this.strata) {
       for (const season of SEASONS) {

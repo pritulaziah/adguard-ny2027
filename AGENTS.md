@@ -50,7 +50,7 @@ year without a long list of release notes.
   motion, keyboard access, and ARIA state must stay. Interface and story
   copy exist in Russian and English.
 - **Scale/Scope**: One page, four seasons, a route of story stops, six
-  stories, one release dialog per story, and 40 test files. The audience
+  stories, one release dialog per story, and 42 test files. The audience
   is public.
 
 ## Project Structure
@@ -318,9 +318,10 @@ MUST NOT import `world/` or `ui/`.
   array at the end of the build. A batch that was built hands its buffer to
   the geometry, so the next `add` starts a new one.
 - **Deterministic build**: Take a random build-time value from `seeded()` in
-  `random.ts`. The paper grain, the leaf drifts, and the flower beds then look
-  the same on every load, and a screenshot compares across builds. Do not call
-  `Math.random` in `PaperAssets`, `PaperBatch`, or a scenery builder.
+  `random.ts`. The paper grain, the leaf drifts, the flower beds, and the
+  weather particles then look the same on every load, and a screenshot
+  compares across builds. Do not call `Math.random` in `PaperAssets`,
+  `PaperBatch`, a scenery builder, or the weather layer; pass an `rng` in.
 - **Paper layering (z-fighting)**: Two painted layers at one depth fight for
   the depth buffer. The fight shows as flicker, and a layer that starts inside
   another shows an intersection line that moves with the animation. Give every
@@ -377,8 +378,9 @@ MUST NOT import `world/` or `ui/`.
   crosses modules. Use Svelte 5 event attributes (`onclick`,
   `onpointerdown`), not `on:click`.
 - **Module size**: Keep every file in `src/lib/world/` at 300 lines or
-  fewer. `src/lib/world/module-size.test.mjs` enforces this limit. Split
-  by object, not by technical layer.
+  fewer, including a test and a shared test fixture.
+  `src/lib/world/module-size.test.mjs` enforces this limit. Split by
+  object, not by technical layer.
 - **Naming**: Use kebab-case for TypeScript modules, PascalCase for
   classes and Svelte components, and UPPER_SNAKE for constants. Use
   `createX`, `addX`, `resetX`, and `unitXGeometry` prefixes for builders,

@@ -1,16 +1,9 @@
 import { expect, test } from 'vitest';
 import * as THREE from 'three';
+import { seeded } from '../random.ts';
 import { TRACK_LENGTH } from '../route.ts';
 import { SEASON_BORDERS } from '../seasons.ts';
 import { WeatherLayer, sampleSeasonX, seasonBands } from './weather/index.ts';
-
-function seeded(seed) {
-  let state = seed >>> 0;
-  return () => {
-    state = (state * 1664525 + 1013904223) >>> 0;
-    return state / 4294967296;
-  };
-}
 
 /** The camera poses in the tests match the route framing: z = STORY_Z + 8.35. */
 function cameraAt(x) {

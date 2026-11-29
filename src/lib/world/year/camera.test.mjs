@@ -4,7 +4,7 @@ import { CameraRig, BASE_FOV } from './camera.ts';
 
 function setup(reduced = false) {
   const camera = new THREE.PerspectiveCamera(BASE_FOV, 1.6, 0.1, 100);
-  const rig = new CameraRig(camera, {}, reduced);
+  const rig = new CameraRig(camera, reduced);
   rig.resize(1440, 900);
   return { camera, rig };
 }

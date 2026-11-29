@@ -38,7 +38,7 @@ test('the precompile pass covers every mesh in both viewport shapes', () => {
     [1440, 900],
     [390, 844],
   ]) {
-    const rig = new CameraRig(camera, {}, false);
+    const rig = new CameraRig(camera, false);
     rig.resize(width, height);
     rig.update(1, true, 0, 0);
     precompileView(camera, scene);

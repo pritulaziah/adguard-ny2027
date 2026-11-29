@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import type { WebGPURenderer } from 'three/webgpu';
 import { createScalarUniform, type ScalarUniform } from '../paper-materials';
 import { STORY_Z, routeProgress } from '../route';
 import { WALL_RAMP, sampleRampColor } from '../seasons';
@@ -29,7 +28,6 @@ export class CameraRig {
 
   constructor(
     private readonly camera: THREE.PerspectiveCamera,
-    private readonly renderer: WebGPURenderer,
     private readonly reduced: boolean,
   ) {}
 
