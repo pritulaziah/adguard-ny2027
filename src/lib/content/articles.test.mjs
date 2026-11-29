@@ -2,15 +2,10 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
-import { articles, articlesByLanguage, findHomeArticle, homeStoryStop } from './articles.ts';
+import { articlesByLanguage } from './articles.ts';
 import { translations } from './i18n.ts';
 
 const routeOrder = ['ios-pqc', 'quest', 'extension', 'windows', 'mini-android', 'home'];
-
-test('the year holds six stories in route order', () => {
-  expect(articles.length).toBe(6);
-  expect(articles.map(article => article.id)).toEqual(routeOrder);
-});
 
 test('every story carries a unique complete record', () => {
   for (const language of ['ru', 'en']) {
@@ -50,15 +45,15 @@ test('every story cover exists in public', () => {
 });
 
 test('the home story is the last story on the route', () => {
-  expect(articles.findIndex(article => article.id === 'home')).toBe(5);
-  expect(homeStoryStop).toBe(6);
+  const index = articlesByLanguage.ru.findIndex(article => article.id === 'home');
+  expect(index).toBe(routeOrder.length - 1);
 });
 
 test('the home article is found by id in both languages', () => {
-  expect(findHomeArticle('ru')?.id).toBe('home');
-  expect(findHomeArticle('en')?.id).toBe('home');
-  expect(findHomeArticle('ru')?.link).toBe('https://adguard.com/ru/blog/adguard-home-v1-0.html');
-  expect(findHomeArticle('en')?.link).toBe('https://adguard.com/en/blog/adguard-home-v-1-0.html');
+  const ru = articlesByLanguage.ru.find(article => article.id === 'home');
+  const en = articlesByLanguage.en.find(article => article.id === 'home');
+  expect(ru?.link).toBe('https://adguard.com/ru/blog/adguard-home-v1-0.html');
+  expect(en?.link).toBe('https://adguard.com/en/blog/adguard-home-v-1-0.html');
 });
 
 test('both languages cover every story', () => {

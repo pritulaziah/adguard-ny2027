@@ -1,3 +1,4 @@
+import type { ArticleId } from './articles';
 import type { Language } from './i18n';
 
 const base = import.meta.env ? import.meta.env.BASE_URL : '';
@@ -26,7 +27,7 @@ export interface StoryDeepDive {
   shots?: StoryShot[];
 }
 
-export const deepDives: Record<string, Record<Language, StoryDeepDive>> = {
+export const deepDives: Record<ArticleId, Record<Language, StoryDeepDive>> = {
   'ios-pqc': {
     en: {
       lead: 'AdGuard for iOS 4.5.15 brings post-quantum cryptography to DNS and smoother rule handling in Safari.',

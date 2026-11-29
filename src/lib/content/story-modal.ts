@@ -1,10 +1,11 @@
 import { derived, writable } from 'svelte/store';
+import type { ArticleId } from './articles';
 import { language } from './i18n.ts';
 
 /** The article whose story dialog is open, or null. */
-export const openStoryId = writable<string | null>(null);
+export const openStoryId = writable<ArticleId | null>(null);
 
-export function openStory(id: string): void {
+export function openStory(id: ArticleId): void {
   openStoryId.set(id);
 }
 
@@ -13,7 +14,7 @@ export function closeStory(): void {
 }
 
 /** Product name for the dialog eyebrow and the release label. */
-export const storyProducts: Record<string, { ru: string; en: string }> = {
+export const storyProducts: Record<ArticleId, { ru: string; en: string }> = {
   'ios-pqc': { en: 'AdGuard for iOS', ru: 'AdGuard для iOS' },
   quest: { en: 'AdGuard on Meta Quest', ru: 'AdGuard на Meta Quest' },
   extension: { en: 'AdGuard Browser Extension', ru: 'Браузерное расширение AdGuard' },

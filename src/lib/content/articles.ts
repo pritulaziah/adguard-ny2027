@@ -2,8 +2,11 @@ import type { Language } from './i18n';
 
 const base = import.meta.env ? import.meta.env.BASE_URL : '';
 
+/** The six story ids in route order. A misspelled lookup key fails at build time. */
+export type ArticleId = 'ios-pqc' | 'quest' | 'extension' | 'windows' | 'mini-android' | 'home';
+
 export interface Article {
-  id: string;
+  id: ArticleId;
   title: string;
   summary: string;
   stat: string;
@@ -29,7 +32,7 @@ interface StoryCopy {
 }
 
 interface Story {
-  id: string;
+  id: ArticleId;
   /** Blog address without the language segment. */
   slug: string;
   /** Set only when the Russian blog uses another address. */
@@ -231,11 +234,3 @@ export const articlesByLanguage: Record<Language, Article[]> = {
   ru: stories.map(story => toArticle(story, 'ru')),
   en: stories.map(story => toArticle(story, 'en')),
 };
-
-export const articles = articlesByLanguage.ru;
-
-export const homeStoryStop = stories.findIndex(story => story.id === 'home') + 1;
-
-export function findHomeArticle(language: Language): Article | undefined {
-  return articlesByLanguage[language].find(article => article.id === 'home');
-}

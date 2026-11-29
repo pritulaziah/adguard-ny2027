@@ -12,8 +12,8 @@
     $openStoryId ? articlesByLanguage[$language].find(item => item.id === $openStoryId) : undefined,
   );
   let position = $derived(article ? articlesByLanguage[$language].indexOf(article) + 1 : 0);
-  let story = $derived($openStoryId ? deepDives[$openStoryId]?.[$language] : undefined);
-  let product = $derived($openStoryId ? (storyProducts[$openStoryId]?.[$language] ?? '') : '');
+  let story = $derived($openStoryId ? deepDives[$openStoryId][$language] : undefined);
+  let product = $derived($openStoryId ? storyProducts[$openStoryId][$language] : '');
 
   $effect(() => {
     if (!dialog) return;
