@@ -236,6 +236,10 @@ MUST NOT import `world/` or `ui/`.
 
 ### Code Quality
 
+- **Autumn shrubs**: Use broad rounded paper cuts like the tree canopies,
+  with two close olive tones and sparse flat red berries. Do not add
+  fine twigs, separate pointed leaves, or berry highlights. Bake each
+  shrub into one static mesh with gaps between depth bands.
 - **Tree style and scale**: Keep spring, summer, and autumn broadleaf trees
   in the same layered paper construction. Use distinct build-time crown
   silhouettes for neighbouring trees, with restrained changes to the lobes

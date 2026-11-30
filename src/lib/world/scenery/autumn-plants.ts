@@ -2,50 +2,52 @@ import type { PaperDetail } from '../paper-detail';
 import type { SceneryContext } from '../scene-context';
 import { shapeFrom } from '../paper-geometry';
 import { seeded } from '../random';
+import { SHRUB_SHADOW, SHRUB_GREEN, BERRY_RED } from '../paper-colors';
 
-const shrubGreens = ['#7d9063', '#788c5e', '#81966b'];
-
-/** One green paper crown with red berries among the foliage. */
+/** Broad paper cuts match the tree canopies and bake into one static mesh. */
 export function addAutumnShrub(ctx: SceneryContext, x: number, z: number, seed: number, scale = 1): void {
   const rng = seeded(seed);
   const shrub = ctx.detail('autumn-berry-shrub', x, z, scale);
   shrub.group.scale.x *= 0.8 + rng() * 0.2;
   shrub.group.scale.y *= 0.76 + rng() * 0.24;
   shrub.group.updateMatrix();
-  const green = shrubGreens[Math.floor(rng() * shrubGreens.length)];
-  const tilt = (rng() - 0.5) * 0.14;
-  const crown = shapeFrom(s => {
-    s.moveTo(-0.8, 0.02);
-    s.quadraticCurveTo(-0.87, 0.24, -0.63, 0.35);
-    s.quadraticCurveTo(-0.7, 0.62 + tilt, -0.4, 0.59 + tilt);
-    s.quadraticCurveTo(-0.26, 0.9, -0.02, 0.67);
-    s.quadraticCurveTo(0.19, 0.86 - tilt, 0.36, 0.63 - tilt);
-    s.quadraticCurveTo(0.66, 0.72 - tilt, 0.65, 0.44);
-    s.quadraticCurveTo(0.94, 0.3, 0.77, 0.04);
-    s.quadraticCurveTo(0.02, -0.02, -0.8, 0.02);
-    s.closePath();
-  });
-  shrub.shape(crown, green, 0, 0, 0, undefined, 0.035);
 
-  const berries: Array<[number, number]> = [
-    [-0.54, 0.32],
-    [-0.28, 0.58],
-    [0.16, 0.54],
-    [0.48, 0.32],
-    [-0.04, 0.23],
+  // Separate rounded cuts repeat the construction of the neighbouring trees.
+  const lobes: Array<[number, number, number]> = [
+    [-0.43, 0.68, 0.5],
+    [-0.05, 0.82, 0.76],
+    [0.44, 0.66, 0.56],
+    [-0.3, 0.88, 0.45],
+    [0.28, 0.86, 0.42],
   ];
-  berries.forEach(([x, y], index) => {
-    const berryX = x + (rng() - 0.5) * 0.06;
-    const berryY = y + (rng() - 0.5) * 0.05;
-    for (const [dx, dy] of [
-      [-0.04, 0.016],
-      [0.027, 0.035],
-      [0.002, -0.037],
-    ]) {
-      shrub.oval(0.07, 0.073, index % 2 ? '#af493f' : '#c05a47', berryX + dx, berryY + dy, 0.04, undefined, 0.022);
-      shrub.oval(0.018, 0.015, '#e8a084', berryX + dx - 0.009, berryY + dy + 0.013, 0.066, undefined, 0.009);
-    }
+  lobes.forEach(([centre, width, height], index) => {
+    const h = height * (0.96 + rng() * 0.08);
+    shrub.oval(
+      width,
+      h,
+      index < 3 ? SHRUB_SHADOW : SHRUB_GREEN,
+      centre + (rng() - 0.5) * 0.035,
+      h * 0.5,
+      index * 0.04,
+      undefined,
+      0.028,
+    );
   });
+
+  // A few flat red discs remain small accents on the broad foliage.
+  for (const [x, y] of [
+    [-0.36, 0.3],
+    [0.29, 0.39],
+  ]) {
+    const cluster = shrub.child(x, y, 0.21, 0.9 + rng() * 0.15, [0, 0, (rng() - 0.5) * 0.4]);
+    [
+      [-0.035, 0.015],
+      [0.029, 0.029],
+      [0, -0.037],
+    ].forEach(([dx, dy], index) => {
+      cluster.oval(0.066, 0.066, BERRY_RED, dx, dy, index * 0.023, undefined, 0.014);
+    });
+  }
 }
 
 function addFern(detail: PaperDetail, x: number, height: number, spread: number): void {
