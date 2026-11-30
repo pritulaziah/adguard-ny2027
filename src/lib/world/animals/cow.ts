@@ -11,14 +11,14 @@ export class Cow extends PaperAnimal {
 
   protected paint(): void {
     this.shadow(1.32, 0.24, '#9a8e5f');
+    const head = this.head();
+    this.animate(head, 'still', 'cow', 0.5);
     this.tail();
     this.legs();
     this.torso();
     this.collar();
-    const head = this.head();
     this.ears(head);
     this.face(head);
-    this.animate(head, 'still', 'cow', 0.5);
   }
 
   /** Swishing rope tail with a dark brown tuft behind the rear haunch. */
