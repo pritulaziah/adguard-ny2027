@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { PaperAssets } from '../paper-assets';
 import { paint } from '../paper-geometry';
+import { VAN_EXHAUST_OUTLET } from './retro-van';
 
 const LIFETIME = 0.85;
 const CAPACITY = 5;
@@ -48,7 +49,7 @@ export class VanExhaust {
     this.mesh.instanceColor = new THREE.InstancedBufferAttribute(colors, 3);
     scene.add(this.mesh);
 
-    this.puffs = Array.from({ length: CAPACITY }, () => ({ age: LIFETIME, x: 0, y: 0.57, drift: 0, drawn: false }));
+    this.puffs = Array.from({ length: CAPACITY }, () => ({ age: LIFETIME, x: 0, y: 0, drift: 0, drawn: false }));
   }
 
   update(vanX: number, speed: number, delta: number, reduced: boolean, lift = 0, pitch = 0): void {
@@ -62,7 +63,7 @@ export class VanExhaust {
       if (live) {
         alive++;
         const scale = 1.25 * Math.sin(Math.PI * progress) + 0.38 * (1 - progress);
-        this.dummy.position.set(entry.x + entry.drift * progress, entry.y + 0.29 * progress, 0.1);
+        this.dummy.position.set(entry.x + entry.drift * progress, entry.y + 0.29 * progress, VAN_EXHAUST_OUTLET.z);
         this.dummy.scale.setScalar(scale);
         this.dummy.updateMatrix();
         this.mesh.setMatrixAt(index, this.dummy.matrix);
@@ -90,9 +91,14 @@ export class VanExhaust {
 
     const free = this.puffs.find(entry => entry.age >= LIFETIME);
     if (!free) return;
+    // Leave a gap beyond the pipe, including when the van tilts on the bridge.
+    const x = VAN_EXHAUST_OUTLET.x - 0.06;
+    const y = VAN_EXHAUST_OUTLET.y;
+    const cosine = Math.cos(pitch);
+    const sine = Math.sin(pitch);
     free.age = 0;
-    free.x = vanX - 0.92;
-    free.y = 0.57 + lift - 0.92 * Math.sin(pitch);
+    free.x = vanX + x * cosine - y * sine;
+    free.y = 0.34 + lift + x * sine + y * cosine;
     free.drift = -Math.sign(speed) * 0.45;
     this.untilNextPuff = 0.2;
   }

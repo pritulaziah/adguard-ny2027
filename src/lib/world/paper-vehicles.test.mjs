@@ -113,16 +113,20 @@ test('exhaust retains its emission height after the van descends from the bridge
   const scene = new THREE.Scene();
   const exhaust = new VanExhaust(assets, scene);
   exhaust.update(0, 2, 1 / 60, false, 0.5, 0.1);
-  exhaust.update(0.1, 0, 0.1, false, 0, 0);
+  exhaust.update(0, 0, 0, false, 0.5, 0.1);
   const mesh = scene.getObjectByName('paper-van-exhaust');
   const matrix = new THREE.Matrix4();
+  mesh.getMatrixAt(0, matrix);
+  const emissionHeight = matrix.elements[13];
+  exhaust.update(0.1, 0, 0.1, false, 0, 0);
   let puff = null;
   for (let index = 0; index < mesh.count; index++) {
     mesh.getMatrixAt(index, matrix);
     if (matrix.elements[0] > 0) puff = { y: matrix.elements[13] };
   }
   expect(puff).not.toBeNull();
-  expect(puff.y).toBeGreaterThan(0.95);
+  expect(puff.y).toBeGreaterThan(emissionHeight);
+  expect(puff.y - emissionHeight).toBeLessThan(0.04);
   exhaust.update(0.1, 0, 0.1, true);
   expect(mesh.count).toBe(0);
   expect(mesh.visible).toBe(false);

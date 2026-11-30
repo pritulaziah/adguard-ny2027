@@ -6,7 +6,8 @@ import { retroCarWheel } from './wheels';
 import { addVanLuggage } from './van-luggage';
 import { bridgeLift } from '../summer-bridge';
 
-export const VAN_REAR_X = -0.9;
+/** The pipe and the puff origin share this outlet in van-local coordinates. */
+export const VAN_EXHAUST_OUTLET = { x: -0.97, y: 0.27, z: 0.016 } as const;
 
 const REAR_AXLE_X = -0.54;
 const FRONT_AXLE_X = 0.56;
@@ -233,7 +234,11 @@ export class PaperRetroVan {
 
     // Steel bumpers, round retro headlight, amber side blinker, and vertical taillight.
     shell.add(new THREE.BoxGeometry(0.15, 0.085, 0.11), '#6f6f69', { x: 0.91, y: 0.27, z: 0.016 });
-    shell.add(new THREE.BoxGeometry(0.14, 0.085, 0.11), '#6f6f69', { x: -0.9, y: 0.27, z: 0.016 });
+    shell.add(new THREE.BoxGeometry(0.14, 0.085, 0.11), '#6f6f69', {
+      x: VAN_EXHAUST_OUTLET.x + 0.07,
+      y: VAN_EXHAUST_OUTLET.y,
+      z: VAN_EXHAUST_OUTLET.z,
+    });
     const lampShape = new THREE.Shape();
     lampShape.absellipse(0, 0, 0.055, 0.062, 0, Math.PI * 2, false, 0);
     shapedCutout(shell, lampShape, '#fce8a8', 0.046, 0.026, 0.88, 0.45);

@@ -2,6 +2,71 @@ import { expect, test } from 'vitest';
 import * as THREE from 'three';
 import { PaperAssets } from '../paper-assets.ts';
 import { VanExhaust } from './exhaust.ts';
+import { SeasonalFleet } from './seasonal-fleet.ts';
+import { VAN_EXHAUST_OUTLET } from './retro-van.ts';
+import { SUMMER_BRIDGE_X } from '../summer-bridge.ts';
+
+test('the van keeps one rear outlet at its original height', () => {
+  const assets = new PaperAssets();
+  const scene = new THREE.Scene();
+  const fleet = new SeasonalFleet(assets, scene);
+  const body = scene.getObjectByName('paper-retro-van-body');
+  const positions = body.geometry.getAttribute('position');
+  const outlet = new THREE.Box3();
+  for (let index = 0; index < positions.count; index++) {
+    const point = new THREE.Vector3().fromBufferAttribute(positions, index);
+    if (point.x < -0.93) outlet.expandByPoint(point);
+  }
+  expect(outlet.min.x).toBeCloseTo(-0.97, 5);
+  expect(outlet.min.y).toBeCloseTo(0.2275, 5);
+  expect(outlet.max.y).toBeCloseTo(0.3125, 5);
+  fleet.destroy();
+  assets.dispose();
+});
+
+test('a new puff clears the existing rear outlet at the same height', () => {
+  const assets = new PaperAssets();
+  const scene = new THREE.Scene();
+  const fleet = new SeasonalFleet(assets, scene);
+  fleet.update(10, 1 / 60, 0, false);
+  fleet.update(10, 0, 0, false);
+  scene.updateMatrixWorld(true);
+
+  const van = scene.getObjectByName('paper-retro-van');
+  const mesh = scene.getObjectByName('paper-van-exhaust');
+  const matrix = new THREE.Matrix4();
+  mesh.getMatrixAt(0, matrix);
+  mesh.geometry.computeBoundingBox();
+  const puff = mesh.geometry.boundingBox.clone().applyMatrix4(matrix);
+  const body = new THREE.Box3().setFromObject(van);
+
+  expect(puff.max.x).toBeLessThan(body.min.x - 0.01);
+  expect(puff.getCenter(new THREE.Vector3()).y).toBeCloseTo(van.position.y + 0.27, 5);
+
+  fleet.destroy();
+  assets.dispose();
+});
+
+test.each([SUMMER_BRIDGE_X - 1, SUMMER_BRIDGE_X + 1])('the puff starts beyond the tilted pipe at %s', x => {
+  const assets = new PaperAssets();
+  const scene = new THREE.Scene();
+  const fleet = new SeasonalFleet(assets, scene);
+  fleet.update(x, 1 / 60, 0, false);
+  fleet.update(x, 0, 0, false);
+  scene.updateMatrixWorld(true);
+
+  const van = scene.getObjectByName('paper-retro-van');
+  const mesh = scene.getObjectByName('paper-van-exhaust');
+  const matrix = new THREE.Matrix4();
+  mesh.getMatrixAt(0, matrix);
+  const actual = new THREE.Vector3().setFromMatrixPosition(matrix);
+  const expected = new THREE.Vector3(VAN_EXHAUST_OUTLET.x - 0.06, VAN_EXHAUST_OUTLET.y, VAN_EXHAUST_OUTLET.z);
+  expected.applyMatrix4(van.matrixWorld);
+  expect(actual.distanceTo(expected)).toBeLessThan(0.00001);
+
+  fleet.destroy();
+  assets.dispose();
+});
 
 test('the exhaust draws its puffs in one instanced mesh', () => {
   const assets = new PaperAssets();
@@ -21,9 +86,9 @@ test('the exhaust draws its puffs in one instanced mesh', () => {
 
   const matrix = new THREE.Matrix4();
   mesh.getMatrixAt(0, matrix);
-  expect(matrix.elements[12]).toBeCloseTo(9.07, 1);
-  expect(matrix.elements[13]).toBeCloseTo(0.58, 1);
-  expect(matrix.elements[14]).toBeCloseTo(0.1, 2);
+  expect(matrix.elements[12]).toBeCloseTo(8.96, 2);
+  expect(matrix.elements[13]).toBeCloseTo(0.62, 2);
+  expect(matrix.elements[14]).toBeCloseTo(0.016, 3);
   expect(matrix.elements[0]).toBeGreaterThan(0.3);
 
   // A puff that is not alive keeps a zero scale, so it draws nothing.
