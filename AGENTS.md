@@ -78,7 +78,7 @@ year without a long list of release notes.
 │           ├── year/           # Camera, input, build steps, stories, weather/, sparks, CSS, overlays, finale stage
 │           ├── scenery/        # Season builders: meadow, summer bridge and stream, ridges, sky, mascots
 │           ├── animals/        # PaperAnimal classes and shared helpers
-│           └── vehicles/       # Retro van, roof cargo, wheels, exhaust, snow trail
+│           └── vehicles/       # Retro van, roof cargo, wheels, exhaust
 ├── public/                     # Fonts, logo, mascot images, story covers, screenshots
 ├── .github/workflows/          # ci.yml for pull requests, deploy.yml for main
 └── design/                     # Source art (gitignored)
@@ -167,7 +167,7 @@ Design for a static, client-side, GPU-bound page:
   landscape and a portrait shape. A new object near the route end must keep
   the test green.
 - **Particle fields**: Put a small repeated paper field, such as the van
-  exhaust or the snow trail, in one `InstancedMesh` with a dynamic instance
+  exhaust, in one `InstancedMesh` with a dynamic instance
   buffer. Do not add one mesh per particle. A per-instance colour multiplies
   the sheet colour node.
 - Do not hold the user on a blank page. The loading and error states in

@@ -2,11 +2,8 @@ import { expect, test, vi } from 'vitest';
 import * as THREE from 'three';
 import { PaperAssets } from './paper-assets.ts';
 import { SeasonalFleet } from './vehicles/index.ts';
-import { SnowTrail } from './vehicles/snow-trail.ts';
 import { VanExhaust } from './vehicles/exhaust.ts';
-import { VAN_REAR_X } from './vehicles/retro-van.ts';
 import { JOURNEY_END, stopX } from './route.ts';
-import { SEASON_BORDERS } from './seasons.ts';
 import { FINALE_CAR_X } from './finale.ts';
 import { bridgeLift, ROAD_SURFACE_Y, SUMMER_BRIDGE_X } from './summer-bridge.ts';
 
@@ -133,41 +130,23 @@ test('exhaust retains its emission height after the van descends from the bridge
   expect(scene.getObjectsByProperty('name', 'paper-van-exhaust')).toHaveLength(0);
 });
 
-test('winter snow trail follows behind the van only on snowy road sections', () => {
+test('the van drives through every season without a snow trail', () => {
   const scene = new THREE.Scene();
-  const trail = new SnowTrail(assets, scene, 'test-van-snow');
-  const snow = scene.getObjectByName('test-van-snow');
-  trail.update(0, 0, 1 / 60, false);
-  expect(snow.count).toBe(0);
-  for (let frame = 0; frame < 20; frame++) trail.update(frame / 30, 2, 1 / 60, false);
-  expect(snow.count).toBeGreaterThan(8);
-  const positions = Array.from({ length: snow.count }, (_, i) => {
-    const matrix = new THREE.Matrix4();
-    snow.getMatrixAt(i, matrix);
-    return new THREE.Vector3().setFromMatrixPosition(matrix);
-  });
-  expect(positions.every(p => p.y >= 0.3)).toBe(true);
-  expect(positions.every(p => p.x < 19 / 30 + VAN_REAR_X)).toBe(true);
-  trail.update(1, -5, 1 / 60, true);
-  expect(snow.count).toBe(0);
-  const snowDispose = vi.spyOn(snow, 'dispose');
-  trail.destroy();
-  expect(snowDispose).toHaveBeenCalled();
-  expect(scene.getObjectByName('test-van-snow')).toBeUndefined();
-
-  // Verify the fleet emits snow in winter and suppresses it in summer.
-  const fleetScene = new THREE.Scene();
-  const fleet = new SeasonalFleet(assets, fleetScene);
-  const fleetSnow = fleetScene.getObjectByName('paper-van-snow');
-  for (let frame = 0; frame < 15; frame++) fleet.update(frame * 0.25, 1 / 60, frame / 60, false);
-  expect(fleetSnow.count).toBeGreaterThan(0);
-  const summerX = (SEASON_BORDERS.summer + SEASON_BORDERS.autumn) / 2;
-  for (let frame = 0; frame < 60; frame++) fleet.update(summerX + frame * 0.1, 1 / 60, frame / 60, false);
-  expect(fleetSnow.count).toBe(0);
+  const fleet = new SeasonalFleet(assets, scene);
+  for (const reduced of [false, true]) {
+    for (const direction of [-1, 1]) {
+      for (let frame = 0; frame <= 120; frame++) {
+        const progress = direction > 0 ? frame / 120 : 1 - frame / 120;
+        fleet.update(JOURNEY_END * progress, 1 / 60, frame / 60, reduced);
+        expect(scene.getObjectByName('paper-van-snow')).toBeUndefined();
+      }
+    }
+  }
+  expect(scene.getObjectByName('paper-retro-van')).toBeTruthy();
+  expect(scene.getObjectByName('paper-van-exhaust')).toBeTruthy();
   fleet.destroy();
-  expect(fleetScene.getObjectByName('paper-van-snow')).toBeUndefined();
-  expect(fleetScene.getObjectByName('paper-retro-van')).toBeUndefined();
-  expect(fleetScene.getObjectsByProperty('name', 'paper-van-exhaust')).toHaveLength(0);
+  expect(scene.getObjectByName('paper-retro-van')).toBeUndefined();
+  expect(scene.getObjectsByProperty('name', 'paper-van-exhaust')).toHaveLength(0);
 });
 
 test('the fleet disposes its own geometry and leaves the shared wheel buffers', () => {

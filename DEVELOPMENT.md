@@ -66,7 +66,7 @@ The console prints a warning when the app uses the WebGL2 fallback.
 | `src/lib/world/`                 | Three.js scene: route, seasons, scenery, vehicles, camera, weather        |
 | `src/lib/world/paper-assets.ts`  | One owner of the shared sheet, grain, and cached shape and wheel geometry |
 | `src/lib/world/summer-bridge.ts` | Summer bridge position and deck profile shared with the van               |
-| `src/lib/world/vehicles/`        | Retro van, separate roof cargo builder, wheels, exhaust, snow trail       |
+| `src/lib/world/vehicles/`        | Retro van, separate roof cargo builder, wheels, exhaust                   |
 | `src/App.svelte`                 | Page frame, language switch, loading and error states                     |
 | `public/`                        | Fonts, logo, WebP story covers and screenshots                            |
 | `.github/workflows/`             | GitHub Actions: deploy and CI                                             |

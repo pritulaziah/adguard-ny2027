@@ -17,7 +17,7 @@ interface ExhaustPuff {
 
 /**
  * Five paper puffs leave the rear of the van and fade over less than a second.
- * One instanced mesh keeps them in one draw call, as the snow trail does.
+ * One instanced mesh keeps them in one draw call.
  */
 export class VanExhaust {
   private readonly puffs: ExhaustPuff[];
