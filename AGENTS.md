@@ -77,7 +77,7 @@ year without a long list of release notes.
 │           ├── birds/          # Sky bird classes: wingbeat, flights, season group
 │           ├── year/           # Camera, input, build steps, stories, weather/, sparks, CSS, overlays, finale stage
 │           ├── scenery/        # Season builders: meadow, summer bridge and stream, ridges, sky, mascots
-│           ├── animals/        # PaperAnimal classes and shared helpers
+│           ├── animals/        # PaperAnimal classes, per-figure motions, shared gesture timing and helpers
 │           └── vehicles/       # Retro van, roof cargo, wheels, exhaust
 ├── public/                     # Fonts, logo, mascot images, story covers, screenshots
 ├── .github/workflows/          # ci.yml for pull requests, deploy.yml for main
@@ -342,6 +342,13 @@ MUST NOT import `world/` or `ui/`.
 - **Part motion**: Match the motion to the animal. A butterfly flaps two
   wings on one beat and drifts in a slow loop. Do not reuse the motion of
   another animal because the part kind is close enough.
+- **Figure gestures**: Give each animal and the snowman one short paper
+  gesture with a long pause. Move rigid cuts in the paper plane. Keep the
+  acting simple: a tilt, an ear fold, or an acorn lift needs no chewing or
+  facial animation. Keep each figure's motion in its own `*-motion.ts`
+  module under `animals/`. Use `figure-gesture.ts` for timing, share one
+  build-time phase across the figure's parts, and restart the gesture on
+  a click. With reduced motion, return every moving part to its rest pose.
 - **Spark anchor**: Place a spark from the world bounds of its anchor
   (`sparkPoint` in `year/sparks.ts`), never from the anchor origin. The
   anchor is a mesh for a mascot and a group for an animal part, so one rule

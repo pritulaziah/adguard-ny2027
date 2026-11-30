@@ -58,6 +58,6 @@ export class Hedgehog extends PaperAnimal {
     body.oval(0.16, 0.09, '#6f5948', -0.23, -0.25, 0.04, undefined, 0.022);
     body.oval(0.17, 0.09, '#6f5948', 0.2, -0.25, 0.04, undefined, 0.022);
 
-    this.animate(body, 'sway', 'hedgehog', 0.32);
+    this.animate(body, 'hedgehog-step', 'hedgehog', 0.32);
   }
 }

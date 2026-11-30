@@ -1,7 +1,19 @@
-import * as THREE from 'three';
+import type * as THREE from 'three';
 import type { Interaction } from '../content/i18n';
 import { distantBirds } from './birds/distant-birds';
 import { butterfly, butterflyWing } from './butterfly-motion';
+import { beeOrbit } from './animals/beehive-motion';
+import { birdLift, birdPeck } from './animals/bird-motion';
+import { bunnyFold } from './animals/bunny-motion';
+import { catBlink, catHead, catTail } from './animals/cat-motion';
+import { cowEar, cowHead, cowTail } from './animals/cow-motion';
+import { deerBow, deerFlick } from './animals/deer-motion';
+import { foxHead } from './animals/fox-motion';
+import { frogHop } from './animals/frog-motion';
+import { hedgehogStep } from './animals/hedgehog-motion';
+import { owlHead } from './animals/owl-motion';
+import { snowmanWave } from './animals/snowman-motion';
+import { squirrelAcorn } from './animals/squirrel-motion';
 
 /**
  * Every moving part names one motion. The registry below binds the motion to
@@ -10,23 +22,27 @@ import { butterfly, butterflyWing } from './butterfly-motion';
  */
 export const PART_KINDS = [
   'still',
-  'sway',
-  'wing',
-  'flutter',
-  'fire',
-  'float',
-  'jump',
+  'bee-orbit',
+  'bird-peck',
+  'bird-lift',
+  'bunny-fold',
+  'cat-head',
   'cat-blink',
   'cat-tail',
-  'bunny-ear',
-  'deer-ear',
-  'crab-step',
-  'crab-claw',
+  'cow-head',
+  'cow-tail',
+  'cow-ear',
+  'deer-bow',
+  'deer-flick',
+  'fox-head',
+  'frog-hop',
+  'hedgehog-step',
+  'owl-head',
+  'snowman-wave',
+  'squirrel-acorn',
   'distant-birds',
   'butterfly',
   'butterfly-wing',
-  'spin',
-  'wave',
 ] as const;
 
 export type PartKind = (typeof PART_KINDS)[number];
@@ -62,139 +78,31 @@ export interface MotionFrame {
 
 export type PartMotion = (part: PaperPart, frame: MotionFrame) => void;
 
-const WAKE_DURATION = 1.35;
-
-function motionPulse(time: number, start: number, duration: number): number {
-  const progress = THREE.MathUtils.clamp((time - start) / duration, 0, 1);
-  return Math.sin(progress * Math.PI);
-}
-
-/** 1 right after a click, fading to 0 over a short wake-up window. */
-function wakeBoost(part: PaperPart, frame: MotionFrame): number {
-  if (part.startedAt === undefined) return 0;
-  const elapsed = frame.time - part.startedAt;
-  if (elapsed < 0 || elapsed > WAKE_DURATION) return 0;
-  const fade = 1 - elapsed / WAKE_DURATION;
-  return fade * fade;
-}
-
-/** Scene time since the last click, or the scene clock while the part sleeps. */
-function activityTime(part: PaperPart, frame: MotionFrame): number {
-  return part.startedAt === undefined ? frame.time : frame.time - part.startedAt;
-}
-
 const still: PartMotion = () => {};
-
-const sway: PartMotion = (part, frame) => {
-  const mesh = part.mesh;
-  const boost = wakeBoost(part, frame);
-  const t = frame.time + part.phase;
-  mesh.rotation.z = part.rotation.z + Math.sin(t * 1.25) * 0.055 + Math.sin(t * 9.5) * 0.14 * boost;
-  mesh.position.y = part.position.y + Math.abs(Math.sin(t * 7)) * 0.08 * boost;
-};
-
-const wing: PartMotion = (part, frame) => {
-  const boost = wakeBoost(part, frame);
-  const t = frame.time + part.phase;
-  part.mesh.rotation.z = part.rotation.z + Math.sin(t * 3.1) * 0.11 + Math.sin(t * 10) * 0.24 * boost;
-};
-
-const flutter: PartMotion = (part, frame) => {
-  const t = frame.time + part.phase;
-  part.mesh.rotation.z = part.rotation.z + Math.sin(t * 4.2) * 0.18;
-};
-
-const fire: PartMotion = (part, frame) => {
-  const boost = wakeBoost(part, frame);
-  const t = frame.time + part.phase;
-  const flicker = Math.sin(t * 7.5) * 0.05 + Math.sin(t * 13) * 0.03;
-  part.mesh.scale.set(
-    part.scale.x * (1 + flicker * 0.5 + boost * 0.12),
-    part.scale.y * (1 + flicker + boost * 0.28),
-    part.scale.z,
-  );
-};
-
-const float: PartMotion = (part, frame) => {
-  const boost = wakeBoost(part, frame);
-  const t = frame.time + part.phase;
-  part.mesh.position.y = part.position.y + Math.sin(t * 1.5) * 0.055 + Math.sin(t * 6) * 0.14 * boost;
-  part.mesh.rotation.z = part.rotation.z + Math.sin(t * 1.1) * 0.035;
-};
-
-const jump: PartMotion = (part, frame) => {
-  const boost = wakeBoost(part, frame);
-  const t = frame.time + part.phase;
-  part.mesh.position.y =
-    part.position.y + Math.abs(Math.sin(t * 2.2)) * 0.04 + Math.abs(Math.sin(t * 8.5)) * 0.22 * boost;
-};
-
-const catBlink: PartMotion = (part, frame) => {
-  const time = (activityTime(part, frame) + (part.startedAt === undefined ? 2 : 0)) % 7.2;
-  part.mesh.scale.y = part.scale.y * (1 - 0.9 * motionPulse(time, 0.08, 0.52));
-};
-
-const catTail: PartMotion = (part, frame) => {
-  const time = (activityTime(part, frame) + (part.startedAt === undefined ? 2 : 0)) % 7.2;
-  part.mesh.rotation.z = part.rotation.z + 0.13 * motionPulse(time, 0.52, 0.35);
-};
-
-const bunnyEar: PartMotion = (part, frame) => {
-  const time = (activityTime(part, frame) + (part.startedAt === undefined ? 3.2 : 0)) % 6.5;
-  part.mesh.rotation.z = part.rotation.z + 0.32 * motionPulse(time, 0.08, 0.62);
-};
-
-const deerEar: PartMotion = (part, frame) => {
-  const time = (activityTime(part, frame) + (part.startedAt === undefined ? 2.5 : 0)) % 6.2;
-  part.mesh.rotation.z = part.rotation.z + 0.36 * motionPulse(time, 0.1, 0.2) + 0.24 * motionPulse(time, 0.43, 0.24);
-};
-
-const crabStep: PartMotion = (part, frame) => {
-  const time = (activityTime(part, frame) + (part.startedAt === undefined ? 1.2 : 0)) % 6.8;
-  const first = THREE.MathUtils.smoothstep(time, 0, 0.24);
-  const second = THREE.MathUtils.smoothstep(time, 0.3, 0.54);
-  const back = THREE.MathUtils.smoothstep(time, 1.05, 1.55);
-  part.mesh.position.x = part.position.x + (first + second - 2 * back) * 0.18;
-  part.mesh.rotation.z = part.rotation.z + 0.07 * (motionPulse(time, 0, 0.24) - motionPulse(time, 0.3, 0.24));
-};
-
-const crabClaw: PartMotion = (part, frame) => {
-  const time = (activityTime(part, frame) + (part.startedAt === undefined ? 1.2 : 0)) % 6.8;
-  part.mesh.rotation.z = part.rotation.z + 0.35 * motionPulse(time, 0.55, 0.52);
-};
-
-const spin: PartMotion = (part, frame) => {
-  const boost = wakeBoost(part, frame);
-  part.mesh.rotation.z = part.rotation.z + frame.time * 0.35;
-  const pulse = 1 + boost * 0.5;
-  part.mesh.scale.set(part.scale.x * pulse, part.scale.y * pulse, part.scale.z);
-};
-
-const wave: PartMotion = (part, frame) => {
-  const t = frame.time + part.phase;
-  part.mesh.position.x = part.position.x + Math.sin(t * 1.1) * 0.14;
-  part.mesh.position.y = part.position.y + Math.sin(t * 1.9) * 0.025;
-};
 
 const motions: Record<PartKind, PartMotion> = {
   still,
-  sway,
-  wing,
-  flutter,
-  fire,
-  float,
-  jump,
+  'bee-orbit': beeOrbit,
+  'bird-peck': birdPeck,
+  'bird-lift': birdLift,
+  'bunny-fold': bunnyFold,
+  'cat-head': catHead,
   'cat-blink': catBlink,
   'cat-tail': catTail,
-  'bunny-ear': bunnyEar,
-  'deer-ear': deerEar,
-  'crab-step': crabStep,
-  'crab-claw': crabClaw,
+  'cow-head': cowHead,
+  'cow-tail': cowTail,
+  'cow-ear': cowEar,
+  'deer-bow': deerBow,
+  'deer-flick': deerFlick,
+  'fox-head': foxHead,
+  'frog-hop': frogHop,
+  'hedgehog-step': hedgehogStep,
+  'owl-head': owlHead,
+  'snowman-wave': snowmanWave,
+  'squirrel-acorn': squirrelAcorn,
   'distant-birds': distantBirds,
   butterfly,
   'butterfly-wing': butterflyWing,
-  spin,
-  wave,
 };
 
 export function motionFor(kind: PartKind): PartMotion {

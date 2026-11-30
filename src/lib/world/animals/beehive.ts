@@ -110,12 +110,14 @@ export class Beehive extends PaperAnimal {
 
     // Two paper bees hovering lazily near the hive.
     const leftBee = this.part('paper-bee', -0.5, 0.92, 0.09, [1, 1, 1]);
+    leftBee.group.userData.beeSide = -1;
     paintBee(leftBee);
     const rightBee = this.part('paper-bee', 0.48, 0.72, 0.09, [-1, 1, 1]);
+    rightBee.group.userData.beeSide = 1;
     paintBee(rightBee);
 
     this.animate(roof, 'still', 'beehive', 0.42);
-    this.animate(leftBee, 'float', 'beehive');
-    this.animate(rightBee, 'float', 'beehive');
+    this.animate(leftBee, 'bee-orbit', 'beehive');
+    this.animate(rightBee, 'bee-orbit', 'beehive');
   }
 }

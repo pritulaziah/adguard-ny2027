@@ -32,6 +32,8 @@ users and anyone who wants a quick tour of what the team shipped in
 - A release dialog for every story, with a cover image and a link to the
   AdGuard blog.
 - A short note for every interactive figure.
+- A short paper gesture for each animal and the snowman, repeated when its
+  glowing mark is clicked. Reduced motion keeps the figures at rest.
 - A curved wooden summer bridge over a stream. The van climbs and descends its deck.
 - Keyboard support: the arrow keys move between stops.
 - A language switch for the whole page.

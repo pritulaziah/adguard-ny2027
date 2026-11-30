@@ -55,8 +55,10 @@ test('small animals keep their relative size and pond foliage stays clear', asyn
     expect(size.y, `${key} height`).toBeLessThanOrEqual(height);
   }
   const squirrel = set.objects.get('squirrel');
-  const tail = set.parts.find(part => part.key === 'squirrel' && part.mesh !== squirrel).mesh;
-  expect(squirrel.getObjectById(tail.id), 'tail follows the body').toBe(tail);
+  const acorn = set.group.getObjectByName('squirrel-acorn');
+  expect(acorn, 'the squirrel keeps its joined paw and acorn').toBeDefined();
+  expect(acorn.parent, 'the paw remains attached to the fixed body anchor').toBe(squirrel);
+  expect(squirrel.getObjectById(acorn.id), 'the figure anchor contains the moving cut').toBe(acorn);
   const frogX = stopX(3) + 3.05;
   for (const flowers of set.group.getObjectsByProperty('name', 'spring-meadow-cluster')) {
     expect(Math.abs(flowers.position.x - frogX), 'flowers stay outside the pond').toBeGreaterThan(1.5);

@@ -23,10 +23,10 @@ test('a part keeps its rest transform while a motion runs', () => {
     position: mesh.position.clone(),
     rotation: mesh.rotation.clone(),
     scale: mesh.scale.clone(),
-    kind: 'sway',
+    kind: 'fox-head',
     phase: 0,
     worldX: 1,
-    apply: motionFor('sway'),
+    apply: motionFor('fox-head'),
   };
   part.apply(part, frame);
   expect(mesh.position.x).toBe(1);
@@ -37,7 +37,7 @@ test('a part keeps its rest transform while a motion runs', () => {
 
 test('a still part stays out of the frame loop', () => {
   expect(isAnimated({ kind: 'still' })).toBe(false);
-  expect(isAnimated({ kind: 'sway' })).toBe(true);
+  expect(isAnimated({ kind: 'fox-head' })).toBe(true);
 });
 
 test('a butterfly hovers near its flower without darting or flipping', () => {

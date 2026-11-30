@@ -67,6 +67,7 @@ The console prints a warning when the app uses the WebGL2 fallback.
 | `src/lib/world/paper-assets.ts`  | One owner of the shared sheet, grain, and cached shape and wheel geometry |
 | `src/lib/world/summer-bridge.ts` | Summer bridge position and deck profile shared with the van               |
 | `src/lib/world/vehicles/`        | Retro van, separate roof cargo builder, wheels, exhaust                   |
+| `src/lib/world/animals/`         | Paper figures, their individual motions, and shared gesture timing        |
 | `src/App.svelte`                 | Page frame, language switch, loading and error states                     |
 | `public/`                        | Fonts, logo, WebP story covers and screenshots                            |
 | `.github/workflows/`             | GitHub Actions: deploy and CI                                             |
@@ -80,6 +81,11 @@ owns a movable mesh, and a static group bakes into its owner.
 resource of one world: the grain texture, the sheet and transparent sheet
 materials, and the cached shape and wheel geometry. The world creates one
 and calls `dispose()` once, so a new cache needs no new teardown call.
+
+To change a figure's gesture, edit its `*-motion.ts` file in
+`src/lib/world/animals/`. The shared `figure-gesture.ts` controls timing.
+Keep each gesture short, with a pause before it repeats. Parts of one
+figure share a phase, and a click on its mark starts the gesture again.
 
 ## Where to change content
 

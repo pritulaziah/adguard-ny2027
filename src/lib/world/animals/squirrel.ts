@@ -13,9 +13,8 @@ export class Squirrel extends PaperAnimal {
     this.shadow(1.12, 0.27, '#876d5d');
     const body = this.part('squirrel-body', -0.1, 0.41, 0.02);
     body.oval(0.48, 0.7, '#c18050', 0, 0, 0, undefined, 0.038);
-    // Both motions share the body transform, so the tail stays attached.
-    // The tail root sits at the body, and its shape hangs below that point.
-    const tail = body.part('squirrel-tail', 0.1, -0.16, -0.06);
+    // The fixed tail root overlaps the torso behind its front paper layers.
+    const tail = body.child(0.1, -0.16, -0.066);
     tail.shape(
       this.shape(s => {
         s.moveTo(-0.04, 0.14);
@@ -74,10 +73,12 @@ export class Squirrel extends PaperAnimal {
     head.oval(0.26, 0.14, '#e6c49a', -0.18, -0.09, 0.05, undefined, 0.022);
     head.oval(0.08, 0.06, '#4e4940', -0.3, -0.06, 0.075, undefined, 0.014);
     this.eye(head, -0.13, 0.04, 0.065, 0.035);
-    body.oval(0.18, 0.23, '#ab7d4d', -0.26, 0.07, 0.11, undefined, 0.026);
-    body.oval(0.22, 0.09, '#795e41', -0.26, 0.16, 0.14, undefined, 0.02);
-    body.oval(0.19, 0.1, '#c98c5e', -0.14, -0.01, 0.15, undefined, 0.022);
-    this.animate(body, 'sway', 'squirrel', 0.64);
-    this.animate(tail, 'cat-tail', 'squirrel');
+    // The paw and acorn move as one cut, in front of the muzzle at every height.
+    const acorn = body.part('squirrel-acorn', -0.16, -0.01, 0.14);
+    acorn.oval(0.18, 0.23, '#ab7d4d', -0.1, 0.08, 0, undefined, 0.026);
+    acorn.oval(0.22, 0.09, '#795e41', -0.1, 0.17, 0.03, undefined, 0.02);
+    acorn.oval(0.19, 0.1, '#c98c5e', 0.02, 0, 0.054, undefined, 0.022);
+    this.animate(body, 'still', 'squirrel', 0.64);
+    this.animate(acorn, 'squirrel-acorn', 'squirrel');
   }
 }

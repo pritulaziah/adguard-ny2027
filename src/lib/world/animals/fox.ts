@@ -141,6 +141,6 @@ export class Fox extends PaperAnimal {
       0.065,
     );
 
-    this.animate(head, 'sway', 'fox', 0.46);
+    this.animate(head, 'fox-head', 'fox', 0.46);
   }
 }

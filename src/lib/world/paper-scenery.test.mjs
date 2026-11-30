@@ -26,6 +26,13 @@ test('every scenery object has its own mesh and keeps colors', async () => {
     expect(part.worldX).toBeLessThan(120);
   }
 
+  // A figure's head, eyes, and accessories must act as one paper puppet.
+  for (const key of set.objects.keys()) {
+    const figure = set.parts.filter(part => part.key === key);
+    expect(new Set(figure.map(part => part.phase)).size, key).toBe(1);
+    for (const part of figure) expect(part.mesh.userData.gesturePhase, key).toBe(part.phase);
+  }
+
   // Static details no longer collapse into two route-wide batches.
   expect(set.group.getObjectByName('folded-paper-details')).toBeUndefined();
   expect(set.group.getObjectByName('folded-paper-firs')).toBeUndefined();

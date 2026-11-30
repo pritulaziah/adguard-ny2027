@@ -51,6 +51,7 @@ export function createPaperScenery(assets: PaperAssets, cameraX: SceneryContext[
   const parts: PaperPart[] = [];
   const animated: PaperPart[] = [];
   const objects = new Map<Interaction, THREE.Object3D>();
+  const gesturePhases = new Map<Interaction, number>();
   const details: PaperDetail[] = [];
   const birds: DistantBirdSeason[] = [];
 
@@ -73,13 +74,19 @@ export function createPaperScenery(assets: PaperAssets, cameraX: SceneryContext[
     // A part moves on its own, so its local matrix must follow every frame.
     mesh.matrixAutoUpdate = true;
     mesh.updateWorldMatrix(true, false);
+    let phase = parts.length * 0.73;
+    if (key) {
+      phase = gesturePhases.get(key) ?? phase;
+      gesturePhases.set(key, phase);
+      mesh.userData.gesturePhase = phase;
+    }
     const part: PaperPart = {
       mesh,
       kind,
       position: mesh.position.clone(),
       rotation: mesh.rotation.clone(),
       scale: mesh.scale.clone(),
-      phase: parts.length * 0.73,
+      phase,
       worldX: mesh.matrixWorld.elements[12],
       span: typeof mesh.userData.motionSpan === 'number' ? mesh.userData.motionSpan : undefined,
       key,

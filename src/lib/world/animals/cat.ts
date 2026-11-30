@@ -175,7 +175,7 @@ export class Cat extends PaperAnimal {
       );
     }
 
-    this.animate(head, 'still', 'cat', 0.42);
+    this.animate(head, 'cat-head', 'cat', 0.42);
     this.animate(eyes, 'cat-blink', 'cat');
     this.animate(movingTail, 'cat-tail', 'cat');
   }

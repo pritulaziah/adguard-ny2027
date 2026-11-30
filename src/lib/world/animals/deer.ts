@@ -151,7 +151,7 @@ export class Deer extends PaperAnimal {
       0.01,
     );
 
-    this.animate(head, 'still', 'deer', 0.62);
-    this.animate(ear, 'deer-ear', 'deer');
+    this.animate(head, 'deer-bow', 'deer', 0.62);
+    this.animate(ear, 'deer-flick', 'deer');
   }
 }
