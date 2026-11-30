@@ -14,6 +14,7 @@ import { hedgehogStep } from './animals/hedgehog-motion';
 import { owlHead } from './animals/owl-motion';
 import { snowmanWave } from './animals/snowman-motion';
 import { squirrelAcorn } from './animals/squirrel-motion';
+import { cloudDrift } from './scenery/cloud-motion';
 
 /**
  * Every moving part names one motion. The registry below binds the motion to
@@ -40,6 +41,7 @@ export const PART_KINDS = [
   'owl-head',
   'snowman-wave',
   'squirrel-acorn',
+  'cloud-drift',
   'distant-birds',
   'butterfly',
   'butterfly-wing',
@@ -100,6 +102,7 @@ const motions: Record<PartKind, PartMotion> = {
   'owl-head': owlHead,
   'snowman-wave': snowmanWave,
   'squirrel-acorn': squirrelAcorn,
+  'cloud-drift': cloudDrift,
   'distant-birds': distantBirds,
   butterfly,
   'butterfly-wing': butterflyWing,

@@ -7,6 +7,9 @@ import { seasonCenter } from '../seasons';
 import type { SceneryContext } from '../scene-context';
 import { addSkyClouds } from './clouds';
 
+const MOON_Z = -8.1;
+const SUN_Z = -6.85;
+
 function addObject(
   assets: PaperAssets,
   parent: THREE.Object3D,
@@ -39,7 +42,7 @@ function addMoon(assets: PaperAssets, parent: THREE.Object3D, x: number, y: numb
     s.closePath();
   });
   batch.add(shapeGeometry(crescent, 0.025), '#efe6cb');
-  addObject(assets, parent, 'paper-moon', batch, x, y, -8.1);
+  addObject(assets, parent, 'paper-moon', batch, x, y, MOON_Z);
 }
 
 function addStar(assets: PaperAssets, parent: THREE.Object3D, x: number, y: number, radius: number): void {
@@ -48,20 +51,27 @@ function addStar(assets: PaperAssets, parent: THREE.Object3D, x: number, y: numb
   addObject(assets, parent, 'paper-star', batch, x, y, -8.15);
 }
 
-function addSun(assets: PaperAssets, parent: THREE.Object3D): void {
+function addSun(assets: PaperAssets, parent: THREE.Object3D, x: number): void {
   const batch = new PaperBatch();
   // Warm golden paper sun framed cleanly inside the summer stop (clear of Spring, Autumn, and title).
   batch.add(assets.unitOval(0.02, curveSegmentsForSize(1.56)), '#dbe0ba', { scale: [1.56, 1.56, 1] });
   batch.add(assets.unitOval(0.02, curveSegmentsForSize(1.06)), '#fae19a', { z: 0.07, scale: [1.06, 1.06, 1] });
-  addObject(assets, parent, 'paper-sun', batch, seasonCenter('summer') - 0.1, 8.65, -6.85);
+  addObject(assets, parent, 'paper-sun', batch, x, 8.65, SUN_Z);
 }
 
 /** Soft sky clouds, winter moons & stars, the summer sun, and distant birds. */
 export function addSkyDetails(ctx: SceneryContext): void {
-  addSkyClouds(ctx);
+  const firstMoon = { x: -6.8, y: 8.9 };
+  const lastMoon = { x: stopX(7) + 10.8, y: 8.8 };
+  const sunX = seasonCenter('summer') - 0.1;
+  addSkyClouds(ctx, [
+    { index: 0, ...firstMoon, z: MOON_Z, period: 72, phase: 0 },
+    { index: 7, x: sunX, y: 8.65, z: SUN_Z, period: 84, phase: 1.6 },
+    { index: 14, ...lastMoon, z: MOON_Z, period: 78, phase: 3.2 },
+  ]);
 
-  addMoon(ctx.assets, ctx.group, -6.8, 8.9);
-  addMoon(ctx.assets, ctx.group, stopX(7) + 10.8, 8.8);
+  addMoon(ctx.assets, ctx.group, firstMoon.x, firstMoon.y);
+  addMoon(ctx.assets, ctx.group, lastMoon.x, lastMoon.y);
 
   const starSpots: Array<[number, number, number]> = [
     [-9.2, 9.2, 0.14],
@@ -74,5 +84,5 @@ export function addSkyDetails(ctx: SceneryContext): void {
   ];
   for (const [sx, sy, sr] of starSpots) addStar(ctx.assets, ctx.group, sx, sy, sr);
 
-  addSun(ctx.assets, ctx.group);
+  addSun(ctx.assets, ctx.group, sunX);
 }

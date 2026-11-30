@@ -349,6 +349,11 @@ MUST NOT import `world/` or `ui/`.
   module under `animals/`. Use `figure-gesture.ts` for timing, share one
   build-time phase across the figure's parts, and restart the gesture on
   a click. With reduced motion, return every moving part to its rest pose.
+- **Cloud passes**: Reuse the existing clouds and keep each in one mesh.
+  Place the moving cloud in front of its sun or moon. Check projected
+  overlap in landscape and portrait views. With reduced motion, keep the
+  cloud at its clear-sky rest position. Use build-time motion parameters
+  and the existing distance culling.
 - **Spark anchor**: Place a spark from the world bounds of its anchor
   (`sparkPoint` in `year/sparks.ts`), never from the anchor origin. The
   anchor is a mesh for a mascot and a group for an animal part, so one rule

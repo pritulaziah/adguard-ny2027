@@ -87,6 +87,10 @@ To change a figure's gesture, edit its `*-motion.ts` file in
 Keep each gesture short, with a pause before it repeats. Parts of one
 figure share a phase, and a click on its mark starts the gesture again.
 
+To change the cloud passes, edit `clouds.ts` and `cloud-motion.ts` in
+`src/lib/world/scenery/`. Reduced motion leaves each moving cloud beside
+its sun or moon.
+
 ## Where to change content
 
 | Change                                                 | File                                 |

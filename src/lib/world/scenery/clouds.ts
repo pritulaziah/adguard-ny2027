@@ -1,21 +1,33 @@
-import * as THREE from 'three';
-import { PaperBatch } from '../paper-batch';
-import { curveSegmentsForSize } from '../paper-geometry';
-import type { PaperAssets } from '../paper-assets';
 import type { SceneryContext } from '../scene-context';
+import type { CloudDriftParameters } from './cloud-motion';
 
-/** One folded-paper cloud: a soft shadow layer and five lighter puffs. */
+/** Reuse one existing cloud to pass in front of a sun or moon. */
+export interface CloudPass {
+  index: number;
+  x: number;
+  y: number;
+  z: number;
+  period: number;
+  phase: number;
+}
+
+/** One folded-paper cloud, with a separate depth band for every overlapping cut. */
 function addCloud(
-  assets: PaperAssets,
-  parent: THREE.Object3D,
+  ctx: SceneryContext,
   x: number,
   y: number,
-  z: number,
   scale: number,
   tint: string,
   shadow: string,
+  pass?: CloudPass,
 ): void {
-  const batch = new PaperBatch();
+  const cloud = ctx.detail(
+    'paper-cloud',
+    pass ? pass.x - 2.8 : x,
+    pass ? pass.z + 0.3 : -8.4,
+    1,
+    pass ? pass.y - 0.2 : y,
+  );
   const puffs: Array<[number, number, number, number]> = [
     [-0.95, 0.0, 0.92, 0.56],
     [-0.28, 0.24, 1.15, 0.74],
@@ -23,35 +35,31 @@ function addCloud(
     [1.02, -0.02, 0.78, 0.48],
     [0.05, -0.08, 2.25, 0.4],
   ];
-  for (const [px, py, pw, ph] of puffs) {
-    const segments = curveSegmentsForSize(Math.max(pw, ph) * scale);
-    batch.add(assets.unitOval(0.03, segments), shadow, {
-      x: (px + 0.06) * scale,
-      y: (py - 0.05) * scale,
-      z: -0.04,
-      scale: [pw * scale, ph * scale, 1],
-    });
-    batch.add(assets.unitOval(0.03, segments), tint, {
-      x: px * scale,
-      y: py * scale,
-      z: 0,
-      scale: [pw * scale, ph * scale, 1],
-    });
+  for (const [index, [px, py, pw, ph]] of puffs.entries()) {
+    const depth = index * 0.014;
+    cloud.oval(
+      pw * scale,
+      ph * scale,
+      shadow,
+      (px + 0.06) * scale,
+      (py - 0.05) * scale,
+      depth - 0.07,
+      undefined,
+      0.012,
+    );
+    cloud.oval(pw * scale, ph * scale, tint, px * scale, py * scale, depth, undefined, 0.012);
   }
-
-  const geometry = batch.build();
-  if (!geometry) return;
-  const object = new THREE.Group();
-  object.name = 'paper-cloud';
-  object.position.set(x, y, z);
-  const mesh = new THREE.Mesh(geometry, assets.sheet());
-  mesh.name = 'paper-cloud-mesh';
-  object.add(mesh);
-  parent.add(object);
+  if (pass) {
+    const drift: CloudDriftParameters = { amplitude: 3.3, period: pass.period, phase: pass.phase };
+    cloud.group.userData.cloudDrift = drift;
+    // The far sky remains visible beyond the normal figure cull range.
+    cloud.group.userData.motionSpan = 40;
+    ctx.animate(cloud.group, 'cloud-drift');
+  }
 }
 
-/** Low-contrast folded-paper clouds floating in the far sky plane (z = -8.4, 0.42x speed). */
-export function addSkyClouds(ctx: SceneryContext): void {
+/** Fifteen paper clouds. Only the three selected celestial passes move. */
+export function addSkyClouds(ctx: SceneryContext, passes: readonly CloudPass[] = []): void {
   const clouds: Array<[number, number, number, string, string]> = [
     [-7.2, 7.6, 1.15, '#9eaec4', '#8d9eb6'],
     [5.8, 8.3, 1.0, '#a0b0c6', '#8f9fb7'],
@@ -69,7 +77,15 @@ export function addSkyClouds(ctx: SceneryContext): void {
     [86.5, 8.2, 1.18, '#99abc4', '#879ab4'],
     [96.0, 7.6, 1.1, '#98aac2', '#8698b2'],
   ];
-  for (const [cx, cy, scale, tint, shadow] of clouds) {
-    addCloud(ctx.assets, ctx.group, cx, cy, -8.4, scale, tint, shadow);
+  for (const [index, [x, y, scale, tint, shadow]] of clouds.entries()) {
+    addCloud(
+      ctx,
+      x,
+      y,
+      scale,
+      tint,
+      shadow,
+      passes.find(pass => pass.index === index),
+    );
   }
 }
