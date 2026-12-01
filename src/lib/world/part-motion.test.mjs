@@ -70,7 +70,7 @@ test('a butterfly hovers near its flower without darting or flipping', () => {
   expect(maxStep, 'no dart between perches').toBeLessThan(0.02);
 });
 
-test('summer butterflies stay symmetric, clear of the story and road, and fade at season borders', () => {
+test('summer butterflies stay symmetric, clear of the story and road, and keep their size', () => {
   const root = new THREE.Group();
   const details = [];
   const parts = [];
@@ -120,11 +120,16 @@ test('summer butterflies stay symmetric, clear of the story and road, and fade a
     const localCentreZ = (box.min.z + box.max.z) / 2 - part.position.z;
     expect(Math.abs(localCentreZ)).toBeLessThan(1e-4);
 
-    // Smooth fade at summer season borders while keeping rest scale inside summer.
+    // No scale ramp and no season gate: the camera pans past the insect, so it
+    // enters the frame at the edge and the renderer cull is its appearance.
     part.apply(part, { time: 1, delta: 1 / 60, reduced: false, distance: SEASON_BORDERS.summer });
-    expect(part.mesh.scale.x).toBeCloseTo(0);
+    expect(part.mesh.scale.x).toBeCloseTo(part.scale.x);
+    expect(part.mesh.visible).toBe(true);
     part.apply(part, { time: 1, delta: 1 / 60, reduced: false, distance: stopX(4) });
     expect(part.mesh.scale.x).toBeCloseTo(part.scale.x);
+    for (const mesh of [part.mesh, ...part.mesh.children]) {
+      expect(mesh.frustumCulled, 'the renderer cull hides the insect').toBe(true);
+    }
 
     // Flight path stays outside the central story corridor and clear of the road lane.
     for (let t = 0; t < 36; t += 0.15) {

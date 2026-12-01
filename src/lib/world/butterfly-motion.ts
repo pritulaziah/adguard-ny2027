@@ -1,6 +1,5 @@
 import * as THREE from 'three';
 import type { PartMotion } from './part-motion';
-import { SEASON_BORDERS } from './seasons';
 
 /** Wing beats per second. A butterfly beats slower than a dragonfly. */
 const BEAT_HZ = 2.2;
@@ -8,17 +7,15 @@ const BEAT_HZ = 2.2;
 /**
  * A butterfly drifts in a slow loop around its flower. It never darts between
  * perches, and it turns its body instead of flipping a full half-turn.
+ *
+ * The motion never hides the insect or ramps its scale. The camera pans past
+ * this prop, so it enters the frame at the screen edge, and the renderer cull
+ * is its whole appearance. A scale ramp keyed to the summer border ran inside
+ * the frame instead, where the reader saw the insect grow.
  */
 export const butterfly: PartMotion = (part, frame) => {
   const mesh = part.mesh;
-  const visible = frame.distance >= SEASON_BORDERS.summer && frame.distance < SEASON_BORDERS.autumn;
-  mesh.visible = visible;
-  const fade = Math.min(
-    THREE.MathUtils.smoothstep(frame.distance, SEASON_BORDERS.summer, SEASON_BORDERS.summer + 1.2),
-    1 - THREE.MathUtils.smoothstep(frame.distance, SEASON_BORDERS.autumn - 1.2, SEASON_BORDERS.autumn),
-  );
-  mesh.scale.copy(part.scale).multiplyScalar(fade);
-  if (!visible || frame.reduced) {
+  if (frame.reduced) {
     mesh.position.copy(part.position);
     mesh.rotation.copy(part.rotation);
     return;

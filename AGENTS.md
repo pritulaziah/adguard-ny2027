@@ -344,6 +344,12 @@ MUST NOT import `world/` or `ui/`.
   one unit past the edge, and never below `SPARK_SPAN`. Do not write a fixed
   number at the call site and do not count on the CSS3D renderer to cull a
   mark, because it culls nothing; this band is the only rule that hides one.
+- **Small prop appearance**: The camera pans past a small prop such as a
+  butterfly, so the prop reaches the frame edge before the season band that
+  holds it starts. Keep `frustumCulled` at its default and give the prop no
+  `visible` gate and no scale ramp. A ramp keyed to a season border runs inside
+  the frame, where the reader sees the prop grow. Cull a prop with a season
+  border only when the border sits outside the view.
 - **Paired parts**: Give the two sides of one paired part one beat phase.
   Store the shared phase in `userData` at build time. Separate phases make
   the left and right wings move against each other.
