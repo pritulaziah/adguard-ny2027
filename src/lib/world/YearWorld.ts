@@ -10,6 +10,7 @@ import { createPaperScenery, type PaperSet } from './scenery';
 import { SeasonalFleet } from './vehicles';
 import { JourneyMotion, stopIndexAt } from './route/route';
 import { runBuildSteps } from './year/build-steps';
+import { clampDelta } from './year/frame-delta';
 import { CameraRig } from './year/camera/camera';
 import { CameraSettle } from './year/camera/camera-settle';
 import { CssLayer } from './year/css-layer';
@@ -218,7 +219,7 @@ export class YearWorld {
   tick = (delta: number): void => {
     if (this.phase.stopped) return;
     if (this.overlay.story) return;
-    const step = Math.min(delta, 0.05);
+    const step = clampDelta(delta);
     this.time += step;
     let layersChanged = false;
     if (this.phase.live) {

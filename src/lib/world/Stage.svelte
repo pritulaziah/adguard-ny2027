@@ -5,6 +5,7 @@
   import { YearWorld } from './YearWorld';
   import type { JourneyStore } from './journey-state';
   import { BASE_FOV } from './year/camera/camera';
+  import { clampDelta } from './year/frame-delta';
   import { OverlayState } from './year/overlay-state';
 
   let {
@@ -77,7 +78,7 @@
     };
 
     const frame = (time: number): void => {
-      const delta = Math.min((time - last) / 1000, 0.05);
+      const delta = clampDelta((time - last) / 1000);
       last = time;
       world?.tick(delta);
       renderer.render(scene, camera);

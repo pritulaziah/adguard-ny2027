@@ -1,3 +1,5 @@
+import { clampDelta } from './frame-delta';
+
 // One wheel notch or drag event moves at most a fraction of a station.
 export const STEP_LIMIT = 1.6;
 export const KEY_SPEED = 4;
@@ -29,7 +31,7 @@ export class WorldInput {
       return;
     }
     const direction = Number(this.heldKeys.has('ArrowRight')) - Number(this.heldKeys.has('ArrowLeft'));
-    if (direction) this.handlers.scrollBy(direction * KEY_SPEED * Math.max(0, Math.min(delta, 0.05)));
+    if (direction) this.handlers.scrollBy(direction * KEY_SPEED * clampDelta(delta));
   }
 
   bind(): void {
