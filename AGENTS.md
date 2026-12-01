@@ -362,6 +362,14 @@ MUST NOT import `world/` or `ui/`.
   overlap in landscape and portrait views. With reduced motion, keep the
   cloud at its clear-sky rest position. Use build-time motion parameters
   and the existing distance culling.
+- **Deferred assets**: An asset of the end of the route MUST NOT start with the
+  build. `PortraitLoad` in `scenery/mascots/portrait-load.ts` holds three
+  deferred promises and starts them once, when `YearWorld.tick` reports a
+  distance of `STORY_END - PORTRAIT_LOAD_AHEAD` or more. The sprite and its
+  shadow build at once and stay hidden until the picture arrives. Add a new
+  picture of the route end to the same class. Do not await it in
+  `YearWorld.load`: the first frame then waits for bytes that the reader may
+  not reach.
 - **Spark anchor**: Place a spark from the world bounds of its anchor
   (`sparkPoint` in `year/sparks.ts`), never from the anchor origin. The
   anchor is a mesh for a mascot and a group for an animal part, so one rule

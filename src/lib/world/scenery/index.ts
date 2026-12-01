@@ -14,7 +14,7 @@ import { addFinaleTree } from './finale-tree';
 import { addFir } from './fir';
 import { addForegroundFraming } from './foreground';
 import { addSpringMeadowCluster } from './meadow';
-import { addFinaleMascots, loadPortraits } from './mascots';
+import { addFinaleMascots, PortraitLoad } from './mascots';
 import { addDistantBirds } from './distant-birds';
 import { addDistantRidgeTrees } from './ridge-trees';
 import { addPanoramaRidges } from './ridges';
@@ -34,18 +34,19 @@ export interface PaperSet {
   objects: Map<Interaction, THREE.Object3D>;
   /** Bird season groups that own instanced buffers. */
   birds: DistantBirdSeason[];
-  /** Portrait textures that load while the scene builds. */
-  portraits: Promise<void>[];
+  /** Finale portraits; their download waits for the route to come near. */
+  portraits: PortraitLoad;
 }
 
 const FOREST_FIR_SCALE = 1.1;
 
 /**
  * Original paper scenery. Each object module adds its own shapes along the
- * route. Every shape builds in one pass; only the finale portraits load later.
+ * route. Every shape builds in one pass; only the finale portraits wait for the
+ * route to come near them.
  */
 export function createPaperScenery(assets: PaperAssets, cameraX: SceneryContext['cameraX']): PaperSet {
-  const portraitTextures = loadPortraits();
+  const portraits = new PortraitLoad();
   const group = new THREE.Group();
   group.name = 'adguard-paper-scenery';
   const parts: PaperPart[] = [];
@@ -176,7 +177,7 @@ export function createPaperScenery(assets: PaperAssets, cameraX: SceneryContext[
   // The retro van passes one decorated tree and the three gift-givers.
   addFir(ctx, STORY_END - 4.35, 3.2 * FOREST_FIR_SCALE, true, false, -2.35, 'slender');
   addFinaleTree(ctx);
-  const portraits = addFinaleMascots(ctx, portraitTextures);
+  addFinaleMascots(ctx, portraits.textures);
   addFir(ctx, STORY_END + 10.4, 3.3 * FOREST_FIR_SCALE, true, false, -2.1, 'full');
   addFir(ctx, STORY_END + 13.1, 3.15 * FOREST_FIR_SCALE, true, false, -2.0, 'leaning');
 

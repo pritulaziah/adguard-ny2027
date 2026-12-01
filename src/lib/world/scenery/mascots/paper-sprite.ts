@@ -13,18 +13,11 @@ export interface PaperPortrait {
 
 export const paperPortraits = JSON.parse(source) as Record<'agnar' | 'tengu' | 'diana', PaperPortrait>;
 
-/**
- * Starts the three portrait downloads. They run while the scene builds, so the
- * network never holds the build in the middle of the route.
- */
-export function loadPortraits(): Record<MascotInteraction, Promise<THREE.Texture>> {
-  const loader = new THREE.TextureLoader();
-  const load = (name: MascotInteraction): Promise<THREE.Texture> =>
-    // Geometry checks run without the browser's image loader.
-    typeof document === 'undefined'
-      ? Promise.resolve(new THREE.Texture())
-      : loader.loadAsync(`${import.meta.env.BASE_URL}mascots/${name}-paper.webp`);
-  return { agnar: load('agnar'), tengu: load('tengu'), diana: load('diana') };
+/** Starts one portrait download. `PortraitLoad` decides when this call happens. */
+export function requestPortrait(name: MascotInteraction): Promise<THREE.Texture> {
+  // Geometry checks run without the browser's image loader.
+  if (typeof document === 'undefined') return Promise.resolve(new THREE.Texture());
+  return new THREE.TextureLoader().loadAsync(`${import.meta.env.BASE_URL}mascots/${name}-paper.webp`);
 }
 
 /**
@@ -40,7 +33,7 @@ export function addPaperSprite(
   z: number,
   scale: number,
   texture: Promise<THREE.Texture>,
-): Promise<void> {
+): void {
   const [left, top, right, bottom] = portrait.crop;
   const height = 1.85;
   const width = (height * (right - left)) / (bottom - top);
@@ -75,11 +68,16 @@ export function addPaperSprite(
   const shadow = ctx.detail(`paper-mascot-${name}-shadow`, x, z, scale);
   addGroundShadow(shadow, Math.min(1.05, width * 0.74), 0.25, '#92998e');
 
-  return texture.then(picture => {
-    picture.colorSpace = THREE.SRGBColorSpace;
-    picture.anisotropy = 4;
-    material.map = picture;
-    material.needsUpdate = true;
-    mesh.visible = true;
-  });
+  // The download starts away from the build, so only the still frame at the
+  // finale waits for it. A failure keeps the sprite hidden and warns once.
+  texture.then(
+    picture => {
+      picture.colorSpace = THREE.SRGBColorSpace;
+      picture.anisotropy = 4;
+      material.map = picture;
+      material.needsUpdate = true;
+      mesh.visible = true;
+    },
+    cause => console.warn('A mascot portrait could not load.', cause),
+  );
 }

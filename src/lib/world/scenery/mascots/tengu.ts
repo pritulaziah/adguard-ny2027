@@ -9,6 +9,6 @@ export function addTengu(
   z: number,
   scale: number,
   texture: Promise<THREE.Texture>,
-): Promise<void> {
-  return addPaperSprite(ctx, 'tengu', paperPortraits.tengu, x, z, scale, texture);
+): void {
+  addPaperSprite(ctx, 'tengu', paperPortraits.tengu, x, z, scale, texture);
 }

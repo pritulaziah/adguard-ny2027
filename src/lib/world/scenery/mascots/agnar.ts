@@ -9,6 +9,6 @@ export function addAgnar(
   z: number,
   scale: number,
   texture: Promise<THREE.Texture>,
-): Promise<void> {
-  return addPaperSprite(ctx, 'agnar', paperPortraits.agnar, x, z, scale, texture);
+): void {
+  addPaperSprite(ctx, 'agnar', paperPortraits.agnar, x, z, scale, texture);
 }

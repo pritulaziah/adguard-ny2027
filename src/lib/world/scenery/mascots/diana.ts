@@ -9,6 +9,6 @@ export function addDiana(
   z: number,
   scale: number,
   texture: Promise<THREE.Texture>,
-): Promise<void> {
-  return addPaperSprite(ctx, 'diana', paperPortraits.diana, x, z, scale, texture);
+): void {
+  addPaperSprite(ctx, 'diana', paperPortraits.diana, x, z, scale, texture);
 }

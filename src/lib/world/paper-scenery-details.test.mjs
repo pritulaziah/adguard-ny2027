@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { createPaperScenery } from './scenery/index.ts';
 import { PaperAssets } from './paper-assets.ts';
 import { createScalarUniform } from './paper-materials.ts';
-import { stopX } from './route.ts';
+import { stopX, STORY_END } from './route.ts';
 import { SEASON_BORDERS } from './seasons.ts';
 
 test('perched birds keep two small feet attached while reacting', async () => {
@@ -180,11 +180,25 @@ test('the scenery builds in one pass without yielding to the frame loop', async 
   }
 }, 60000);
 
-test('the finale portraits load while the scene builds', async () => {
-  // No await on the call: the build is synchronous, so the portraits can only
-  // arrive as promises that the world waits for before the first frame.
+test('the scenery build starts no portrait download', () => {
+  // The finale pictures belong to the end of the route. The build makes the
+  // sprites and their shadows only, so the first frame never waits for them.
   const set = createPaperScenery(new PaperAssets(), createScalarUniform(0));
   expect(set.group).toBeInstanceOf(THREE.Group);
-  expect(set.portraits).toHaveLength(3);
-  await expect(Promise.all(set.portraits)).resolves.toHaveLength(3);
+  expect(set.portraits.started).toBe(false);
+  for (const name of ['agnar', 'tengu', 'diana']) {
+    const sprite = set.objects.get(name);
+    expect(sprite?.visible, `${name} waits for its picture`).toBe(false);
+  }
+}, 60000);
+
+test('the finale sprites show their picture when the portraits arrive', async () => {
+  const set = createPaperScenery(new PaperAssets(), createScalarUniform(0));
+  set.portraits.load(STORY_END);
+  await new Promise(resolve => setTimeout(resolve, 0));
+  for (const name of ['agnar', 'tengu', 'diana']) {
+    const sprite = set.objects.get(name);
+    expect(sprite?.visible, `${name} shows its picture`).toBe(true);
+    expect(sprite.material.map).toBeInstanceOf(THREE.Texture);
+  }
 }, 60000);

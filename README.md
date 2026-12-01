@@ -67,3 +67,8 @@ users and anyone who wants a quick tour of what the team shipped in
       `portraits.json`, resize it to 800 px high, update the crop numbers, and
       remove the UV remap in `paper-sprite.ts`. The result is about 145 KB.
       Take this step only if the smaller texture looks the same in the finale.
+- [ ] Build the paper figures of a season only when the reader comes near it.
+      Every animal, tree, and prop builds at start today, though a reader sees
+      one stop at a time. three drops what lies outside the view, but the build
+      cost and the buffers of the whole route stay. Start with the figures at
+      the far end of the route.

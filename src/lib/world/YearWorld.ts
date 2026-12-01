@@ -150,12 +150,6 @@ export class YearWorld {
           });
         },
         async () => {
-          const settled = await Promise.allSettled(this.paper?.portraits ?? []);
-          for (const result of settled) {
-            if (result.status === 'rejected') console.warn('A mascot portrait could not load.', result.reason);
-          }
-        },
-        async () => {
           await this.renderer.init();
         },
         async () => {
@@ -244,6 +238,9 @@ export class YearWorld {
       this.rig.update(step, false, this.motion.distance, this.motion.speed);
       this.weather.update(this.camera);
       if (this.paper) {
+        // The finale portraits start once the route comes near them, so the
+        // first frame never holds the pictures of the end of the route.
+        this.paper.portraits.load(this.motion.distance);
         this.partFrames.update(
           this.paper.animated,
           this.time,
