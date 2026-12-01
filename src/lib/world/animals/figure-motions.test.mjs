@@ -38,6 +38,18 @@ function expectRest(part) {
   expect(part.mesh.scale.toArray()).toEqual(part.scale.toArray());
 }
 
+test('a gesture parks a part that holds its rest pose', () => {
+  const part = partFor(cowHead);
+  part.apply(part, frame(0.5));
+  expect(part.mesh.matrixAutoUpdate, 'a moving gesture keeps the matrix live').toBe(true);
+  part.apply(part, frame(5));
+  expect(part.mesh.matrixAutoUpdate, 'the rest pose still needs one compose').toBe(true);
+  part.apply(part, frame(5.1));
+  expect(part.mesh.matrixAutoUpdate, 'a still figure leaves the matrix alone').toBe(false);
+  part.apply(part, frame(0.5));
+  expect(part.mesh.matrixAutoUpdate, 'the next gesture turns updates back on').toBe(true);
+});
+
 test('the cow dips its head gently and sweeps its tail without turning its face away', () => {
   const head = partFor(cowHead);
   const tail = partFor(cowTail);
@@ -133,31 +145,37 @@ test('the frog makes one small hop and rests without stretching or leaving its l
   expectRest(frog);
 });
 
-test.each([cowHead, cowTail, cowEar, catHead, catBlink, catTail, beeOrbit, frogHop])(
-  '%s restores its rest transform and click restarts its gesture',
-  apply => {
-    const part = partFor(apply);
-    for (const time of [0.4, 1, 1.8, 2.4]) apply(part, frame(time));
-    apply(part, frame(5));
-    expectRest(part);
+test.each([
+  ['cowHead', cowHead],
+  ['cowTail', cowTail],
+  ['cowEar', cowEar],
+  ['catHead', catHead],
+  ['catBlink', catBlink],
+  ['catTail', catTail],
+  ['beeOrbit', beeOrbit],
+  ['frogHop', frogHop],
+])('%s restores its rest transform and click restarts its gesture', (_name, apply) => {
+  const part = partFor(apply);
+  for (const time of [0.4, 1, 1.8, 2.4]) apply(part, frame(time));
+  apply(part, frame(5));
+  expectRest(part);
 
-    const poses = [0.4, 1, 1.8, 2.4].map(time => {
-      apply(part, frame(time));
-      return [...part.mesh.position.toArray(), ...part.mesh.rotation.toArray(), ...part.mesh.scale.toArray()];
+  const poses = [0.4, 1, 1.8, 2.4].map(time => {
+    apply(part, frame(time));
+    return [...part.mesh.position.toArray(), ...part.mesh.rotation.toArray(), ...part.mesh.scale.toArray()];
+  });
+  part.startedAt = 20;
+  for (const [index, time] of [0.4, 1, 1.8, 2.4].entries()) {
+    apply(part, frame(20 + time));
+    const pose = [...part.mesh.position.toArray(), ...part.mesh.rotation.toArray(), ...part.mesh.scale.toArray()];
+    pose.forEach((value, coordinate) => {
+      if (typeof value === 'number') expect(value).toBeCloseTo(poses[index][coordinate], 10);
+      else expect(value).toBe(poses[index][coordinate]);
     });
-    part.startedAt = 20;
-    for (const [index, time] of [0.4, 1, 1.8, 2.4].entries()) {
-      apply(part, frame(20 + time));
-      const pose = [...part.mesh.position.toArray(), ...part.mesh.rotation.toArray(), ...part.mesh.scale.toArray()];
-      pose.forEach((value, coordinate) => {
-        if (typeof value === 'number') expect(value).toBeCloseTo(poses[index][coordinate], 10);
-        else expect(value).toBe(poses[index][coordinate]);
-      });
-    }
-    apply(part, frame(21, true));
-    expectRest(part);
-  },
-);
+  }
+  apply(part, frame(21, true));
+  expectRest(part);
+});
 
 function buildFigure(Animal) {
   const root = new THREE.Group();
@@ -174,6 +192,7 @@ function buildFigure(Animal) {
           kind,
           position: mesh.position.clone(),
           rotation: mesh.rotation.clone(),
+          scale: mesh.scale.clone(),
           phase: 0,
           startedAt: 0,
         });

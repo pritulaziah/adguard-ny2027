@@ -50,7 +50,7 @@ year without a long list of release notes.
   motion, keyboard access, and ARIA state must stay. Interface and story
   copy exist in Russian and English.
 - **Scale/Scope**: One page, four seasons, a route of story stops, six
-  stories, one release dialog per story, and 42 test files. The audience
+  stories, one release dialog per story, and 52 test files. The audience
   is public.
 
 ## Project Structure
@@ -354,9 +354,14 @@ MUST NOT import `world/` or `ui/`.
   gesture with a long pause. Move rigid cuts in the paper plane. Keep the
   acting simple: a tilt, an ear fold, or an acorn lift needs no chewing or
   facial animation. Keep each figure's motion in its own `*-motion.ts`
-  module under `animals/`. Use `figure-gesture.ts` for timing, share one
-  build-time phase across the figure's parts, and restart the gesture on
-  a click. With reduced motion, return every moving part to its rest pose.
+  module under `animals/`. Build it with `createGestureMotion`, or
+  `createTwoBeatGestureMotion` for a figure with two beats, so the timing,
+  the pulse, and the resting check live in one place and the motion file names
+  only its window and pose. A part that holds its rest pose skips the write and
+  parks its local matrix, instead of letting `updateMatrixWorld` recompose
+  every figure near the camera. Share one build-time phase across the figure's
+  parts, restart the gesture on a click, and with reduced motion return every
+  moving part to its rest pose.
 - **Cloud passes**: Reuse the existing clouds and keep each in one mesh.
   Place the moving cloud in front of its sun or moon. Check projected
   overlap in landscape and portrait views. With reduced motion, keep the

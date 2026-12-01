@@ -14,7 +14,15 @@ test('the fox leans its head without detaching from its fixed torso', () => {
       assets,
       detail: name => new PaperDetail(assets, root, name, 0, 0, 0),
       animate: (mesh, kind) => {
-        part = { mesh, kind, position: mesh.position.clone(), rotation: mesh.rotation.clone(), phase: 0, startedAt: 0 };
+        part = {
+          mesh,
+          kind,
+          position: mesh.position.clone(),
+          rotation: mesh.rotation.clone(),
+          scale: mesh.scale.clone(),
+          phase: 0,
+          startedAt: 0,
+        };
       },
     },
     0,
