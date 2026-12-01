@@ -62,8 +62,11 @@ export class SparkLayer {
     private readonly cssScene: THREE.Scene,
     private readonly camera: THREE.PerspectiveCamera,
   ) {
+    // A language switch is the only thing that rewrites a mark label, so it
+    // happens here; the frame loop then never reads the rendered button.
     this.unsubscribeLanguage = language.subscribe(value => {
       this.labels = translations[value].interactions;
+      this.applyLabels();
     });
     this.unsubscribeFact = objectFact.subscribe(value => {
       this.fact = value;
@@ -111,6 +114,15 @@ export class SparkLayer {
     this.sparks.push({ key, object: sprite, button, anchor, position: world, expanded: false });
   }
 
+  /** Rewrites every mark label from the current language. */
+  private applyLabels(): void {
+    for (const spark of this.sparks) {
+      const label = this.labels[spark.key].label;
+      spark.button.title = label;
+      spark.button.setAttribute('aria-label', label);
+    }
+  }
+
   toggle(key: Interaction): void {
     if (this.fact?.key === key) {
       objectFact.set(null);
@@ -148,16 +160,9 @@ export class SparkLayer {
   /** Returns true when a spark or the note changed, so the CSS layer needs a new frame. */
   update(distance: number, portrait: boolean): boolean {
     let changed = false;
-    const labels = this.labels;
     // Every spark of this frame reads the same inverse view matrix.
     const view = this.camera.matrixWorldInverse.elements;
     for (const spark of this.sparks) {
-      const label = labels[spark.key].label;
-      if (spark.button.title !== label) {
-        spark.button.title = label;
-        spark.button.setAttribute('aria-label', label);
-        changed = true;
-      }
       const point = spark.position;
       const depth = -(view[2] * point.x + view[6] * point.y + view[10] * point.z + view[14]);
       // The mark keeps its anchor while the paper character moves underneath it,

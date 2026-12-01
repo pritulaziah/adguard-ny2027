@@ -1,6 +1,7 @@
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import * as THREE from 'three';
-import { SPARK_SPAN, sparkPoint, sparkSpan } from './sparks.ts';
+import { language, translations } from '../../content/i18n.ts';
+import { SPARK_SPAN, SparkLayer, sparkPoint, sparkSpan } from './sparks.ts';
 
 const HALF_VIEW_TAN = Math.tan(THREE.MathUtils.degToRad(55 / 2));
 /** The depth of a figure from the camera that the world frames at rest. */
@@ -43,4 +44,58 @@ test('a mark stays until its figure leaves the frame, whatever the shape', () =>
   expect(sparkSpan(FIGURE_DEPTH, HALF_VIEW_TAN, 0.47)).toBe(SPARK_SPAN);
   // A mark right at the camera has no frame to leave.
   expect(sparkSpan(0, HALF_VIEW_TAN, 1.6)).toBe(SPARK_SPAN);
+});
+
+/** A button stand-in with the DOM surface that a CSS3D sprite touches. */
+function stubDocument() {
+  const writes = { labels: 0 };
+  const elements = [];
+  vi.stubGlobal('document', {
+    createElement: () => {
+      const element = {
+        style: {},
+        dataset: {},
+        attributes: {},
+        ownerDocument: { defaultView: { Element: class Element {} } },
+        setAttribute(name, value) {
+          this.attributes[name] = value;
+          if (name === 'aria-label') writes.labels++;
+        },
+        addEventListener() {},
+      };
+      elements.push(element);
+      return element;
+    },
+  });
+  return { elements, writes };
+}
+
+test('a language switch rewrites the mark labels, and a still frame writes none', () => {
+  language.set('en');
+  const { elements, writes } = stubDocument();
+  const camera = new THREE.PerspectiveCamera(55, 1.6, 0.1, 100);
+  camera.updateMatrixWorld();
+  const layer = new SparkLayer(new THREE.Scene(), camera);
+  layer.resize(1440, 900);
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), paper());
+  layer.create({ parts: [{ mesh }], objects: new Map([['deer', mesh]]) }, () => {});
+  const button = elements[0];
+
+  expect(button.title).toBe(translations.en.interactions.deer.label);
+
+  writes.labels = 0;
+  language.set('ru');
+  expect(button.title).toBe(translations.ru.interactions.deer.label);
+  expect(button.attributes['aria-label']).toBe(translations.ru.interactions.deer.label);
+  expect(writes.labels).toBe(1);
+
+  // The frame loop compares visibility only, so a still frame never reads or
+  // rewrites the rendered label.
+  layer.update(0, false);
+  layer.update(0, false);
+  expect(writes.labels).toBe(1);
+
+  layer.destroy();
+  language.set('en');
+  vi.unstubAllGlobals();
 });
