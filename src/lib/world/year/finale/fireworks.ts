@@ -54,6 +54,8 @@ export class FinaleFireworks {
   private bursts: Burst[] = [];
   private elapsed = 0;
   private entered = false;
+  /** True while the still finale already holds every burst at zero opacity. */
+  private cleared = false;
 
   constructor(
     private readonly assets: PaperAssets,
@@ -89,9 +91,14 @@ export class FinaleFireworks {
     if (!active) {
       this.entered = false;
       this.elapsed = 0;
+      // The whole route runs through here before the finale, so clear the
+      // bursts once and then leave the materials alone.
+      if (this.cleared) return;
+      this.cleared = true;
       for (const burst of this.bursts) burst.material.opacity = 0;
       return;
     }
+    this.cleared = false;
     if (!this.entered) {
       this.entered = true;
       this.elapsed = 0;

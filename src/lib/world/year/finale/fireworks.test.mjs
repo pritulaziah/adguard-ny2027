@@ -41,3 +41,28 @@ test('reduced motion still builds bursts that destroy cleanly', () => {
   fireworks.destroy();
   expect(scene.getObjectByName('paper-finale-fireworks')).toBeUndefined();
 });
+
+test('a still finale clears the bursts once and then writes nothing', () => {
+  const { scene, fireworks } = setup();
+  const group = scene.getObjectByName('paper-finale-fireworks');
+
+  // The route passes this branch on every frame before the finale.
+  fireworks.update(1 / 60, 0, false, false);
+  // A write would take this value back to zero.
+  for (const mesh of group.children) mesh.material.opacity = 0.5;
+  fireworks.update(1 / 60, 0, false, false);
+  for (const mesh of group.children) expect(mesh.material.opacity).toBe(0.5);
+});
+
+test('leaving the finale clears the bursts', () => {
+  const { scene, fireworks } = setup();
+  const group = scene.getObjectByName('paper-finale-fireworks');
+
+  // Enter the finale, then let the first burst grow to a visible opacity.
+  fireworks.update(0.5, 1000, true, false);
+  fireworks.update(0.3, 1000, true, false);
+  expect(group.children[0].material.opacity).toBeGreaterThan(0);
+
+  fireworks.update(0.5, 0, false, false);
+  for (const mesh of group.children) expect(mesh.material.opacity).toBe(0);
+});
