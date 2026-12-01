@@ -7,6 +7,7 @@
   import { BASE_FOV } from './year/camera/camera';
   import { clampDelta } from './year/frame-delta';
   import { OverlayState } from './year/overlay-state';
+  import { PixelRatioGovernor } from './year/pixel-ratio-governor';
 
   let {
     layer,
@@ -41,6 +42,13 @@
     renderer.toneMapping = NoToneMapping;
     renderer.outputColorSpace = SRGBColorSpace;
 
+    // A development build exposes the live renderer, so the console can read
+    // `renderer.info.render.calls` for the draw-call budget. The build drops
+    // this line together with the `DEV` constant.
+    if (import.meta.env.DEV) {
+      (window as unknown as { renderer: WebGPURenderer }).renderer = renderer;
+    }
+
     let world: YearWorld | null = null;
     let stopped = false;
     let last = performance.now();
@@ -53,13 +61,19 @@
     let stageWidth = 0;
     let stageHeight = 0;
 
+    // The drawing buffer scale starts at the measured cap and drops one step
+    // only after a run of slow frames. This is the largest saving on a weak GPU.
+    const governor = new PixelRatioGovernor(window.devicePixelRatio);
+
     const syncSize = (): void => {
       const width = host.clientWidth;
       const height = host.clientHeight;
       if (!width || !height) return;
       stageWidth = width;
       stageHeight = height;
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.6));
+      // A window that moved to another screen keeps its quality step.
+      governor.setDeviceRatio(window.devicePixelRatio);
+      renderer.setPixelRatio(governor.current);
       renderer.setSize(width, height, false);
       world?.resize(width, height);
     };
@@ -78,10 +92,17 @@
     };
 
     const frame = (time: number): void => {
-      const delta = clampDelta((time - last) / 1000);
+      const elapsed = time - last;
+      const delta = clampDelta(elapsed / 1000);
       last = time;
       world?.tick(delta);
       renderer.render(scene, camera);
+      // The frame interval is the measured GPU cost. A ratio change resizes the
+      // drawing buffer once, and only on the frame that reports it.
+      const ratio = governor.sample(elapsed);
+      if (ratio === null || !stageWidth || !stageHeight) return;
+      renderer.setPixelRatio(ratio);
+      renderer.setSize(stageWidth, stageHeight, false);
     };
 
     // A dialog pauses the loop, so the closed world costs nothing. The overlay
