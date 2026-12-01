@@ -56,6 +56,13 @@ darker far legs and hooves seated inside the ground shadow.
 
 ## Sky
 
+**Bird season change**: One flock follows the van through the whole route,
+in both directions, while it circles and beats its wings. At a season
+border, change only the bird species. Preserve the flock's position,
+direction, and flight phase through the change, so the sky stays occupied.
+Keep the birds at full size. The last flock leaves with the van in the
+finale.
+
 **Cloud passes**: Reuse the existing clouds and keep each in one mesh.
 Place the moving cloud in front of its sun or moon. Check the projected
 overlap in landscape and portrait views. With reduced motion, keep the

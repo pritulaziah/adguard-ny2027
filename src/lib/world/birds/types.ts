@@ -39,18 +39,12 @@ export interface FlightRuntime {
   beatClock: number;
   /** Accumulated orbit angle driven by both gentle glide and scroll motion. */
   orbitAngle: number;
-  /** Smoothed horizontal sky center following the reader inside the season. */
-  focusX?: number;
-  /** Horizontal velocity of focusX on the current frame. */
+  /** Signed velocity of the van that the flock follows. */
   focusVx: number;
   /** Smoothed 3D heading angle so direction changes bank without snapping. */
   yaw?: number;
   /** Angular turn rate (rad/s) used to bank wings into turns. */
   yawRate: number;
-  /** Continuous world X of the autumn migrating flock along startX..endX. */
-  flockX?: number;
-  /** Forward speed of the autumn flock on the current frame. */
-  flockVx: number;
   /** World X that the flock has flown away from the last stop with the van. */
   escapeX: number;
   /** Horizontal escape velocity on the current frame. */

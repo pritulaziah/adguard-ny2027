@@ -1,10 +1,11 @@
 import { expect, test } from 'vitest';
 import * as THREE from 'three';
 import { buildDistantBirds } from './distant-birds-fixture.mjs';
-import { TRACK_LENGTH, stopX } from '../../route/route.ts';
-import { SEASON_BORDERS } from '../../route/seasons.ts';
+import { JOURNEY_END, stopX } from '../../route/route.ts';
+import { seasonAt } from '../../route/seasons.ts';
+import { CameraRig } from '../../year/camera/camera.ts';
 
-test('each season has one bird species, including winter, with no species mixing on one scene', () => {
+test('each season has exactly one bird species with no empty route interval', () => {
   const { parts } = buildDistantBirds();
   expect(parts).toHaveLength(5);
   expect(parts.map(part => [part.mesh.userData.distantBirds.season, part.mesh.userData.distantBirds.species])).toEqual([
@@ -15,14 +16,14 @@ test('each season has one bird species, including winter, with no species mixing
     ['winter-end', 'bullfinch'],
   ]);
 
-  // Across the entire route, at most one season's species is visible at any distance.
-  for (let distance = 0; distance <= TRACK_LENGTH; distance += 0.5) {
+  for (let distance = 0; distance <= JOURNEY_END; distance += 0.5) {
     const visible = [];
     for (const part of parts) {
       part.apply(part, { time: 4, delta: 1 / 60, reduced: false, distance, speed: 0 });
       if (part.mesh.visible) visible.push(part.mesh.userData.distantBirds.species);
     }
-    expect(visible.length, `at most one species visible at x=${distance}`).toBeLessThanOrEqual(1);
+    expect(visible, `one species remains visible at x=${distance}`).toHaveLength(1);
+    expect(parts.find(part => part.mesh.visible).mesh.userData.distantBirds.season).toBe(seasonAt(distance));
   }
 
   // Every story stop has its single matching seasonal species visible.
@@ -46,20 +47,16 @@ test('each season has one bird species, including winter, with no species mixing
   }
 });
 
-test('all four seasonal species have distinct 3D paper silhouettes inside season sky bounds', () => {
+test('all four seasonal species have distinct 3D paper silhouettes inside the camera view', () => {
   const { parts } = buildDistantBirds();
-  const bounds = {
-    'winter-start': [-6, SEASON_BORDERS.spring],
-    spring: [SEASON_BORDERS.spring, SEASON_BORDERS.summer],
-    summer: [SEASON_BORDERS.summer, SEASON_BORDERS.autumn],
-    autumn: [SEASON_BORDERS.autumn, SEASON_BORDERS.winterEnd],
-    'winter-end': [SEASON_BORDERS.winterEnd, TRACK_LENGTH],
-  };
+  const camera = new THREE.PerspectiveCamera();
+  const rig = new CameraRig(camera, false);
+  rig.resize(1440, 900);
+  const point = new THREE.Vector3();
   const signatures = new Map();
 
   for (const part of parts) {
     const data = part.mesh.userData.distantBirds;
-    const [minX, maxX] = bounds[data.season];
     expect(data.bodies).toBeInstanceOf(THREE.InstancedMesh);
     expect(data.leftWings).toBeInstanceOf(THREE.InstancedMesh);
     expect(data.rightWings).toBeInstanceOf(THREE.InstancedMesh);
@@ -101,6 +98,7 @@ test('all four seasonal species have distinct 3D paper silhouettes inside season
               : [stopX(7), stopX(7) + 6];
 
     for (const distance of testDistances) {
+      rig.update(1, true, distance, 0);
       part.apply(part, { time: 0, delta: 1 / 60, reduced: false, distance, speed: 0 });
       for (const flight of data.flights) {
         for (const member of flight.members) {
@@ -109,8 +107,8 @@ test('all four seasonal species have distinct 3D paper silhouettes inside season
             part.apply(part, { time: t, delta: 0.05, reduced: false, distance, speed: 0 });
             const pose = flight.samplePose(member, t, distance, 1, false);
             if (pose.scale === 0) continue;
-            expect(pose.x, `${data.season} min x at d=${distance}`).toBeGreaterThan(minX);
-            expect(pose.x, `${data.season} max x at d=${distance}`).toBeLessThan(maxX);
+            point.set(pose.x, pose.y, pose.z).project(camera);
+            expect(Math.abs(point.x), `${data.season} stays in view at d=${distance}`).toBeLessThan(1);
             expect(pose.y, `${data.season} above peaks`).toBeGreaterThan(4.8);
             if (data.season === 'summer') {
               expect(pose.y, 'summer storks stay below the sun disc').toBeLessThan(7.1);

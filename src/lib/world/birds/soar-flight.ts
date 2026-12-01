@@ -2,12 +2,10 @@ import * as THREE from 'three';
 import { FlightGroup } from './flight-group';
 import type { BirdPose, DistantBirdMember } from './types';
 
+/** Limits the turn after a reverse, so one frame cannot rotate the flock sharply. */
+const MAX_TURN_SPEED = 8;
+
 export interface SoarFlightOptions {
-  homeX: number;
-  trackMinX: number;
-  trackMaxX: number;
-  /** Share of reader scroll distance followed inside trackMinX..trackMaxX (0..1). */
-  follow: number;
   baseY: number;
   baseZ: number;
   radiusX: number;
@@ -21,12 +19,8 @@ export interface SoarFlightOptions {
   direction: 1 | -1;
 }
 
-/** Birds that circle a sky point and follow the reader inside a track. */
+/** Birds that circle the van throughout the route in both directions. */
 export class SoarFlight extends FlightGroup {
-  private readonly homeX: number;
-  private readonly trackMinX: number;
-  private readonly trackMaxX: number;
-  private readonly follow: number;
   private readonly baseY: number;
   private readonly baseZ: number;
   private readonly radiusX: number;
@@ -39,10 +33,6 @@ export class SoarFlight extends FlightGroup {
 
   constructor(options: SoarFlightOptions, members: DistantBirdMember[]) {
     super(members);
-    this.homeX = options.homeX;
-    this.trackMinX = options.trackMinX;
-    this.trackMaxX = options.trackMaxX;
-    this.follow = options.follow;
     this.baseY = options.baseY;
     this.baseZ = options.baseZ;
     this.radiusX = options.radiusX;
@@ -54,21 +44,8 @@ export class SoarFlight extends FlightGroup {
     this.direction = options.direction;
   }
 
-  protected settle(distance: number): void {
-    this.runtime.focusX = this.focusAt(distance);
-  }
-
-  protected advance(distance: number, dt: number): void {
+  protected advance(dt: number): void {
     const runtime = this.runtime;
-    const goalX = this.focusAt(distance);
-    if (runtime.focusX === undefined) {
-      runtime.focusX = goalX;
-      runtime.focusVx = 0;
-    } else {
-      const prev = runtime.focusX;
-      runtime.focusX += (goalX - runtime.focusX) * (1 - Math.exp(-dt * 2.8));
-      runtime.focusVx = (runtime.focusX - prev) / dt;
-    }
 
     const omega = (Math.PI * 2) / this.orbitPeriod + Math.abs(runtime.scrollVel) * this.scrollOrbitGain;
     runtime.orbitAngle += omega * dt * this.direction;
@@ -81,7 +58,8 @@ export class SoarFlight extends FlightGroup {
       runtime.yaw = targetYaw;
       runtime.yawRate = 0;
     } else {
-      const step = this.angleDelta(runtime.yaw, targetYaw) * (1 - Math.exp(-dt * 5.5));
+      const turn = this.angleDelta(runtime.yaw, targetYaw) * (1 - Math.exp(-dt * 5.5));
+      const step = THREE.MathUtils.clamp(turn, -MAX_TURN_SPEED * dt, MAX_TURN_SPEED * dt);
       runtime.yaw += step;
       runtime.yawRate = step / dt;
     }
@@ -107,12 +85,11 @@ export class SoarFlight extends FlightGroup {
     const cosT = Math.cos(theta);
     const sinT = Math.sin(theta);
 
-    const focusX = runtime.focusX ?? this.focusAt(distance);
     const driftX = Math.sin(clock * 0.31 + member.driftSeed) * member.driftX;
     const driftY = Math.sin(clock * 0.43 + member.driftSeed * 1.7) * member.driftY;
     const surgeLift = reduced ? 0 : runtime.surge * 0.18;
 
-    const x = focusX + member.dx + this.radiusX * sinT + driftX + runtime.escapeX;
+    const x = distance + member.dx + this.radiusX * sinT + driftX + runtime.escapeX;
     const y =
       this.baseY +
       member.dy +
@@ -140,16 +117,5 @@ export class SoarFlight extends FlightGroup {
     out.roll = roll;
     out.flap = wing.flap;
     return out;
-  }
-
-  /** The horizontal sky center this group follows for a reader distance. */
-  private focusAt(distance: number): number {
-    const clamped = THREE.MathUtils.clamp(distance, this.trackMinX, this.trackMaxX);
-    return THREE.MathUtils.lerp(this.homeX, clamped, this.follow);
-  }
-
-  /** The shortest signed angle between two headings, in radians. */
-  private angleDelta(from: number, to: number): number {
-    return Math.atan2(Math.sin(to - from), Math.cos(to - from));
   }
 }

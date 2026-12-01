@@ -1,26 +1,13 @@
 import * as THREE from 'three';
-import { TRACK_LENGTH } from '../../route/route';
-import { SEASON_BORDERS, seasonCenter } from '../../route/seasons';
+import { seasonCenter } from '../../route/seasons';
 import type { PaperAssets } from '../../paper/paper-assets';
 import type { SceneryContext } from '../../scene-context';
 import { DistantBirdSeason } from '../../birds/distant-bird-season';
 import type { FlightGroup } from '../../birds/flight-group';
-import type { BirdSeason } from '../../birds/types';
+import type { BirdSeason, BirdSpecies } from '../../birds/types';
 import { buildBirdMeshes, type BirdMeshes } from './bird-shapes';
-import { BIRD_SPECIES, type BirdSpecies } from './bird-species';
-import { autumnFlights, winterEndFlights } from './distant-birds-autumn';
-import { springFlights, summerFlights, winterStartFlights } from './distant-birds-flights';
-
-interface SeasonSetup {
-  season: BirdSeason;
-  species: BirdSpecies;
-  fadeInStart: number;
-  fadeInEnd: number;
-  fadeOutStart: number;
-  fadeOutEnd: number;
-  motionSpan: number;
-  flights: FlightGroup[];
-}
+import { BIRD_SPECIES } from './bird-species';
+import { createBirdFlight } from './distant-birds-flights';
 
 function makeInstanced(
   assets: PaperAssets,
@@ -37,106 +24,55 @@ function makeInstanced(
 
 function addSeasonGroup(
   ctx: SceneryContext,
-  setup: SeasonSetup,
+  id: BirdSeason,
+  species: BirdSpecies,
+  flight: FlightGroup,
   cache: Map<BirdSpecies, BirdMeshes>,
 ): DistantBirdSeason {
-  const centerX = seasonCenter(setup.season);
-  const count = setup.flights.reduce((total, flight) => total + flight.members.length, 0);
-  const group = ctx.place(`distant-birds-${setup.season}`, centerX, 0, 1, 0);
-
-  let meshes = cache.get(setup.species);
+  const centerX = seasonCenter(id);
+  const group = ctx.place(`distant-birds-${id}`, centerX, 0, 1, 0);
+  let meshes = cache.get(species);
   if (!meshes) {
-    meshes = buildBirdMeshes(setup.species);
-    cache.set(setup.species, meshes);
+    meshes = buildBirdMeshes(species);
+    cache.set(species, meshes);
   }
 
-  const spec = BIRD_SPECIES[setup.species];
-  const prefix = `distant-birds-${setup.season}-${setup.species}`;
-  const bodies = makeInstanced(ctx.assets, meshes.body, count, `${prefix}-bodies`);
-  const leftWings = makeInstanced(ctx.assets, meshes.leftWing, count, `${prefix}-wings-left`);
-  const rightWings = makeInstanced(ctx.assets, meshes.rightWing, count, `${prefix}-wings-right`);
+  const prefix = `distant-birds-${id}-${species}`;
+  const bodies = makeInstanced(ctx.assets, meshes.body, flight.members.length, `${prefix}-bodies`);
+  const leftWings = makeInstanced(ctx.assets, meshes.leftWing, flight.members.length, `${prefix}-wings-left`);
+  const rightWings = makeInstanced(ctx.assets, meshes.rightWing, flight.members.length, `${prefix}-wings-right`);
   group.add(bodies, leftWings, rightWings);
-
+  const spec = BIRD_SPECIES[species];
   const season = new DistantBirdSeason({
-    season: setup.season,
-    species: setup.species,
+    season: id,
+    species,
     wingOffset: spec.wingOffset,
     dorsalTilt: spec.dorsalTilt,
     centerX,
-    fadeInStart: setup.fadeInStart,
-    fadeInEnd: setup.fadeInEnd,
-    fadeOutStart: setup.fadeOutStart,
-    fadeOutEnd: setup.fadeOutEnd,
-    flights: setup.flights,
+    flights: [flight],
     bodies,
     leftWings,
     rightWings,
   });
   group.userData.distantBirds = season;
-  group.userData.motionSpan = setup.motionSpan;
-
-  // Populate initial matrices at route start so winter-start appears on frame 1.
+  // Every appearance can be the next one on a reverse or a large route step.
+  // Inactive groups only test the season; they never advance the shared flight.
+  group.userData.motionSpan = Infinity;
   group.visible = season.update(0, 1 / 60, 0, true);
   ctx.animate(group, 'distant-birds');
   return season;
 }
 
-/** One distinct 3D folded-paper bird species per season, moving along with reader scroll. */
+/** One flock follows the van. Only its seasonal appearance changes at route borders. */
 export function addDistantBirds(ctx: SceneryContext): DistantBirdSeason[] {
-  const seasons: SeasonSetup[] = [
-    {
-      season: 'winter-start',
-      species: 'bullfinch',
-      motionSpan: 26,
-      fadeInStart: -10,
-      fadeInEnd: -9,
-      fadeOutStart: SEASON_BORDERS.spring - 2.6,
-      fadeOutEnd: SEASON_BORDERS.spring - 0.3,
-      flights: winterStartFlights(),
-    },
-    {
-      season: 'spring',
-      species: 'swallow',
-      motionSpan: 30,
-      fadeInStart: SEASON_BORDERS.spring - 0.2,
-      fadeInEnd: SEASON_BORDERS.spring + 2.2,
-      fadeOutStart: SEASON_BORDERS.summer - 2.4,
-      fadeOutEnd: SEASON_BORDERS.summer - 0.2,
-      flights: springFlights(),
-    },
-    {
-      season: 'summer',
-      species: 'stork',
-      motionSpan: 26,
-      fadeInStart: SEASON_BORDERS.summer - 0.1,
-      fadeInEnd: SEASON_BORDERS.summer + 2.2,
-      fadeOutStart: SEASON_BORDERS.autumn - 2.4,
-      fadeOutEnd: SEASON_BORDERS.autumn - 0.2,
-      flights: summerFlights(),
-    },
-    {
-      season: 'autumn',
-      species: 'goose',
-      motionSpan: 30,
-      fadeInStart: SEASON_BORDERS.autumn - 0.1,
-      fadeInEnd: SEASON_BORDERS.autumn + 2.2,
-      fadeOutStart: SEASON_BORDERS.winterEnd - 2.4,
-      fadeOutEnd: SEASON_BORDERS.winterEnd - 0.2,
-      flights: autumnFlights(),
-    },
-    {
-      season: 'winter-end',
-      species: 'bullfinch',
-      motionSpan: 28,
-      fadeInStart: SEASON_BORDERS.winterEnd - 0.1,
-      fadeInEnd: SEASON_BORDERS.winterEnd + 2.2,
-      fadeOutStart: TRACK_LENGTH + 10,
-      fadeOutEnd: TRACK_LENGTH + 11,
-      flights: winterEndFlights(),
-    },
-  ];
+  const flight = createBirdFlight();
   const cache = new Map<BirdSpecies, BirdMeshes>();
-  const built: DistantBirdSeason[] = [];
-  for (const setup of seasons) built.push(addSeasonGroup(ctx, setup, cache));
-  return built;
+  const seasons: [BirdSeason, BirdSpecies][] = [
+    ['winter-start', 'bullfinch'],
+    ['spring', 'swallow'],
+    ['summer', 'stork'],
+    ['autumn', 'goose'],
+    ['winter-end', 'bullfinch'],
+  ];
+  return seasons.map(([id, species]) => addSeasonGroup(ctx, id, species, flight, cache));
 }
