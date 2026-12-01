@@ -15,6 +15,21 @@ interface Spark {
   expanded: boolean;
 }
 
+/** The narrowest band: a mark never hides closer than this to the camera. */
+export const SPARK_SPAN = 5.6;
+/** World units a mark may sit past the edge of the view before it hides. */
+const SPARK_EDGE = 1;
+
+/**
+ * The half width of the view at `depth`, plus one unit past the edge, never
+ * below `SPARK_SPAN`. The CSS3D renderer culls nothing, so this band is the
+ * only rule that hides a mark; it follows the real frame, because a fixed
+ * number leaves a mark hidden inside a wide frame or alive outside a narrow one.
+ */
+export function sparkSpan(depth: number, halfViewTan: number, aspect: number): number {
+  return Math.max(SPARK_SPAN, Math.max(depth, 0.1) * halfViewTan * aspect + SPARK_EDGE);
+}
+
 /**
  * The world point of a spark: the top of the paper that the anchor holds, plus
  * `lift`. A mascot anchors on a mesh and an animal part on a group, so the
@@ -38,6 +53,8 @@ export class SparkLayer {
   private unsubscribeFact: () => void;
   private viewWidth = 0;
   private viewHeight = 0;
+  /** Tangent of the half view angle of the frame; `resize` keeps it current. */
+  private halfViewTan = 0;
   /** World units to CSS pixels for one unit of depth in portrait view. */
   private portraitPixels = 0;
 
@@ -57,7 +74,8 @@ export class SparkLayer {
   resize(width: number, height: number): void {
     this.viewWidth = width;
     this.viewHeight = height;
-    this.portraitPixels = (2 * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2))) / height;
+    this.halfViewTan = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2));
+    this.portraitPixels = (2 * this.halfViewTan) / height;
   }
 
   create(paper: PaperSet, onActivate: (key: Interaction) => void): void {
@@ -140,18 +158,19 @@ export class SparkLayer {
         spark.button.setAttribute('aria-label', label);
         changed = true;
       }
+      const point = spark.position;
+      const depth = -(view[2] * point.x + view[6] * point.y + view[10] * point.z + view[14]);
       // The mark keeps its anchor while the paper character moves underneath it,
       // so only the scale and the visibility need a look each frame.
       if (portrait) {
-        const point = spark.position;
-        const depth = -(view[2] * point.x + view[6] * point.y + view[10] * point.z + view[14]);
         spark.object.scale.setScalar((Math.max(depth, 0.1) * this.portraitPixels * 44) / 42);
       } else if (spark.object.scale.x !== 0.0075) {
         spark.object.scale.setScalar(0.0075);
         changed = true;
       }
-      // The marks stay visible while the vehicle moves; only distance hides them.
-      const visible = Math.abs(spark.position.x - distance) < 5.6;
+      // The marks stay visible while the vehicle moves; only distance hides
+      // them, at the edge of the frame at the mark's own depth.
+      const visible = Math.abs(point.x - distance) < sparkSpan(depth, this.halfViewTan, this.camera.aspect);
       if (spark.object.visible !== visible) {
         spark.object.visible = visible;
         spark.button.inert = !visible;

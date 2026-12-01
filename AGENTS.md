@@ -339,6 +339,11 @@ MUST NOT import `world/` or `ui/`.
   `animals/beehive.ts` are the reference: body, stripes, eye, and two wings,
   each in its own band. Do not mask the fight with `polygonOffset`: the paper
   needs a real layer order, and the gap stays correct in both renderers.
+- **Spark band**: The distance that hides a mark comes from `sparkSpan` in
+  `year/sparks.ts`: the half width of the frame at the mark's own depth, plus
+  one unit past the edge, and never below `SPARK_SPAN`. Do not write a fixed
+  number at the call site and do not count on the CSS3D renderer to cull a
+  mark, because it culls nothing; this band is the only rule that hides one.
 - **Paired parts**: Give the two sides of one paired part one beat phase.
   Store the shared phase in `userData` at build time. Separate phases make
   the left and right wings move against each other.
