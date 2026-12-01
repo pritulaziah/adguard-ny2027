@@ -273,6 +273,9 @@ MUST NOT import `world/` or `ui/`.
   `year/weather/weather-season.ts` for both the particle placement and the
   culling, so a hidden field can never hold a particle in view. A hidden
   field keeps its buffers and returns with one visibility flip.
+- **Summer pollen**: Use two warm colours for the summer particles of one
+  stratum. Do not add a third colour. More colours make the pollen read as
+  confetti.
 - **Shared paper assets**: One `PaperAssets` in `paper-assets.ts` owns every
   shared resource of one world: the grain texture, the sheet and the
   transparent sheet material, and the cached shape and wheel geometry. The

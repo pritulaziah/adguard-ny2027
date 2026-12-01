@@ -1,36 +1,49 @@
 import { TRACK_LENGTH } from '../../route';
 import { SEASON_BORDERS } from '../../seasons';
 
-export type Season = 'winter' | 'spring' | 'summer' | 'autumn';
+/** Five weather zones along the route: opening blizzard, spring pollen, summer pollen, autumn leaves, finale snow. */
+export type Season = 'winter-start' | 'spring' | 'summer' | 'autumn' | 'winter-end';
 
-export const SEASONS: Season[] = ['winter', 'spring', 'summer', 'autumn'];
+export const SEASONS: Season[] = ['winter-start', 'spring', 'summer', 'autumn', 'winter-end'];
 
-/** One x band that holds the particles of a season. */
+/** One x band that holds the particles of a weather zone. */
 export type SeasonBand = readonly [start: number, end: number];
 export type SeasonBands = readonly SeasonBand[];
 
 /**
- * The x bands of one season. Winter has two bands: the opening scene and the
- * finale. The weather culling and the particle placement share these bands.
+ * The x bands of one weather zone. Weather culling and particle placement
+ * share these bands so a hidden field never holds a particle in view.
  */
 export function seasonBands(season: Season): SeasonBands {
   switch (season) {
-    case 'winter':
-      return [
-        [-14, SEASON_BORDERS.spring],
-        [SEASON_BORDERS.winterEnd - 1.5, TRACK_LENGTH + 14.5],
-      ];
+    case 'winter-start':
+      return [[-14, SEASON_BORDERS.spring + 0.5]];
     case 'spring':
       return [[SEASON_BORDERS.spring - 0.5, SEASON_BORDERS.summer + 0.5]];
     case 'summer':
       return [[SEASON_BORDERS.summer - 0.5, SEASON_BORDERS.autumn + 0.5]];
     case 'autumn':
       return [[SEASON_BORDERS.autumn - 0.5, SEASON_BORDERS.winterEnd + 0.5]];
+    case 'winter-end':
+      return [[SEASON_BORDERS.winterEnd - 1.5, TRACK_LENGTH + 14.5]];
   }
 }
 
-/** Returns one build-time x for a weather particle in the given season. */
+/** Soft fade widths at each end of a zone so seasons cross-fade smoothly. */
+export function seasonFade(season: Season): readonly [start: number, end: number] {
+  switch (season) {
+    case 'winter-start':
+      return [0, 1.8];
+    case 'winter-end':
+      return [1.8, 0];
+    default:
+      return [1.6, 1.6];
+  }
+}
+
+/** Returns one build-time x for a weather particle in the given weather zone. */
 export function sampleSeasonX(season: Season, index: number, rng: () => number): number {
-  const [start, end] = seasonBands(season)[season === 'winter' ? index % 2 : 0];
+  const bands = seasonBands(season);
+  const [start, end] = bands[index % bands.length];
   return start + rng() * (end - start);
 }
