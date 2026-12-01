@@ -5,5 +5,12 @@ import type { DistantBirdSeason } from './distant-bird-season';
 export const distantBirds: PartMotion = (part, frame) => {
   const season = part.mesh.userData.distantBirds as DistantBirdSeason | undefined;
   if (!season) return;
-  part.mesh.visible = season.update(frame.time, frame.delta, frame.distance, frame.reduced, frame.speed);
+  part.mesh.visible = season.update(
+    frame.time,
+    frame.delta,
+    frame.distance,
+    frame.reduced,
+    frame.speed,
+    frame.departure,
+  );
 };

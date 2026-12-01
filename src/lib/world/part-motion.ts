@@ -76,6 +76,8 @@ export interface MotionFrame {
   reduced: boolean;
   distance: number;
   speed?: number;
+  /** How far the finale van has left the last stop, in world units. */
+  departure?: number;
 }
 
 export type PartMotion = (part: PaperPart, frame: MotionFrame) => void;

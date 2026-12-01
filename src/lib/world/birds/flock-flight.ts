@@ -90,7 +90,7 @@ export class FlockFlight extends FlightGroup {
     const driftY = Math.sin(clock * 0.45 + member.driftSeed * 1.7) * member.driftY;
     const surgeLift = reduced ? 0 : runtime.surge * 0.16;
 
-    const x = leadX + member.dx + driftX;
+    const x = leadX + member.dx + driftX + runtime.escapeX;
     const y =
       this.baseY +
       member.dy +
@@ -101,7 +101,7 @@ export class FlockFlight extends FlightGroup {
       wing.lift;
     const z = this.baseZ + member.dz + Math.sin(progress * Math.PI) * 0.4;
 
-    const vx = Math.max(this.idleSpeed, runtime.flockVx);
+    const vx = Math.max(this.idleSpeed, runtime.flockVx) + runtime.escapeVx;
     const dProgress = vx / span;
     const vy = (this.climb + this.arcY * Math.PI * Math.cos(progress * Math.PI)) * dProgress;
     const vz = 0.4 * Math.PI * Math.cos(progress * Math.PI) * dProgress;

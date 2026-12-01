@@ -3,6 +3,13 @@ import { Wingbeat } from './wingbeat';
 import type { BirdPose, DistantBirdMember, FlightRuntime, WingState } from './types';
 
 /**
+ * The leaving flock flies twice the van offset. The flock sits deeper in the
+ * scene, where the frame is wider, and it keeps its orbit spread, so it needs
+ * the extra room to clear the right edge.
+ */
+const FINALE_FLIGHT_GAIN = 2;
+
+/**
  * One flight group of sky birds. The base class owns the scroll response and
  * the runtime state that every group shares. A subclass decides where its
  * birds fly and how one bird is posed.
@@ -16,6 +23,8 @@ export abstract class FlightGroup {
     focusVx: 0,
     yawRate: 0,
     flockVx: 0,
+    escapeX: 0,
+    escapeVx: 0,
   };
   protected readonly wingbeat = new Wingbeat();
   private readonly wing: WingState = { flap: 0, lift: 0 };
@@ -23,9 +32,14 @@ export abstract class FlightGroup {
   protected constructor(readonly members: DistantBirdMember[]) {}
 
   /** Smooths the reader scroll into velocity, surge, and the wingbeat clock. */
-  update(delta: number, distance: number, speed: number | undefined, reduced: boolean): void {
+  update(delta: number, distance: number, speed: number | undefined, reduced: boolean, departure = 0): void {
     const runtime = this.runtime;
     const dt = THREE.MathUtils.clamp(delta, 1 / 120, 0.1);
+    // The van drives off the last stop, and the flock leaves with it. The offset
+    // shares the van timing and turns into the heading of the flight.
+    const escape = Math.max(0, departure) * FINALE_FLIGHT_GAIN;
+    runtime.escapeVx = reduced ? 0 : Math.max(0, escape - runtime.escapeX) / dt;
+    runtime.escapeX = escape;
     const rawSpeed =
       speed !== undefined ? speed : runtime.lastDistance === undefined ? 0 : (distance - runtime.lastDistance) / dt;
     const clampedSpeed = THREE.MathUtils.clamp(rawSpeed, -14, 14);
@@ -64,6 +78,8 @@ export abstract class FlightGroup {
     runtime.yawRate = 0;
     runtime.flockX = undefined;
     runtime.flockVx = 0;
+    runtime.escapeX = 0;
+    runtime.escapeVx = 0;
     runtime.lastDistance = distance;
   }
 

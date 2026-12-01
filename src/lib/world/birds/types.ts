@@ -51,6 +51,10 @@ export interface FlightRuntime {
   flockX?: number;
   /** Forward speed of the autumn flock on the current frame. */
   flockVx: number;
+  /** World X that the flock has flown away from the last stop with the van. */
+  escapeX: number;
+  /** Horizontal escape velocity on the current frame. */
+  escapeVx: number;
   /** Previous distance for speed fallback when frame.speed is omitted. */
   lastDistance?: number;
 }

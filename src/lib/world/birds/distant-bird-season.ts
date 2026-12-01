@@ -67,7 +67,7 @@ export class DistantBirdSeason {
   }
 
   /** Writes all 3D body and wing matrices for this season group. */
-  update(time: number, delta: number, distance: number, reduced: boolean, speed?: number): boolean {
+  update(time: number, delta: number, distance: number, reduced: boolean, speed?: number, departure = 0): boolean {
     const fadeIn = THREE.MathUtils.smoothstep(distance, this.fadeInStart, this.fadeInEnd);
     const fadeOut = 1 - THREE.MathUtils.smoothstep(distance, this.fadeOutStart, this.fadeOutEnd);
     const seasonFade = Math.min(fadeIn, fadeOut);
@@ -79,7 +79,7 @@ export class DistantBirdSeason {
     const [wx, wy, wz] = this.wingOffset;
     let index = 0;
     for (const flight of this.flights) {
-      flight.update(delta, distance, speed, reduced);
+      flight.update(delta, distance, speed, reduced, departure);
       for (const member of flight.members) {
         const pose = flight.samplePoseInto(member, time, distance, seasonFade, reduced, this.dorsalTilt, this.pose);
         this.pos.set(pose.x - this.centerX, pose.y, pose.z);

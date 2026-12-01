@@ -238,19 +238,6 @@ export class YearWorld {
 
       this.rig.update(step, false, this.motion.distance, this.motion.speed);
       this.weather.update(this.camera);
-      if (this.paper) {
-        // The finale portraits start once the route comes near them, so the
-        // first frame never holds the pictures of the end of the route.
-        this.paper.portraits.load(this.motion.distance);
-        this.partFrames.update(
-          this.paper.animated,
-          this.time,
-          step,
-          this.reduced,
-          this.motion.distance,
-          this.motion.speed,
-        );
-      }
 
       const settledNow = this.settle.update(step, this.rig.distanceToTarget(), this.motion.moving, state.cameraSettled);
       if (settledNow) this.journey.update(s => ({ ...s, cameraSettled: true }));
@@ -261,6 +248,21 @@ export class YearWorld {
         state.cameraSettled || settledNow,
         this.rig.portrait,
       );
+      if (this.paper) {
+        // The finale portraits start once the route comes near them, so the
+        // first frame never holds the pictures of the end of the route.
+        this.paper.portraits.load(this.motion.distance);
+        // The sky birds leave the frame with the van, so the offset reaches them too.
+        this.partFrames.update(
+          this.paper.animated,
+          this.time,
+          step,
+          this.reduced,
+          this.motion.distance,
+          this.motion.speed,
+          departureOffset,
+        );
+      }
       this.fleet?.update(this.motion.distance, step, this.time, this.reduced, departureOffset);
       layersChanged = this.updateLayers();
     }

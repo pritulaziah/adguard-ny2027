@@ -74,7 +74,7 @@ export class SoarFlight extends FlightGroup {
     runtime.orbitAngle += omega * dt * this.direction;
 
     const theta = this.orbitPhase + runtime.orbitAngle;
-    const vx = runtime.focusVx + this.radiusX * omega * this.direction * Math.cos(theta);
+    const vx = runtime.focusVx + runtime.escapeVx + this.radiusX * omega * this.direction * Math.cos(theta);
     const vz = -this.radiusZ * omega * this.direction * Math.sin(theta);
     const targetYaw = Math.atan2(-vz, vx);
     if (runtime.yaw === undefined) {
@@ -85,6 +85,8 @@ export class SoarFlight extends FlightGroup {
       runtime.yaw += step;
       runtime.yawRate = step / dt;
     }
+    // A flock that leaves the frame beats its wings, so it does not glide away.
+    runtime.surge = Math.max(runtime.surge, THREE.MathUtils.clamp(runtime.escapeVx / 4, 0, 1));
   }
 
   samplePoseInto(
@@ -110,7 +112,7 @@ export class SoarFlight extends FlightGroup {
     const driftY = Math.sin(clock * 0.43 + member.driftSeed * 1.7) * member.driftY;
     const surgeLift = reduced ? 0 : runtime.surge * 0.18;
 
-    const x = focusX + member.dx + this.radiusX * sinT + driftX;
+    const x = focusX + member.dx + this.radiusX * sinT + driftX + runtime.escapeX;
     const y =
       this.baseY +
       member.dy +
@@ -120,7 +122,7 @@ export class SoarFlight extends FlightGroup {
       wing.lift;
     const z = this.baseZ + member.dz + this.radiusZ * cosT;
 
-    const vx = (reduced ? 0 : runtime.focusVx) + this.radiusX * omega * this.direction * cosT;
+    const vx = (reduced ? 0 : runtime.focusVx + runtime.escapeVx) + this.radiusX * omega * this.direction * cosT;
     const vz = -this.radiusZ * omega * this.direction * sinT;
     const vy = this.radiusY * omega * this.direction * (1.1 * Math.cos(theta * 2) - 0.45 * sinT);
 

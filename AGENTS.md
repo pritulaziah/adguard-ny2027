@@ -389,6 +389,14 @@ MUST NOT import `world/` or `ui/`.
   picture of the route end to the same class. Do not await it in
   `YearWorld.load`: the first frame then waits for bytes that the reader may
   not reach.
+- **Finale sky birds**: The last flock of sky birds leaves the frame with the
+  departing van. `FinaleStage` owns the departure offset. `PartFrames` passes it
+  to each motion as `MotionFrame.departure`. `FlightGroup` turns it into
+  `runtime.escapeX` and `runtime.escapeVx`, so a bird faces its flight and beats
+  its wings. The flock flies twice the van offset: its plane is deeper, where the
+  frame is wider, and its orbit spread stays. Do not let a flock circle a fixed
+  point after the van leaves. With reduced motion the flock goes off the frame at
+  once, as the van does.
 - **Spark anchor**: Place a spark from the world bounds of its anchor
   (`sparkPoint` in `year/sparks.ts`), never from the anchor origin. The
   anchor is a mesh for a mascot and a group for an animal part, so one rule
