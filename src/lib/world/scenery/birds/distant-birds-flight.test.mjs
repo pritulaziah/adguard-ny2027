@@ -104,9 +104,9 @@ test('light gulls are replaced by seasonal birds in the full scenery', async () 
   expect(PART_KINDS).toContain('distant-birds');
 
   const set = await createPaperScenery(new PaperAssets(), createScalarUniform(0));
-  expect(set.group.getObjectByName('gull-wing-left')).toBeUndefined();
-  expect(set.group.getObjectByName('gull-wing-right')).toBeUndefined();
-  expect(set.animated.filter(part => part.kind === 'distant-birds')).toHaveLength(5);
+  expect(set.scene.group.getObjectByName('gull-wing-left')).toBeUndefined();
+  expect(set.scene.group.getObjectByName('gull-wing-right')).toBeUndefined();
+  expect(set.scene.animated.filter(part => part.kind === 'distant-birds')).toHaveLength(5);
   expect(set.birds).toHaveLength(5);
 }, 60000);
 

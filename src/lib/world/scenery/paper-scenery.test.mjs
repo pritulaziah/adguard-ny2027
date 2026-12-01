@@ -12,37 +12,37 @@ test('every scenery object has its own mesh and keeps colors', async () => {
 
   // Shape templates are keyed by depth, not by size. A size-keyed cache grows to hundreds.
   expect(assets.templateCount).toBeLessThan(100);
-  expect(set.parts.length).toBeGreaterThan(30);
-  for (const part of set.parts) expect(typeof part.apply, part.kind).toBe('function');
+  expect(set.scene.parts.length).toBeGreaterThan(30);
+  for (const part of set.scene.parts) expect(typeof part.apply, part.kind).toBe('function');
 
   // Anchors that never move stay out of the frame loop.
-  expect(set.animated.length).toBeGreaterThan(20);
-  expect(set.animated.length).toBeLessThan(set.parts.length);
-  expect(set.animated.some(part => part.kind === 'still')).toBe(false);
+  expect(set.scene.animated.length).toBeGreaterThan(20);
+  expect(set.scene.animated.length).toBeLessThan(set.scene.parts.length);
+  expect(set.scene.animated.some(part => part.kind === 'still')).toBe(false);
 
-  for (const part of set.animated) {
+  for (const part of set.scene.animated) {
     expect(Number.isFinite(part.worldX), part.kind).toBe(true);
     expect(part.worldX).toBeGreaterThan(-20);
     expect(part.worldX).toBeLessThan(120);
   }
 
   // A figure's head, eyes, and accessories must act as one paper puppet.
-  for (const key of set.objects.keys()) {
-    const figure = set.parts.filter(part => part.key === key);
+  for (const key of set.anchors.keys()) {
+    const figure = set.scene.parts.filter(part => part.key === key);
     expect(new Set(figure.map(part => part.phase)).size, key).toBe(1);
     for (const part of figure) expect(part.mesh.userData.gesturePhase, key).toBe(part.phase);
   }
 
   // Static details no longer collapse into two route-wide batches.
-  expect(set.group.getObjectByName('folded-paper-details')).toBeUndefined();
-  expect(set.group.getObjectByName('folded-paper-firs')).toBeUndefined();
+  expect(set.scene.group.getObjectByName('folded-paper-details')).toBeUndefined();
+  expect(set.scene.group.getObjectByName('folded-paper-firs')).toBeUndefined();
 
   const objects = [
-    ...set.group.getObjectsByProperty('name', 'paper-fir'),
-    ...set.group.getObjectsByProperty('name', 'paper-cloud'),
-    ...set.group.getObjectsByProperty('name', 'layered-paper-tree-spring-green'),
-    ...set.group.getObjectsByProperty('name', 'paper-cabin'),
-    ...set.group.getObjectsByProperty('name', 'spring-meadow-cluster'),
+    ...set.scene.group.getObjectsByProperty('name', 'paper-fir'),
+    ...set.scene.group.getObjectsByProperty('name', 'paper-cloud'),
+    ...set.scene.group.getObjectsByProperty('name', 'layered-paper-tree-spring-green'),
+    ...set.scene.group.getObjectsByProperty('name', 'paper-cabin'),
+    ...set.scene.group.getObjectsByProperty('name', 'spring-meadow-cluster'),
   ];
   expect(objects.length).toBeGreaterThan(30);
   for (const object of objects) {
@@ -56,7 +56,7 @@ test('every scenery object has its own mesh and keeps colors', async () => {
   // Static child shapes merge into the object mesh. Animated parts stay separate.
   let meshes = 0;
   let unnamed = 0;
-  set.group.traverse(object => {
+  set.scene.group.traverse(object => {
     if (!(object instanceof THREE.Mesh)) return;
     meshes++;
     if (!object.name) unnamed++;
@@ -72,30 +72,30 @@ test('every scenery object has its own mesh and keeps colors', async () => {
     ['bunny', 'squirrel'],
     ['cat', 'owl'],
   ];
-  expect([...set.objects.keys()].sort()).toEqual(
+  expect([...set.anchors.keys()].sort()).toEqual(
     ['deer', 'snowman', ...pairs.flat(), 'agnar', 'tengu', 'diana'].sort(),
   );
-  expect(set.group.getObjectsByProperty('name', 'paper-snowman')).toHaveLength(1);
-  set.group.updateMatrixWorld(true);
+  expect(set.scene.group.getObjectsByProperty('name', 'paper-snowman')).toHaveLength(1);
+  set.scene.group.updateMatrixWorld(true);
   for (const [index, pair] of pairs.entries()) {
     const centre = stopX(index + 2);
-    const left = set.objects.get(pair[0]).getWorldPosition(new THREE.Vector3());
-    const right = set.objects.get(pair[1]).getWorldPosition(new THREE.Vector3());
+    const left = set.anchors.get(pair[0]).getWorldPosition(new THREE.Vector3());
+    const right = set.anchors.get(pair[1]).getWorldPosition(new THREE.Vector3());
     expect(left.x, `${pair[0]} is left of its story`).toBeLessThan(centre - 2);
     expect(right.x, `${pair[1]} is right of its story`).toBeGreaterThan(centre + 2);
     expect(centre - left.x).toBeLessThan(4.5);
     expect(right.x - centre).toBeLessThan(4.5);
   }
-  expect(set.group.getObjectByName('paper-willow')).toBeUndefined();
-  expect(set.group.getObjectsByProperty('name', 'paper-cabin')).toHaveLength(0);
-  expect(set.group.getObjectByName('paper-finale-tree')).toBeTruthy();
-  expect(set.group.getObjectByName('paper-finale-gifts-back')).toBeTruthy();
-  expect(set.group.getObjectByName('paper-finale-gifts-front')).toBeTruthy();
+  expect(set.scene.group.getObjectByName('paper-willow')).toBeUndefined();
+  expect(set.scene.group.getObjectsByProperty('name', 'paper-cabin')).toHaveLength(0);
+  expect(set.scene.group.getObjectByName('paper-finale-tree')).toBeTruthy();
+  expect(set.scene.group.getObjectByName('paper-finale-gifts-back')).toBeTruthy();
+  expect(set.scene.group.getObjectByName('paper-finale-gifts-front')).toBeTruthy();
 }, 60000);
 
 test('every animated part can run its motion', async () => {
   const set = await createPaperScenery(new PaperAssets(), createScalarUniform(0));
-  for (const part of set.animated) {
+  for (const part of set.scene.animated) {
     expect(
       () =>
         part.apply(part, {
@@ -111,11 +111,11 @@ test('every animated part can run its motion', async () => {
 
 test('main trees keep a similar apparent height across seasons while distant trees stay small', async () => {
   const set = await createPaperScenery(new PaperAssets(), createScalarUniform(0));
-  set.group.updateMatrixWorld(true);
+  set.scene.group.updateMatrixWorld(true);
   const camera = new THREE.PerspectiveCamera(54, 1440 / 900, 0.1, 100);
   const rig = new CameraRig(camera, true);
   rig.resize(1440, 900);
-  const mainTrees = set.group.children.filter(
+  const mainTrees = set.scene.group.children.filter(
     object =>
       object.name === 'paper-fir' ||
       object.name.startsWith('layered-paper-tree-') ||
@@ -134,7 +134,7 @@ test('main trees keep a similar apparent height across seasons while distant tre
   }
   expect(mainTrees).toHaveLength(19);
   expect(Math.max(...heights) / Math.min(...heights), 'near-tree heights vary by at most 20%').toBeLessThanOrEqual(1.2);
-  const distant = set.group.getObjectsByProperty('name', 'distant-ridge-tree');
+  const distant = set.scene.group.getObjectsByProperty('name', 'distant-ridge-tree');
   expect(distant.length).toBeGreaterThan(10);
   for (const tree of distant) {
     const size = new THREE.Box3().setFromObject(tree).getSize(new THREE.Vector3());
@@ -144,8 +144,8 @@ test('main trees keep a similar apparent height across seasons while distant tre
 
 test('forest firs grow by 10% from the spaced layout while their roots stay on the ground', async () => {
   const set = await createPaperScenery(new PaperAssets(), createScalarUniform(0));
-  set.group.updateMatrixWorld(true);
-  const firs = set.group.getObjectsByProperty('name', 'paper-fir');
+  set.scene.group.updateMatrixWorld(true);
+  const firs = set.scene.group.getObjectsByProperty('name', 'paper-fir');
   const previousHeights = [
     [-6.2, 3.2],
     [-3.6, 3.35],
@@ -168,8 +168,8 @@ test('forest firs grow by 10% from the spaced layout while their roots stay on t
 
 test('nearby tree crowns leave gaps between small groups along the full route', async () => {
   const set = await createPaperScenery(new PaperAssets(), createScalarUniform(0));
-  set.group.updateMatrixWorld(true);
-  const trees = set.group.children.filter(
+  set.scene.group.updateMatrixWorld(true);
+  const trees = set.scene.group.children.filter(
     object =>
       object.name === 'paper-fir' ||
       object.name.startsWith('layered-paper-tree-') ||

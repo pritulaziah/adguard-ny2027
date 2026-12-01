@@ -3,7 +3,6 @@ import { CSS3DSprite } from 'three/addons/renderers/CSS3DRenderer.js';
 import { get } from 'svelte/store';
 import { language, translations, type Interaction } from '../../content/i18n';
 import { objectFact, type FactPosition } from '../../content/object-fact';
-import type { PaperSet } from '../scenery';
 
 interface Spark {
   key: Interaction;
@@ -81,13 +80,12 @@ export class SparkLayer {
     this.portraitPixels = (2 * this.halfViewTan) / height;
   }
 
-  create(paper: PaperSet, onActivate: (key: Interaction) => void): void {
-    // One lookup per object, instead of a scan of every part for each object.
-    const parts = new Map(paper.parts.map(part => [part.mesh, part]));
-    for (const [key, anchor] of paper.objects) {
-      const part = parts.get(anchor);
-      if (!part) continue;
-      this.spark(anchor, key, () => onActivate(key), part.sparkLift);
+  create(anchors: Iterable<[Interaction, THREE.Object3D]>, onActivate: (key: Interaction) => void): void {
+    for (const [key, anchor] of anchors) {
+      // The anchor carries its own lift, so the spark layer never reads the
+      // part list of the build.
+      const lift: unknown = anchor.userData.sparkLift;
+      this.spark(anchor, key, () => onActivate(key), typeof lift === 'number' ? lift : undefined);
     }
   }
 

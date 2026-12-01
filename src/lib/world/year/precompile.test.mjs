@@ -29,7 +29,7 @@ test('the precompile pass covers every mesh in both viewport shapes', () => {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 100);
   const set = createPaperScenery(assets, createScalarUniform(0));
-  scene.add(set.group);
+  scene.add(set.scene.group);
   // The fireworks sit near the end of the route with their own transparent
   // material, so a pass that stops short of them stalls the finale.
   const fireworks = new FinaleFireworks(assets, scene, camera, false);

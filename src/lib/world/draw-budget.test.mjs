@@ -86,7 +86,7 @@ function buildWorld() {
   const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 100);
   createWalls(assets, scene, createScalarUniform(0));
   const paper = createPaperScenery(assets, createScalarUniform(0));
-  scene.add(paper.group);
+  scene.add(paper.scene.group);
   const weather = new WeatherLayer(scene, false, seeded(WEATHER_SEED));
   const fireworks = new FinaleFireworks(assets, scene, camera, false);
   const fleet = new SeasonalFleet(assets, scene);

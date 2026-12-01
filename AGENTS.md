@@ -61,7 +61,7 @@ year without a long list of release notes.
 │           ├── route/          # Route length, stops, seasons, summer bridge, and finale layout
 │           ├── birds/          # Sky bird classes: wingbeat, flights, season group
 │           ├── year/           # Frame loop, input, sparks, CSS layer; camera/, story/, finale/, weather/
-│           ├── scenery/        # Route builders grouped by object: ground/, trees/, sky/, birds/, stations/, mascots/, summer/
+│           ├── scenery/        # Route layout and builders grouped by object: ground/, trees/, sky/, birds/, stations/, mascots/, summer/
 │           ├── animals/        # PaperAnimal base and gesture timing; figures/ and motions/
 │           └── vehicles/       # Retro van, roof cargo, wheels, exhaust
 ├── public/                     # Fonts, logo, mascot images, story covers, screenshots

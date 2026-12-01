@@ -78,7 +78,7 @@ test('a language switch rewrites the mark labels, and a still frame writes none'
   const layer = new SparkLayer(new THREE.Scene(), camera);
   layer.resize(1440, 900);
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), paper());
-  layer.create({ parts: [{ mesh }], objects: new Map([['deer', mesh]]) }, () => {});
+  layer.create(new Map([['deer', mesh]]), () => {});
   const button = elements[0];
 
   expect(button.title).toBe(translations.en.interactions.deer.label);
@@ -95,6 +95,30 @@ test('a language switch rewrites the mark labels, and a still frame writes none'
   layer.update(0, false);
   expect(writes.labels).toBe(1);
 
+  layer.destroy();
+  language.set('en');
+  vi.unstubAllGlobals();
+});
+
+test('a mark takes its lift from the anchor, not from a part list', () => {
+  language.set('en');
+  stubDocument();
+  const camera = new THREE.PerspectiveCamera(55, 1.6, 0.1, 100);
+  camera.updateMatrixWorld();
+  const cssScene = new THREE.Scene();
+  const layer = new SparkLayer(cssScene, camera);
+  layer.resize(1440, 900);
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), paper());
+  mesh.position.set(0, 0, -FIGURE_DEPTH);
+  mesh.userData.sparkLift = 2;
+  mesh.updateMatrixWorld();
+
+  // The build stores the lift on the anchor, so the iterable of anchors is
+  // enough for the frame layer.
+  layer.create(new Map([['deer', mesh]]), () => {});
+
+  const sprite = cssScene.children[0];
+  expect(sprite.position.y).toBeCloseTo(sparkPoint(mesh, 2).y);
   layer.destroy();
   language.set('en');
   vi.unstubAllGlobals();

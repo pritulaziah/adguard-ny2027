@@ -8,9 +8,9 @@ import { SEASON_BORDERS } from '../route/seasons.ts';
 
 test('perched birds keep two small feet attached while reacting', async () => {
   const set = await createPaperScenery(new PaperAssets(), createScalarUniform(0));
-  set.group.updateMatrixWorld(true);
+  set.scene.group.updateMatrixWorld(true);
   for (const key of ['bird', 'owl']) {
-    const anchor = set.objects.get(key);
+    const anchor = set.anchors.get(key);
     const body = key === 'owl' ? anchor.parent : anchor;
     const feet = ['left', 'right'].map(side => body.getObjectByName(`${key}-foot-${side}`));
     for (const foot of feet) {
@@ -24,11 +24,11 @@ test('perched birds keep two small feet attached while reacting', async () => {
     }
     const before = feet.map(foot => foot.getWorldPosition(new THREE.Vector3()));
     for (const time of [0.05, 0.2, 0.7]) {
-      for (const part of set.parts.filter(part => part.key === key)) {
+      for (const part of set.scene.parts.filter(part => part.key === key)) {
         part.startedAt = 0;
         part.apply(part, { time, delta: 1 / 60, reduced: false, distance: part.worldX });
       }
-      set.group.updateMatrixWorld(true);
+      set.scene.group.updateMatrixWorld(true);
       feet.forEach((foot, index) => {
         expect(
           foot.getWorldPosition(new THREE.Vector3()).distanceTo(before[index]),
@@ -41,26 +41,26 @@ test('perched birds keep two small feet attached while reacting', async () => {
 
 test('small animals keep their relative size and pond foliage stays clear', async () => {
   const set = await createPaperScenery(new PaperAssets(), createScalarUniform(0));
-  set.group.updateMatrixWorld(true);
+  set.scene.group.updateMatrixWorld(true);
   for (const [key, width, height] of [
     ['hedgehog', 0.95, 0.6],
     ['bird', 0.6, 0.5],
     ['squirrel', 0.95, 1.1],
     ['owl', 0.65, 1.0],
   ]) {
-    const anchor = set.objects.get(key);
+    const anchor = set.anchors.get(key);
     const figure = key === 'owl' ? anchor.parent : anchor;
     const size = new THREE.Box3().setFromObject(figure).getSize(new THREE.Vector3());
     expect(size.x, `${key} width`).toBeLessThanOrEqual(width);
     expect(size.y, `${key} height`).toBeLessThanOrEqual(height);
   }
-  const squirrel = set.objects.get('squirrel');
-  const acorn = set.group.getObjectByName('squirrel-acorn');
+  const squirrel = set.anchors.get('squirrel');
+  const acorn = set.scene.group.getObjectByName('squirrel-acorn');
   expect(acorn, 'the squirrel keeps its joined paw and acorn').toBeDefined();
   expect(acorn.parent, 'the paw remains attached to the fixed body anchor').toBe(squirrel);
   expect(squirrel.getObjectById(acorn.id), 'the figure anchor contains the moving cut').toBe(acorn);
   const frogX = stopX(3) + 3.05;
-  for (const flowers of set.group.getObjectsByProperty('name', 'spring-meadow-cluster')) {
+  for (const flowers of set.scene.group.getObjectsByProperty('name', 'spring-meadow-cluster')) {
     expect(Math.abs(flowers.position.x - frogX), 'flowers stay outside the pond').toBeGreaterThan(1.5);
   }
 }, 60000);
@@ -86,9 +86,9 @@ test('static groups bake into the owner mesh and parts build their own', async (
 
 test('summer butterflies stay left of the beehive and its bees', async () => {
   const set = await createPaperScenery(new PaperAssets(), createScalarUniform(0));
-  const hive = set.group.getObjectByName('paper-beehive');
+  const hive = set.scene.group.getObjectByName('paper-beehive');
   if (!hive) throw new Error('the beehive is missing');
-  const butterflies = set.parts.filter(part => part.kind === 'butterfly');
+  const butterflies = set.scene.parts.filter(part => part.kind === 'butterfly');
   expect(butterflies).toHaveLength(3);
   for (const butterfly of butterflies) {
     // The bees hover at the hive, so the butterflies must keep clear of it.
@@ -140,16 +140,16 @@ test('summer meadow trees stay clear of the autumn trees and the central story',
 
 test('autumn undergrowth stays inside its season and leaves the road and figures clear', async () => {
   const set = await createPaperScenery(new PaperAssets(), createScalarUniform(0));
-  set.group.updateMatrixWorld(true);
-  const shrubs = set.group.getObjectsByProperty('name', 'autumn-berry-shrub');
-  const floor = set.group.getObjectsByProperty('name', 'autumn-forest-floor');
+  set.scene.group.updateMatrixWorld(true);
+  const shrubs = set.scene.group.getObjectsByProperty('name', 'autumn-berry-shrub');
+  const floor = set.scene.group.getObjectsByProperty('name', 'autumn-forest-floor');
   expect(shrubs.length).toBeGreaterThan(0);
   expect(floor.some(plant => plant.position.z > 1)).toBe(true);
   expect(floor.some(plant => plant.position.z < -0.5)).toBe(true);
 
   const figures = ['paper-bunny', 'paper-squirrel', 'paper-cat'].map(name => ({
     name,
-    box: new THREE.Box3().setFromObject(set.group.getObjectByName(name)),
+    box: new THREE.Box3().setFromObject(set.scene.group.getObjectByName(name)),
   }));
   for (const plant of [...shrubs, ...floor]) {
     const box = new THREE.Box3().setFromObject(plant);
@@ -184,10 +184,10 @@ test('the scenery build starts no portrait download', () => {
   // The finale pictures belong to the end of the route. The build makes the
   // sprites and their shadows only, so the first frame never waits for them.
   const set = createPaperScenery(new PaperAssets(), createScalarUniform(0));
-  expect(set.group).toBeInstanceOf(THREE.Group);
+  expect(set.scene.group).toBeInstanceOf(THREE.Group);
   expect(set.portraits.started).toBe(false);
   for (const name of ['agnar', 'tengu', 'diana']) {
-    const sprite = set.objects.get(name);
+    const sprite = set.anchors.get(name);
     expect(sprite?.visible, `${name} waits for its picture`).toBe(false);
   }
 }, 60000);
@@ -197,7 +197,7 @@ test('the finale sprites show their picture when the portraits arrive', async ()
   set.portraits.load(STORY_END);
   await new Promise(resolve => setTimeout(resolve, 0));
   for (const name of ['agnar', 'tengu', 'diana']) {
-    const sprite = set.objects.get(name);
+    const sprite = set.anchors.get(name);
     expect(sprite?.visible, `${name} shows its picture`).toBe(true);
     expect(sprite.material.map).toBeInstanceOf(THREE.Texture);
   }

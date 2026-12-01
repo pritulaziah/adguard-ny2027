@@ -68,21 +68,21 @@ WebGL2 fallback. `window.renderer` does not exist in a production build.
 
 ## Project layout
 
-| Path                      | Content                                                                                   |
-| ------------------------- | ----------------------------------------------------------------------------------------- |
-| `src/lib/content/`        | Stories, dialog copy, figure notes, UI strings, language store                            |
-| `src/lib/ui/`             | Svelte components: wall story, story dialog, figure note                                  |
-| `src/lib/world/`          | Three.js scene root: composition, world types, `journey-state.ts`                         |
-| `src/lib/world/paper/`    | Paper engine: assets, sheet material, geometry, batching, shape tree                      |
-| `src/lib/world/route/`    | Route length, stops, seasons, summer bridge profile, finale layout                        |
-| `src/lib/world/year/`     | Frame loop, input, sparks, CSS layer, `camera/`, `story/`, `finale/`, `weather/`          |
-| `src/lib/world/scenery/`  | Route builders: `ground/`, `trees/`, `sky/`, `birds/`, `stations/`, `mascots/`, `summer/` |
-| `src/lib/world/vehicles/` | Retro van, separate roof cargo builder, wheels, exhaust                                   |
-| `src/lib/world/animals/`  | PaperAnimal base and gesture timing; `figures/` and `motions/`                            |
-| `src/App.svelte`          | Page frame, language switch, loading and error states                                     |
-| `public/`                 | Fonts, logo, WebP story covers and screenshots                                            |
-| `docs/`                   | Art direction and other long-form reference for contributors                              |
-| `.github/workflows/`      | GitHub Actions: deploy and CI                                                             |
+| Path                      | Content                                                                                                                                         |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/lib/content/`        | Stories, dialog copy, figure notes, UI strings, language store                                                                                  |
+| `src/lib/ui/`             | Svelte components: wall story, story dialog, figure note                                                                                        |
+| `src/lib/world/`          | Three.js scene root: composition, world types, `journey-state.ts`                                                                               |
+| `src/lib/world/paper/`    | Paper engine: assets, sheet material, geometry, batching, shape tree                                                                            |
+| `src/lib/world/route/`    | Route length, stops, seasons, summer bridge profile, finale layout                                                                              |
+| `src/lib/world/year/`     | Frame loop, input, sparks, CSS layer, `camera/`, `story/`, `finale/`, `weather/`                                                                |
+| `src/lib/world/scenery/`  | Route table in `route-layout.ts`, scene builder, and object builders: `ground/`, `trees/`, `sky/`, `birds/`, `stations/`, `mascots/`, `summer/` |
+| `src/lib/world/vehicles/` | Retro van, separate roof cargo builder, wheels, exhaust                                                                                         |
+| `src/lib/world/animals/`  | PaperAnimal base and gesture timing; `figures/` and `motions/`                                                                                  |
+| `src/App.svelte`          | Page frame, language switch, loading and error states                                                                                           |
+| `public/`                 | Fonts, logo, WebP story covers and screenshots                                                                                                  |
+| `docs/`                   | Art direction and other long-form reference for contributors                                                                                    |
+| `.github/workflows/`      | GitHub Actions: deploy and CI                                                                                                                   |
 
 The paper shape tree is in `src/lib/world/paper/paper-node.ts`,
 `paper-detail.ts`, and `paper-group.ts`. Every scenery object and every
@@ -109,15 +109,16 @@ an object before you change it.
 
 ## Where to change content
 
-| Change                                                 | File                                 |
-| ------------------------------------------------------ | ------------------------------------ |
-| Story title, summary, station, cover, release link     | `src/lib/content/articles.ts`        |
-| Story dialog copy: lead, timeline, passages, afterword | `src/lib/content/story-deep-dive.ts` |
-| Note for one figure                                    | `src/lib/content/figure-facts.ts`    |
-| Interface text and language labels                     | `src/lib/content/i18n.ts`            |
-| Welcome and finale copy                                | `src/lib/content/i18n.ts`            |
-| Route length and stop positions                        | `src/lib/world/route/route.ts`       |
-| Season borders and colour ramps                        | `src/lib/world/route/seasons.ts`     |
+| Change                                                 | File                                    |
+| ------------------------------------------------------ | --------------------------------------- |
+| Story title, summary, station, cover, release link     | `src/lib/content/articles.ts`           |
+| Story dialog copy: lead, timeline, passages, afterword | `src/lib/content/story-deep-dive.ts`    |
+| Note for one figure                                    | `src/lib/content/figure-facts.ts`       |
+| Interface text and language labels                     | `src/lib/content/i18n.ts`               |
+| Welcome and finale copy                                | `src/lib/content/i18n.ts`               |
+| Route length and stop positions                        | `src/lib/world/route/route.ts`          |
+| Season borders and colour ramps                        | `src/lib/world/route/seasons.ts`        |
+| Object, tree, and animal placement along the route     | `src/lib/world/scenery/route-layout.ts` |
 
 Every change to the route or the seasons needs the matching update in
 `src/lib/world/route/route.test.mjs`.

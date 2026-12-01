@@ -6,7 +6,7 @@ import { objectFact } from '../content/object-fact';
 import { needsMotionStart, type JourneyStore } from './journey-state';
 import { PaperAssets } from './paper/paper-assets';
 import { seeded } from './random';
-import { createPaperScenery, type PaperSet } from './scenery';
+import { createPaperScenery, type PaperScenery } from './scenery';
 import { SeasonalFleet } from './vehicles';
 import { JourneyMotion, stopIndexAt } from './route/route';
 import { runBuildSteps } from './year/build-steps';
@@ -51,7 +51,7 @@ export class YearWorld {
   private onerror: () => void;
   /** The one owner of every shared paper resource of this world. */
   private readonly assets = new PaperAssets();
-  private paper: PaperSet | null = null;
+  private paper: PaperScenery | null = null;
   private fleet: SeasonalFleet | null = null;
   private readonly weather: WeatherLayer;
   /** The shell owns the subscriptions; the world only reads the state. */
@@ -133,7 +133,7 @@ export class YearWorld {
           this.paper = createPaperScenery(this.assets, this.rig.cameraX);
         },
         () => {
-          if (this.paper) this.scene.add(this.paper.group);
+          if (this.paper) this.scene.add(this.paper.scene.group);
         },
         () => {
           const fleet = new SeasonalFleet(this.assets, this.scene);
@@ -144,7 +144,7 @@ export class YearWorld {
         () => {
           const paper = this.paper;
           if (!paper) return;
-          this.sparks.create(paper, key => {
+          this.sparks.create(paper.anchors, key => {
             this.discover(key);
             this.wake(key);
             this.sparks.toggle(key);
@@ -181,7 +181,7 @@ export class YearWorld {
   /** Stamps the click time on every part that reacts to this figure. */
   private wake(key: Interaction): void {
     if (!this.paper) return;
-    for (const part of this.paper.animated) {
+    for (const part of this.paper.scene.animated) {
       if (part.key === key) part.startedAt = this.time;
     }
   }
@@ -254,7 +254,7 @@ export class YearWorld {
         this.paper.portraits.load(this.motion.distance);
         // The sky birds leave the frame with the van, so the offset reaches them too.
         this.partFrames.update(
-          this.paper.animated,
+          this.paper.scene.animated,
           this.time,
           step,
           this.reduced,
