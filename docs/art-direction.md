@@ -1,0 +1,78 @@
+# Art direction
+
+This page holds the approved look of the objects that the paper world
+already has. Read the part that covers an object before you change it.
+This page is not a rule list for a new task. It keeps a decision that a
+screenshot cannot show on its own: the tone, the layer order, and the
+proportion that the team agreed on.
+
+`AGENTS.md` holds the rules that prevent a defect. Keep a new look
+decision in the pull request. Move it here only when the decision changes
+an object that stays in the scene.
+
+## Trees
+
+**Style and scale**: Keep spring, summer, and autumn broadleaf trees in
+the same layered paper construction. Use distinct build-time crown
+silhouettes for neighbouring trees, with restrained changes to the lobes
+and trunk. Keep the apparent height difference of main trees within 20%
+with the same camera framing. Distant ridge trees remain smaller. Keep
+resized crowns clear of story text and buttons.
+
+Build forest firs with four broad curved tiers and rounded snow layers,
+matching the approved festive-tree style. Keep each fir in one static
+mesh. Keep forest firs slim and slightly taller than the main broadleaf
+trees. Apply the same size change to the decorated finale tree and its
+decorations. Keep the gift boxes at their own size and placement.
+
+**Spacing**: Keep visible gaps between small tree groups throughout the
+route, including the transitions between stops and seasons. At most two
+main tree crowns may form one continuous overlapping group. Check the
+spring and autumn transitions as well as the story stops.
+
+## Autumn shrubs
+
+Use broad rounded paper cuts like the tree canopies, with two close olive
+tones and sparse flat red berries. Do not add fine twigs, separate
+pointed leaves, or berry highlights. Bake each shrub into one static mesh
+with gaps between depth bands.
+
+## Owl perch
+
+Use one smooth, tapered branch contour with a clear fork under both feet.
+Keep the toes in front of the branch face. Preserve the owl's proportions
+and its head motion when you change the perch.
+
+## Animals
+
+**Accessories**: Fit collars to the neck contour and hide their far ends
+behind the head. Keep the bell ring visible below the collar. Check the
+attachment at the normal scene size, as well as in a close-up.
+
+**Winter deer**: Keep the deer without a scarf. The snowman already wears
+the winter scarf in the opening scene. Layer all four legs behind a
+separate rounded torso cut, matching `animals/figures/cow.ts`, with
+darker far legs and hooves seated inside the ground shadow.
+
+## Sky
+
+**Cloud passes**: Reuse the existing clouds and keep each in one mesh.
+Place the moving cloud in front of its sun or moon. Check the projected
+overlap in landscape and portrait views. With reduced motion, keep the
+cloud at its clear-sky rest position.
+
+## Summer
+
+**Pollen**: Use two warm colours for the summer particles of one stratum.
+Do not add a third colour. More colours make the pollen read as confetti.
+
+**Bridge**: Show the summer bridge as timber: separate planks, narrow
+curved beams, and open wooden rails. Keep it in one static batch. Place
+posts and supports in proportion to `SUMMER_BRIDGE_HALF_SPAN`, so the
+full bridge follows changes to its span.
+
+**Water**: Keep the river in `scenery/summer/distant-river.ts` flat on
+the meadow floor, narrow, and winding from behind the near ridge through
+the summer bridge arch. Do not add a separate raised hill behind the
+bridge. Batch its static reflections with the banks. Keep the arch and
+stream clear of the flat road, verges, and foreground tufts.

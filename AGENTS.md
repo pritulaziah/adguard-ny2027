@@ -1,21 +1,5 @@
 # AGENTS.md
 
-## Table of Contents
-
-- [Project Overview](#project-overview)
-- [Technical Context](#technical-context)
-- [Project Structure](#project-structure)
-- [Build And Test Commands](#build-and-test-commands)
-- [Contribution Instructions](#contribution-instructions)
-- [Code Guidelines](#code-guidelines)
-  - [System Design](#system-design)
-  - [Architecture](#architecture)
-  - [Code Quality](#code-quality)
-  - [Testing](#testing)
-  - [Dependency Management](#dependency-management)
-  - [Configuration & Documentation](#configuration--documentation)
-  - [Other](#other)
-
 ## Project Overview
 
 AdGuard 2026 in Review is a static, single-page 3D website. It turns the
@@ -42,16 +26,16 @@ year without a long list of release notes.
   is static and deploys to GitHub Pages.
 - **Project Type**: Website (static client-rendered single-page 3D
   site).
-- **Performance Goals**: Keep the measured baseline: 46–95 draw calls,
-  about 250 000 triangles, and about 7 ms frame time at 1440×900. Do not
-  add a per-frame cost without a measurement.
+- **Performance Goals**: Keep the frame cost of the shipped scene. A
+  frame time depends on the machine, so the proof is a browser run and
+  not a constant in this file. `src/lib/world/draw-budget.test.mjs` is
+  the automated gate.
 - **Constraints**: No server rendering and no SvelteKit. The Vite base
   is `./`, so the site works from a subpath. The WebGL2 fallback, reduced
   motion, keyboard access, and ARIA state must stay. Interface and story
   copy exist in Russian and English.
 - **Scale/Scope**: One page, four seasons, a route of story stops, six
-  stories, one release dialog per story, and 52 test files. The audience
-  is public.
+  stories, and one release dialog per story. The audience is public.
 
 ## Project Structure
 
@@ -81,6 +65,7 @@ year without a long list of release notes.
 │           ├── animals/        # PaperAnimal base and gesture timing; figures/ and motions/
 │           └── vehicles/       # Retro van, roof cargo, wheels, exhaust
 ├── public/                     # Fonts, logo, mascot images, story covers, screenshots
+├── docs/                       # Art direction and other reference for contributors
 ├── .github/workflows/          # ci.yml for pull requests, deploy.yml for main
 └── design/                     # Source art (gitignored)
 ```
@@ -91,9 +76,9 @@ year without a long list of release notes.
 - **Build**: `npm run build`
 - **Test**: `npm test`
 - **Test in watch mode**: `npm run test:watch`
-- **Type check**: `npm run check`
-- **Lint**: N/A. No linter is configured. `npm run check` is the static
-  analysis gate.
+- **Type check**: `npm run check`, which runs `svelte-check` and the
+  TypeScript checks. This is the static analysis gate, because the
+  project has no linter.
 - **Format check**: `npm run format:check`
 - **Format fix**: `npm run format`
 - **Run**: `npm run dev`
@@ -108,6 +93,18 @@ year without a long list of release notes.
   - `npm run check` to run `svelte-check` and the TypeScript checks
   - `npm test` to run all tests
   - `npm run build` to confirm that the site builds
+- You MUST check the change in a browser before you report it, and you
+  MUST drive that browser with Playwright, not by hand. Run
+  `npm run build` and `npm run preview`, then load the preview URL: it
+  serves the page that deploys. Walk every story stop and the finale. Keep
+  the screenshots in the gitignored `.playwright-mcp/` directory.
+- You MUST read the performance metrics in the same Playwright run, from
+  the `npm run dev` URL, because `window.renderer` exists only in a
+  development build. Read `window.renderer.info.render.drawCalls` and
+  `window.renderer.info.render.triangles` for the frame that the reader
+  sees, measure the frame time as the
+  elapsed time of 120 frames divided by 120, and open `?stats` for the
+  inspector panel. Put the measured values in the pull request.
 - You MUST update the unit tests for changed behavior.
 - You MUST run all tests and make them pass.
 - You MUST update the Russian and English copy in the same change. A
@@ -119,14 +116,14 @@ year without a long list of release notes.
 - You MUST update `README.md`, `DEVELOPMENT.md`, and `CONTRIBUTING.md`
   when a change makes them inaccurate. Update the content table in
   `DEVELOPMENT.md` when a file that holds copy moves.
-- You MUST update the Project Structure section of `AGENTS.md` when the
+- You MUST update the Project Structure section of this file when the
   project structure changes.
-- If a prompt asks for a refactoring or an improvement, capture the
-  resulting rule in the relevant Code Guidelines section of `AGENTS.md`.
-- After you complete a task, verify the code against the Code Guidelines
-  in `AGENTS.md`.
-- You MUST NOT add a dependency without a reason. State the reason in the
-  pull request.
+- **Rule budget**: Add a rule only when it prevents a defect that can
+  come back. A new rule replaces the rule that it corrects. Put the look
+  of one finished object in `docs/art-direction.md`, and put a one-time
+  change in the pull request. Keep this file at 520 lines or fewer;
+  `src/lib/docs.test.mjs` fails above that.
+- After you complete a task, check the code against these rules.
 
 ## Code Guidelines
 
@@ -139,8 +136,14 @@ Design for a static, client-side, GPU-bound page:
   the `./` base.
 - The frame budget is the main design constraint. Keep the shared paper
   material, the one static mesh per paper object and per moving part, and
-  the low draw-call count. Measure before and after a change that can
-  touch the frame cost.
+  the low draw-call count.
+- **Adaptive pixel ratio**: `Stage.svelte` owns the drawing buffer scale.
+  Start at `min(devicePixelRatio, 1.6)`. Drop one step to
+  `min(devicePixelRatio, 1.25)` only after a measured run of slow frames,
+  through `PixelRatioGovernor` in `year/pixel-ratio-governor.ts`. Keep the
+  thresholds, the frame counts, and the dead band in that module, so one hitch
+  never changes the picture and a scale that holds its display rate does not
+  oscillate. A change of `devicePixelRatio` keeps the chosen step.
 - Keep both renderers. Test the WebGPU path and the WebGL2 path
   (`?webgl`).
 - **Viewport size**: `Stage.svelte` owns the viewport size. It holds the
@@ -225,40 +228,16 @@ content/*  (leaf: imports only svelte/store)
 `world/` may import `content/`. `ui/` may import `content/`. `content/`
 MUST NOT import `world/` or `ui/`.
 
-**Known exclusions** (to be fixed):
-
-- `src/lib/ui/WallStory.svelte` imports `STOP_COUNT` from
-  `../world/route/route`. The UI layer depends on a world constant.
-- `src/lib/world/year/story/stories.ts` imports and mounts
-  `../../ui/WallStory.svelte`. The world layer depends on a UI
-  component. This is the only UI-to-world and world-to-UI coupling pair.
-  Fix it when the story layer gets a separate boundary. Do not add more
-  imports in either direction.
+**Known coupling** (fix it, do not extend it): `ui/WallStory.svelte`
+imports `STOP_COUNT` from `world/route/route.ts`, and
+`world/year/story/stories.ts` mounts `ui/WallStory.svelte`. This is the
+only pair in both directions. Do not add a second one.
 
 ### Code Quality
 
-- **Autumn shrubs**: Use broad rounded paper cuts like the tree canopies,
-  with two close olive tones and sparse flat red berries. Do not add
-  fine twigs, separate pointed leaves, or berry highlights. Bake each
-  shrub into one static mesh with gaps between depth bands.
-- **Tree style and scale**: Keep spring, summer, and autumn broadleaf trees
-  in the same layered paper construction. Use distinct build-time crown
-  silhouettes for neighbouring trees, with restrained changes to the lobes
-  and trunk. Keep the apparent height difference of
-  main trees within 20% with the same camera framing. Distant ridge trees
-  remain smaller. Keep resized crowns clear of story text and buttons.
-  Build forest firs with four broad curved tiers and rounded
-  snow layers, matching the approved festive-tree style. Keep each fir in
-  one static mesh. Keep forest firs slim and slightly taller than the main
-  broadleaf trees. Apply the same size change to the decorated finale tree
-  and its decorations. Keep the gift boxes at their own size and placement.
-- **Tree spacing**: Keep visible gaps between small tree groups throughout
-  the route, including the transitions between stops and seasons. At most
-  two main tree crowns may form one continuous overlapping group. Check
-  the spring and autumn transitions as well as the story stops.
-- **Owl perch**: Use one smooth, tapered branch contour with a clear fork
-  under both feet. Keep the toes in front of the branch face. Preserve the
-  owl's proportions and its head motion when changing the perch.
+- **Art direction**: The approved look of a finished object is in
+  `docs/art-direction.md`. Read the part that covers the object before you
+  change it. Do not copy that text back into this file.
 - **Store writes**: Update a shared store only when the value changes.
   `writable.update` notifies even when the updater returns the same object,
   so guard repeated input with the mirrored state.
@@ -280,10 +259,9 @@ MUST NOT import `world/` or `ui/`.
   `points.visible` from the camera. Use the season bands in
   `year/weather/weather-season.ts` for both the particle placement and the
   culling, so a hidden field can never hold a particle in view. A hidden
-  field keeps its buffers and returns with one visibility flip.
-- **Summer pollen**: Use two warm colours for the summer particles of one
-  stratum. Do not add a third colour. More colours make the pollen read as
-  confetti.
+  field keeps its buffers and returns with one visibility flip. One field is
+  one draw call. `src/lib/world/draw-budget.test.mjs` keeps the visible
+  count at or under nine.
 - **Shared paper assets**: One `PaperAssets` in `paper/paper-assets.ts` owns every
   shared resource of one world: the grain texture, the sheet and the
   transparent sheet material, and the cached shape and wheel geometry. The
@@ -352,6 +330,11 @@ MUST NOT import `world/` or `ui/`.
   one unit past the edge, and never below `SPARK_SPAN`. Do not write a fixed
   number at the call site and do not count on the CSS3D renderer to cull a
   mark, because it culls nothing; this band is the only rule that hides one.
+- **Spark anchor**: Place a spark from the world bounds of its anchor
+  (`sparkPoint` in `year/sparks.ts`), never from the anchor origin. The
+  anchor is a mesh for a mascot and a group for an animal part, so one rule
+  must give the same point for both. The lift is in world units and sits
+  above the top of the paper.
 - **Small prop appearance**: The camera pans past a small prop such as a
   butterfly, so the prop reaches the frame edge before the season band that
   holds it starts. Keep `frustumCulled` at its default and give the prop no
@@ -365,43 +348,30 @@ MUST NOT import `world/` or `ui/`.
   wings on one beat and drifts in a slow loop. Do not reuse the motion of
   another animal because the part kind is close enough.
 - **Figure gestures**: Give each animal and the snowman one short paper
-  gesture with a long pause. Move rigid cuts in the paper plane. Keep the
+  gesture with a long pause. Move rigid cuts in the paper plane, and keep the
   acting simple: a tilt, an ear fold, or an acorn lift needs no chewing or
-  facial animation. Keep each figure's motion in its own `*-motion.ts`
-  module under `animals/motions/`. Build it with `createGestureMotion`, or
+  facial animation. Keep each figure's motion in its own `*-motion.ts` module
+  under `animals/motions/`, built with `createGestureMotion`, or with
   `createTwoBeatGestureMotion` for a figure with two beats, so the timing,
-  the pulse, and the resting check live in one place and the motion file names
-  only its window and pose. A part that holds its rest pose skips the write and
-  parks its local matrix, instead of letting `updateMatrixWorld` recompose
-  every figure near the camera. Share one build-time phase across the figure's
-  parts, restart the gesture on a click, and with reduced motion return every
-  moving part to its rest pose.
-- **Cloud passes**: Reuse the existing clouds and keep each in one mesh.
-  Place the moving cloud in front of its sun or moon. Check projected
-  overlap in landscape and portrait views. With reduced motion, keep the
-  cloud at its clear-sky rest position. Use build-time motion parameters
-  and the existing distance culling.
+  the pulse, and the resting check live in one place. A part that holds its
+  rest pose skips the write and parks its local matrix, instead of letting
+  `updateMatrixWorld` recompose every figure near the camera. Share one
+  build-time phase across the figure's parts, restart the gesture on a click,
+  and with reduced motion return every moving part to its rest pose.
 - **Deferred assets**: An asset of the end of the route MUST NOT start with the
-  build. `PortraitLoad` in `scenery/mascots/portrait-load.ts` holds three
-  deferred promises and starts them once, when `YearWorld.tick` reports a
-  distance of `STORY_END - PORTRAIT_LOAD_AHEAD` or more. The sprite and its
-  shadow build at once and stay hidden until the picture arrives. Add a new
-  picture of the route end to the same class. Do not await it in
-  `YearWorld.load`: the first frame then waits for bytes that the reader may
-  not reach.
-- **Finale sky birds**: The last flock of sky birds leaves the frame with the
-  departing van. `FinaleStage` owns the departure offset. `PartFrames` passes it
-  to each motion as `MotionFrame.departure`. `FlightGroup` turns it into
-  `runtime.escapeX` and `runtime.escapeVx`, so a bird faces its flight and beats
-  its wings. The flock flies twice the van offset: its plane is deeper, where the
-  frame is wider, and its orbit spread stays. Do not let a flock circle a fixed
-  point after the van leaves. With reduced motion the flock goes off the frame at
+  build. `PortraitLoad` in `scenery/mascots/portrait-load.ts` starts its
+  promises once, when the distance is `STORY_END - PORTRAIT_LOAD_AHEAD` or
+  more. Add a new picture of the route end to that class, and do not await it
+  in `YearWorld.load`: the first frame then waits for bytes that the reader
+  may not reach.
+- **Finale sky birds**: The last flock leaves the frame with the departing
+  van. `FinaleStage` owns the departure offset, `PartFrames` passes it as
+  `MotionFrame.departure`, and `FlightGroup` turns it into
+  `runtime.escapeX` and `runtime.escapeVx`, so a bird faces its flight and
+  beats its wings. The flock flies twice the van offset, because its plane is
+  deeper, where the frame is wider. Do not let a flock circle a fixed point
+  after the van leaves. With reduced motion the flock goes off the frame at
   once, as the van does.
-- **Spark anchor**: Place a spark from the world bounds of its anchor
-  (`sparkPoint` in `year/sparks.ts`), never from the anchor origin. The
-  anchor is a mesh for a mascot and a group for an animal part, so one rule
-  must give the same point for both. The lift is in world units and sits
-  above the top of the paper.
 - **Paper tessellation**: Cut small curved shapes at 8 segments and curves
   wider than `FINE_SIZE` (0.6 world units) at 12. `curveSegmentsForSize`
   in `paper/paper-geometry.ts` owns the rule. Never write a segment count as a
@@ -410,24 +380,11 @@ MUST NOT import `world/` or `ui/`.
   depth and segment count. Cut a `THREE.Shape` through
   `shapeGeometry(shape, depth)`, which applies the rule; do not build an
   `ExtrudeGeometry` with a literal `curveSegments` next to it.
-- **Summer limits**: `SUMMER_START` and `SUMMER_END` live in `route/route.ts`.
-  `routeDistance` adds `SUMMER_EXTENSION` between them. `route/seasons.ts` builds
-  the summer borders with `routeDistance(SUMMER_START)` and
-  `routeDistance(SUMMER_END)`. Do not write the stop multipliers again in a
-  season border, or the weather band and the bridge move apart.
-- **Summer water**: Keep the river in `scenery/summer/distant-river.ts`
-  flat on the meadow floor, narrow, and winding from behind the near
-  ridge through the summer bridge arch. Do not add a separate raised
-  hill behind the bridge. Batch its static reflections with the banks.
-  Keep the arch and stream clear of the flat road, verges, and
-  foreground tufts. Use `route/summer-bridge.ts` for both the bridge deck and
-  the van's axle heights.
-- **Bridge material**: Show the summer bridge as timber: separate planks,
-  narrow curved beams, and open wooden rails. Keep it in one static batch.
-  Place posts and supports in proportion to `SUMMER_BRIDGE_HALF_SPAN`,
-  so the full bridge follows changes to its span.
-  Fit its posts and supports within `SUMMER_BRIDGE_HALF_SPAN` so the
-  bridge geometry and the road joins use the same length.
+- **Summer limits**: `SUMMER_START` and `SUMMER_END` live in `route/route.ts`,
+  and `route/seasons.ts` builds the borders with `routeDistance`, so the
+  weather band and the bridge cannot move apart. Do not write the stop
+  multipliers again in a season border. `route/summer-bridge.ts` gives both
+  the deck and the axle heights of the van, so the two cannot drift.
 - **Types**: TypeScript is strict (`@tsconfig/svelte` sets `strict`).
   `checkJs` is on. Keep `noEmit` and the two-project setup. Do not
   weaken `tsconfig.app.json` or `tsconfig.json` to silence an error.
@@ -436,19 +393,14 @@ MUST NOT import `world/` or `ui/`.
   `$effect` for side effects. Use shared Svelte stores for state that
   crosses modules. Use Svelte 5 event attributes (`onclick`,
   `onpointerdown`), not `on:click`.
-- **Folder layout**: Group files in `src/lib/world/` by object, not by technical
-  layer. The world root holds only the composition root (`Stage.svelte`,
-  `YearWorld.ts`) and the types and values that every builder shares
-  (`scene-context.ts`, `part-motion.ts`, `random.ts`, `journey-state.ts`).
-  The paper engine lives in `paper/`. The route, the seasons, the summer
-  bridge, and the finale layout live in `route/`. A figure lives in
-  `animals/figures/` and its motion in `animals/motions/`. A scenery object
-  lives in the folder of its kind under `scenery/`: `ground/`, `trees/`,
-  `sky/`, `birds/`, `stations/`, `mascots/`, or `summer/`. Camera, finale,
-  and story code live in `year/camera/`, `year/finale/`, and `year/story/`.
-  Put a test next to the module that it covers. A test that spans several
-  modules stays in the parent folder. Do not add a file to the world root
-  unless it is a composition root or a value that every builder shares.
+- **Folder layout**: The tree in Project Structure is the layout. Group
+  scenery files by object under `scenery/`, put a figure in
+  `animals/figures/` and its motion in `animals/motions/`, and put camera,
+  finale, and story code in `year/camera/`, `year/finale/`, and
+  `year/story/`. Put a test next to the module that it covers; a test that
+  spans several modules stays in the parent folder. Do not add a file to the
+  world root unless it is a composition root or a value that every builder
+  shares.
 - **Module size**: Keep every file in `src/lib/world/` at 300 lines or
   fewer, including a test and a shared test fixture.
   `src/lib/world/module-size.test.mjs` enforces this limit. Split by
@@ -494,44 +446,36 @@ MUST NOT import `world/` or `ui/`.
   repository subpath. Save raster art as WebP at quality 90 with
   `alphaQuality: 100`, and keep the source resolution. Do not commit a
   PNG to `public/`. `src/lib/content/assets.test.mjs` fails on a PNG and
-  on an image above 300 KB.
-- **Animal accessories**: Fit collars to the neck contour and hide their
-  far ends behind the head. Keep the bell ring visible below the collar.
-  Check the attachment at the normal scene size, as well as in a close-up.
-- **Winter deer**: Keep the deer without a scarf. The snowman already
-  wears the winter scarf in the opening scene. Layer all four legs
-  behind a separate rounded torso cut, matching `animals/figures/cow.ts`, with
-  darker far legs and hooves seated inside the ground shadow.
+  on an image above 300 KB. Keep `src/styles/fonts.css` in sync with the
+  files in `public/fonts/`.
 
 ### Testing
 
-- **Placement and naming**: Put a test next to the module that it covers.
-  Use the `.test.mjs` extension. `src/lib/world/year/input.test.ts` is
-  the only TypeScript test.
-- **Imports**: Import the TypeScript module directly with an explicit
-  `.ts` extension.
+- **Placement and naming**: Put a test next to the module that it covers,
+  with the `.test.mjs` extension, and import the TypeScript module directly
+  with an explicit `.ts` extension. `src/lib/world/year/input.test.ts` is the
+  only TypeScript test.
 - **Environment**: Tests run in Node. Do not depend on a real browser.
   Guard browser APIs, or stub them with `vi.stubGlobal` and restore them
-  with `vi.unstubAllGlobals()`.
-- **Mocking**: Prefer the real Three.js code. Mock only browser globals
-  and input events.
+  with `vi.unstubAllGlobals()`. Prefer the real Three.js code and mock only
+  browser globals and input events.
 - **Data tests**: Check that both languages are complete. Check the
   story list, the release links, the dialog copy, the figure notes, and
   the promo codes.
 - **Cover files**: `src/lib/content/articles.test.mjs` checks that every
   story cover path exists under `public/`.
-- **Budget tests**: Keep `module-size.test.mjs`, the draw-call tests, and
-  the vertex-colour tests. Do not raise a limit to fit a new change. The
-  scenery test keeps the unnamed-mesh count at zero.
+- **Budget tests**: Keep `module-size.test.mjs`, `src/lib/docs.test.mjs`,
+  `draw-budget.test.mjs`, and the vertex-colour tests. Do not raise a limit
+  to fit a new change. `draw-budget.test.mjs` counts the visible draw list at
+  every stop and at the finale, in a landscape and a portrait view, and
+  measures the weather fields at the season borders. The scenery test keeps
+  the unnamed-mesh count at zero.
 - **Route and season tests**: Change `route/route.test.mjs` together with
   `route/route.ts` or `route/seasons.ts`.
-- **Coverage**: No coverage threshold is configured. Cover the changed
-  behavior and the new edge cases.
-- **Before merge**: `npm test`, `npm run check`, `npm run format:check`,
-  and `npm run build` must all pass.
 - **Visual checks**: For a visual or performance change, take screenshots
-  at stops 0, 2, 4, 6, and 7 in both languages, with reduced motion, and
-  on the `?webgl` fallback.
+  with Playwright at stops 0, 2, 4, 6, and the finale, in both languages,
+  with reduced motion, and on the `?webgl` fallback. Record the draw calls,
+  the triangle count, and the frame time next to the screenshots.
 
 ### Dependency Management
 
@@ -542,8 +486,7 @@ MUST NOT import `world/` or `ui/`.
   Three.js before you add a package. The project has one runtime
   dependency, `three`.
 - **Reputable sources only**: Use a well-established, actively maintained
-  package.
-- **Avoid unpopular libraries**: Do not add a niche or obscure package.
+  package. Do not add a niche or obscure package.
 - **Minimize dependency count**: Justify every addition in the pull
   request. Each package adds attack surface and maintenance cost.
 - **Use the latest stable version**: Check the registry when you add a
@@ -568,28 +511,5 @@ MUST NOT import `world/` or `ui/`.
 - **Documents to update**: Update `README.md` for a user-visible feature,
   `DEVELOPMENT.md` for a command, layout, or content location change,
   and `CONTRIBUTING.md` for a workflow change.
-- **Generated files**: Do not edit `dist/` or `package-lock.json` by
-  hand. Keep `src/styles/fonts.css` in sync with the files in
-  `public/fonts/`.
 - **Formatting configuration**: `.prettierrc.json` is the single source
   of formatting. Do not add a path to `.prettierignore` to pass CI.
-
-### Other
-
-- **TODO list**: Keep open work items in the `## TODO` section of
-  `README.md`. Do not keep them in another place.
-- **Commit messages**: Use Conventional Commits: a type, a scope, and a
-  short imperative subject. Allowed types are `feat`, `fix`, `perf`,
-  `test`, `docs`, and `chore`. Keep the subject at 72 characters or
-  fewer. Put the reason in the body.
-- **Branches**: Create a branch from `main` with a short name such as
-  `feat/short-name`.
-- **Pull requests**: Keep one purpose per pull request. The project uses
-  squash merge, and the pull request title becomes the commit subject.
-  Add a screenshot or a recording for a visual change.
-- **Product names**: Keep the product name as the product writes it, for
-  example "AdGuard Home" and "Meta Quest Browser".
-- **Bilingual copy**: Russian and English are equal. A new story, note,
-  label, or promo MUST have both languages.
-- **Local-only directories**: `design/` and `.playwright-mcp/` are
-  gitignored. Do not commit them.

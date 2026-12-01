@@ -57,6 +57,15 @@ The scene uses WebGPU when the browser provides it. Otherwise it falls
 back to WebGL2. Chrome and Edge provide WebGPU on most current systems.
 The console prints a warning when the app uses the WebGL2 fallback.
 
+## Diagnostics
+
+A development build exposes the live renderer as `window.renderer`.
+Read `renderer.info.render.drawCalls` and `renderer.info.render.triangles`
+for the frame that the reader sees. `renderer.info.render.calls` counts the
+render objects since the page started, so it is not a frame value. Add
+`?stats` to the URL for the Three.js inspector, and `?webgl` to check the
+WebGL2 fallback. `window.renderer` does not exist in a production build.
+
 ## Project layout
 
 | Path                      | Content                                                                                   |
@@ -72,6 +81,7 @@ The console prints a warning when the app uses the WebGL2 fallback.
 | `src/lib/world/animals/`  | PaperAnimal base and gesture timing; `figures/` and `motions/`                            |
 | `src/App.svelte`          | Page frame, language switch, loading and error states                                     |
 | `public/`                 | Fonts, logo, WebP story covers and screenshots                                            |
+| `docs/`                   | Art direction and other long-form reference for contributors                              |
 | `.github/workflows/`      | GitHub Actions: deploy and CI                                                             |
 
 The paper shape tree is in `src/lib/world/paper/paper-node.ts`,
@@ -92,6 +102,10 @@ one figure share a phase, and a click on its mark starts the gesture again.
 To change the cloud passes, edit `clouds.ts` and `cloud-motion.ts` in
 `src/lib/world/scenery/sky/`. Reduced motion leaves each moving cloud
 beside its sun or moon.
+
+The approved look of a finished object is in
+[docs/art-direction.md](docs/art-direction.md). Read the part that covers
+an object before you change it.
 
 ## Where to change content
 
@@ -121,7 +135,9 @@ Some test files are:
 - `src/lib/content/articles.test.mjs` — story data and release links.
 - `src/lib/content/story.test.mjs` — dialog copy and figure notes.
 - `src/lib/world/module-size.test.mjs` — the 300-line module limit.
+- `src/lib/world/draw-budget.test.mjs` — the draw-call and weather field budget.
 - `src/lib/content/assets.test.mjs` — image format and the 300 KB limit.
+- `src/lib/docs.test.mjs` — the length limit of `AGENTS.md`.
 
 ## Images
 

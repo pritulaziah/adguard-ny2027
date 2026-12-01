@@ -39,7 +39,14 @@ commands, and the project layout.
 
 3. Add or update tests when you change behavior.
 
-4. Run all checks:
+4. Check the change in a browser with Playwright, not by hand. Run
+   `npm run build` and `npm run preview`, then load the preview URL. Walk
+   every story stop and the finale. For the metrics, run `npm run dev` and
+   open that URL: read `window.renderer.info.render.calls` and
+   `window.renderer.info.render.triangles`, and measure the frame time as
+   the elapsed time of 120 frames divided by 120.
+
+5. Run all checks:
 
    ```sh
    npm run format:check
@@ -48,13 +55,13 @@ commands, and the project layout.
    npm run build
    ```
 
-5. Commit with a clear message:
+6. Commit with a clear message:
 
    ```sh
    git commit -m "feat(scene): add the lighthouse note"
    ```
 
-6. Push the branch and open a pull request against `main`.
+7. Push the branch and open a pull request against `main`.
 
 ## Commit messages
 
