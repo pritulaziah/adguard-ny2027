@@ -1,6 +1,6 @@
 import type { SceneryContext } from '../scene-context';
 import { FINALE_TREE_X } from '../finale';
-import { drawGift } from './gift';
+import { addFinaleGifts } from './finale-gifts';
 import { shapeFrom } from '../paper-geometry';
 
 /** One decorated paper tree anchors the destination and its gift boxes. */
@@ -74,49 +74,5 @@ export function addFinaleTree(ctx: SceneryContext): void {
   tree.star(0.28, '#b99958', 0, 3.5, 0.2);
   tree.star(0.23, '#f0d598', 0, 3.52, 0.25);
 
-  for (const { dx, width, height, ...colors } of [
-    {
-      dx: -2.42,
-      width: 0.62,
-      height: 0.4,
-      paper: '#bd796d',
-      lid: '#d08d7b',
-      fold: '#a66660',
-      ribbon: '#f1dfb5',
-      ribbonFold: '#c6b087',
-    },
-    {
-      dx: -0.73,
-      width: 0.48,
-      height: 0.32,
-      paper: '#d7bd85',
-      lid: '#e7cf98',
-      fold: '#bb9c68',
-      ribbon: '#6f967e',
-      ribbonFold: '#51765f',
-    },
-    {
-      dx: 0.78,
-      width: 0.56,
-      height: 0.36,
-      paper: '#8ca9ad',
-      lid: '#a9c0c3',
-      fold: '#708f99',
-      ribbon: '#c98678',
-      ribbonFold: '#a46961',
-    },
-    {
-      dx: 2.38,
-      width: 0.48,
-      height: 0.46,
-      paper: '#7e9e87',
-      lid: '#95b399',
-      fold: '#64836f',
-      ribbon: '#edd59d',
-      ribbonFold: '#c1a579',
-    },
-  ]) {
-    const gift = ctx.detail('paper-finale-gift', FINALE_TREE_X + dx, -0.62);
-    drawGift(gift, width, height, colors);
-  }
+  addFinaleGifts(ctx);
 }

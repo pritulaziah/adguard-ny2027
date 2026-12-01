@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { FINALE_TREE_X } from '../finale.ts';
 import { PaperAssets } from '../paper-assets.ts';
 import { PaperDetail } from '../paper-detail.ts';
+import { FINALE_GIFT_PLANES } from './finale-gifts.ts';
 import { addFinaleTree } from './finale-tree.ts';
 
 const assets = new PaperAssets();
@@ -34,7 +35,8 @@ function buildFinale(originalTreeSize = false) {
   }
   group.updateMatrixWorld(true);
   const tree = group.getObjectByName('paper-finale-tree');
-  return { tree, gifts: group.getObjectsByProperty('name', 'paper-finale-gift'), animate };
+  const giftPlanes = FINALE_GIFT_PLANES.map(plane => group.getObjectByName(plane.name));
+  return { tree, giftPlanes, animate };
 }
 
 function colorBounds(mesh, hex) {
@@ -91,21 +93,39 @@ test('both paper star layers grow with the crown', () => {
   }
 });
 
-test('the four gifts keep their size and position beside the enlarged tree', () => {
+test('the two gift batches hold at least 11 varied, non-overlapping parcels beside the enlarged tree', () => {
   const original = buildFinale(true);
   const enlarged = buildFinale();
-  const offsets = [-2.42, -0.73, 0.78, 2.38];
-  const widths = [0.62, 0.48, 0.56, 0.48];
-  expect(enlarged.gifts).toHaveLength(4);
-  for (const [index, gift] of enlarged.gifts.entries()) {
-    const before = original.gifts[index];
-    expect(gift.position.toArray()).toEqual([FINALE_TREE_X + offsets[index], 0.34, -0.62]);
-    expect(gift.scale.toArray()).toEqual([1, 1, 1]);
-    expect(gift.matrixWorld.elements).toEqual(before.matrixWorld.elements);
-    expect(gift.children[0].geometry.getAttribute('position').array).toEqual(
+  const allGifts = FINALE_GIFT_PLANES.flatMap(plane => plane.gifts);
+
+  expect(enlarged.giftPlanes).toHaveLength(2);
+  expect(allGifts.length).toBeGreaterThanOrEqual(11);
+  expect(new Set(allGifts.map(gift => `${gift.width}x${gift.height}`)).size).toBeGreaterThanOrEqual(6);
+
+  for (const [index, plane] of enlarged.giftPlanes.entries()) {
+    const specPlane = FINALE_GIFT_PLANES[index];
+    const before = original.giftPlanes[index];
+    expect(plane, specPlane.name).toBeTruthy();
+    expect(plane.position.toArray()).toEqual([FINALE_TREE_X, 0.34, specPlane.z]);
+    expect(plane.scale.toArray()).toEqual([1, 1, 1]);
+    expect(plane.matrixWorld.elements).toEqual(before.matrixWorld.elements);
+    expect(plane.children).toHaveLength(1);
+    expect(plane.children[0].material).toBe(assets.sheet());
+    expect(plane.children[0].geometry.getAttribute('position').array).toEqual(
       before.children[0].geometry.getAttribute('position').array,
     );
-    const size = new THREE.Box3().setFromObject(gift).getSize(new THREE.Vector3());
-    expect(size.x).toBeCloseTo(widths[index] * 1.12, 5);
+
+    // Adjacent parcels in one depth plane never intersect (including the lid overhang).
+    const sorted = [...specPlane.gifts].sort((a, b) => a.dx - b.dx);
+    const lidOverhang = 0.024;
+    for (let i = 1; i < sorted.length; i++) {
+      const leftEdge = sorted[i - 1].dx + sorted[i - 1].width / 2 + lidOverhang;
+      const rightEdge = sorted[i].dx - sorted[i].width / 2 - lidOverhang;
+      expect(rightEdge, `${specPlane.name} gap ${i}`).toBeGreaterThan(leftEdge);
+    }
   }
+
+  // Depth planes step cleanly from beneath the tree (-1.72) to the front row (-0.62).
+  expect(enlarged.giftPlanes[0].position.z).toBeGreaterThan(enlarged.tree.position.z);
+  expect(enlarged.giftPlanes[1].position.z - enlarged.giftPlanes[0].position.z).toBeGreaterThan(0.5);
 });

@@ -1,17 +1,26 @@
-import type { PaperDetail } from '../paper-detail';
+import type { PaperNode } from '../paper-node';
 import { addGroundShadow } from '../animals/shared';
 import { shapeFrom } from '../paper-geometry';
 
-interface GiftColors {
+export interface GiftColors {
   paper: string;
   lid: string;
   fold: string;
   ribbon: string;
   ribbonFold: string;
+  accent?: string;
 }
 
-/** A paper parcel with a broad ribbon and two folded bow loops. */
-export function drawGift(gift: PaperDetail, width: number, height: number, colors: GiftColors): void {
+export type GiftPattern = 'plain' | 'cross' | 'dots' | 'stripes';
+
+/** A paper parcel with a broad ribbon, optional festive pattern, and two folded bow loops. */
+export function drawGift(
+  gift: PaperNode,
+  width: number,
+  height: number,
+  colors: GiftColors,
+  pattern: GiftPattern = 'plain',
+): void {
   const left = -width / 2;
   const right = width / 2;
   const lidHeight = height * 0.18;
@@ -52,6 +61,26 @@ export function drawGift(gift: PaperDetail, width: number, height: number, color
     0.008,
   );
 
+  const accent = colors.accent ?? colors.lid;
+  if (pattern === 'stripes') {
+    const stripeHeight = Math.max(0.06, lidY - 0.06);
+    for (const fraction of [-0.33, 0.18, 0.36]) {
+      gift.rect(width * 0.07, stripeHeight, accent, width * fraction, 0.036, 0.04, undefined, 0.005);
+    }
+  } else if (pattern === 'dots') {
+    const dotSize = Math.min(width, height) * 0.13;
+    const lowY = Math.max(0.075, lidY * 0.34);
+    const highY = Math.max(lowY + dotSize * 1.1, lidY * 0.72);
+    for (const [fx, py] of [
+      [-0.31, lowY],
+      [-0.27, highY],
+      [0.24, highY],
+      [0.31, lowY],
+    ]) {
+      gift.oval(dotSize, dotSize, accent, width * fx, py, 0.04, undefined, 0.005);
+    }
+  }
+
   // The lid casts one clear paper edge, rather than a second box outline.
   gift.rect(width + 0.018, 0.024, colors.fold, 0, lidY - 0.012, 0.049, undefined, 0.008);
   gift.shape(
@@ -70,6 +99,12 @@ export function drawGift(gift: PaperDetail, width: number, height: number, color
     0.02,
   );
 
+  if (pattern === 'cross') {
+    const bandY = lidY * 0.48;
+    const bandHeight = Math.min(0.068, height * 0.16);
+    gift.rect(width - 0.01, bandHeight, colors.ribbon, 0, bandY, 0.084, undefined, 0.006);
+  }
+
   gift.cut(
     [
       [ribbonX - ribbonWidth / 2, 0.005],
@@ -80,7 +115,7 @@ export function drawGift(gift: PaperDetail, width: number, height: number, color
     colors.ribbon,
     0,
     0,
-    0.088,
+    0.093,
     undefined,
     0.012,
   );

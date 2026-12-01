@@ -89,7 +89,8 @@ test('every scenery object has its own mesh and keeps colors', async () => {
   expect(set.group.getObjectByName('paper-willow')).toBeUndefined();
   expect(set.group.getObjectsByProperty('name', 'paper-cabin')).toHaveLength(0);
   expect(set.group.getObjectByName('paper-finale-tree')).toBeTruthy();
-  expect(set.group.getObjectsByProperty('name', 'paper-finale-gift')).toHaveLength(4);
+  expect(set.group.getObjectByName('paper-finale-gifts-back')).toBeTruthy();
+  expect(set.group.getObjectByName('paper-finale-gifts-front')).toBeTruthy();
 }, 60000);
 
 test('every animated part can run its motion', async () => {
