@@ -4,7 +4,7 @@
   import { WebGPUBackend, WebGPURenderer } from 'three/webgpu';
   import { YearWorld } from './YearWorld';
   import type { JourneyStore } from './journey-state';
-  import { BASE_FOV } from './year/camera';
+  import { BASE_FOV } from './year/camera/camera';
   import { OverlayState } from './year/overlay-state';
 
   let {

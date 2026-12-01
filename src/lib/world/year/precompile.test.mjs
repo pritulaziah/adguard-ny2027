@@ -1,10 +1,10 @@
 import { expect, test } from 'vitest';
 import * as THREE from 'three';
 import { createPaperScenery } from '../scenery/index.ts';
-import { PaperAssets } from '../paper-assets.ts';
-import { createScalarUniform } from '../paper-materials.ts';
-import { CameraRig } from './camera.ts';
-import { FinaleFireworks } from './fireworks.ts';
+import { PaperAssets } from '../paper/paper-assets.ts';
+import { createScalarUniform } from '../paper/paper-materials.ts';
+import { CameraRig } from './camera/camera.ts';
+import { FinaleFireworks } from './finale/fireworks.ts';
 import { precompileView } from './precompile.ts';
 
 /** Meshes that the precompile pass skips, because the camera cannot see them. */

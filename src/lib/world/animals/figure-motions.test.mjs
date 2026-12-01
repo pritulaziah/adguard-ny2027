@@ -1,15 +1,15 @@
 import { expect, test } from 'vitest';
 import * as THREE from 'three';
-import { cowHead, cowTail, cowEar } from './cow-motion.ts';
-import { catHead, catBlink, catTail } from './cat-motion.ts';
-import { beeOrbit } from './beehive-motion.ts';
-import { frogHop } from './frog-motion.ts';
-import { Cow } from './cow.ts';
-import { Cat } from './cat.ts';
-import { Beehive } from './beehive.ts';
-import { PondWithFrog } from './pond-with-frog.ts';
-import { PaperAssets } from '../paper-assets.ts';
-import { PaperDetail } from '../paper-detail.ts';
+import { cowHead, cowTail, cowEar } from './motions/cow-motion.ts';
+import { catHead, catBlink, catTail } from './motions/cat-motion.ts';
+import { beeOrbit } from './motions/beehive-motion.ts';
+import { frogHop } from './motions/frog-motion.ts';
+import { Cow } from './figures/cow.ts';
+import { Cat } from './figures/cat.ts';
+import { Beehive } from './figures/beehive.ts';
+import { PondWithFrog } from './figures/pond-with-frog.ts';
+import { PaperAssets } from '../paper/paper-assets.ts';
+import { PaperDetail } from '../paper/paper-detail.ts';
 
 function partFor(apply, position = [1, 2, 3], scale = [1, 1, 1]) {
   const mesh = new THREE.Group();

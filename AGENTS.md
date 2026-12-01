@@ -69,15 +69,16 @@ year without a long list of release notes.
 │       └── world/              # Three.js paper world
 │           ├── Stage.svelte    # Renderer and camera setup, frame loop, teardown
 │           ├── YearWorld.ts    # World orchestrator: build, tick, destroy
-│           ├── route.ts        # Route length, stop spacing, distance helpers
-│           ├── summer-bridge.ts # Shared summer bridge layout and van elevation
-│           ├── seasons.ts      # Season borders and colour ramps
-│           ├── finale.ts       # Finale layout and mascot positions
-│           ├── paper-*.ts      # Shared paper assets, material, geometry, batching, shape tree nodes
+│           ├── scene-context.ts # Builder context shared by scenery, figures, and vehicles
+│           ├── part-motion.ts  # Part kinds, the motion registry, and motion binding
+│           ├── random.ts       # Seeded build-time randomness
+│           ├── journey-state.ts # Journey store and the motion-start rule
+│           ├── paper/          # Paper engine: assets, material, geometry, batching, shape tree nodes
+│           ├── route/          # Route length, stops, seasons, summer bridge, and finale layout
 │           ├── birds/          # Sky bird classes: wingbeat, flights, season group
-│           ├── year/           # Camera, input, build steps, stories, weather/, sparks, CSS, overlays, finale stage
-│           ├── scenery/        # Season builders: meadow, summer bridge and stream, ridges, sky, mascots
-│           ├── animals/        # PaperAnimal classes, per-figure motions, shared gesture timing and helpers
+│           ├── year/           # Frame loop, input, sparks, CSS layer; camera/, story/, finale/, weather/
+│           ├── scenery/        # Route builders grouped by object: ground/, trees/, sky/, birds/, stations/, mascots/, summer/
+│           ├── animals/        # PaperAnimal base and gesture timing; figures/ and motions/
 │           └── vehicles/       # Retro van, roof cargo, wheels, exhaust
 ├── public/                     # Fonts, logo, mascot images, story covers, screenshots
 ├── .github/workflows/          # ci.yml for pull requests, deploy.yml for main
@@ -111,7 +112,7 @@ year without a long list of release notes.
 - You MUST run all tests and make them pass.
 - You MUST update the Russian and English copy in the same change. A
   copy change in one language alone is incomplete.
-- You MUST update `src/lib/world/route.test.mjs` when you change the
+- You MUST update `src/lib/world/route/route.test.mjs` when you change the
   route or the seasons.
 - You MUST keep every world object module at 300 lines or fewer. The
   test `src/lib/world/module-size.test.mjs` enforces this limit.
@@ -216,7 +217,7 @@ index.html
    ↓
 src/main.ts → src/App.svelte
    ↓
-world/Stage.svelte → world/YearWorld.ts → world/{year,scenery,animals,vehicles,paper-*}
+world/Stage.svelte → world/YearWorld.ts → world/{paper,route,year,scenery,animals,vehicles}
    ↓
 content/*  (leaf: imports only svelte/store)
 ```
@@ -227,8 +228,8 @@ MUST NOT import `world/` or `ui/`.
 **Known exclusions** (to be fixed):
 
 - `src/lib/ui/WallStory.svelte` imports `STOP_COUNT` from
-  `../world/route`. The UI layer depends on a world constant.
-- `src/lib/world/year/stories.ts` imports and mounts
+  `../world/route/route`. The UI layer depends on a world constant.
+- `src/lib/world/year/story/stories.ts` imports and mounts
   `../../ui/WallStory.svelte`. The world layer depends on a UI
   component. This is the only UI-to-world and world-to-UI coupling pair.
   Fix it when the story layer gets a separate boundary. Do not add more
@@ -265,7 +266,7 @@ MUST NOT import `world/` or `ui/`.
   their targets below 1e-3 world units. The CSS3D layer compares the camera
   position exactly, so an asymptotic approach keeps it writing every spark
   transform on a still frame.
-- **Camera field of view**: `BASE_FOV` in `year/camera.ts` is the widest
+- **Camera field of view**: `BASE_FOV` in `year/camera/camera.ts` is the widest
   view. Pass it to the stage camera and keep the rig in the same range. Do
   not write 55 at a call site.
 - **Weather culling**: Keep every weather field in the scene and toggle
@@ -276,7 +277,7 @@ MUST NOT import `world/` or `ui/`.
 - **Summer pollen**: Use two warm colours for the summer particles of one
   stratum. Do not add a third colour. More colours make the pollen read as
   confetti.
-- **Shared paper assets**: One `PaperAssets` in `paper-assets.ts` owns every
+- **Shared paper assets**: One `PaperAssets` in `paper/paper-assets.ts` owns every
   shared resource of one world: the grain texture, the sheet and the
   transparent sheet material, and the cached shape and wheel geometry. The
   world creates one, hands it to builders as `BuilderContext.assets`, and
@@ -287,7 +288,7 @@ MUST NOT import `world/` or `ui/`.
   `assets.owns` as its `owned` predicate, so the sweep and `dispose()` never
   release the same resource. The sweep also reads a texture out of a node
   graph, where it never becomes a material field.
-- **Paper colours**: Take a shared paper colour from `paper-colors.ts`. One
+- **Paper colours**: Take a shared paper colour from `paper/paper-colors.ts`. One
   name holds one value, so a figure and a scenery prop cannot drift to two
   shades of the same cream. Do not add a second palette for a figure or a
   prop.
@@ -336,7 +337,7 @@ MUST NOT import `world/` or `ui/`.
   units between neighbours. Never put two layers at the same range, and never
   let a moving part start inside a static cut. Check the whole depth table of
   the figure when you add a wing, a stripe, or an eye. The bees in
-  `animals/beehive.ts` are the reference: body, stripes, eye, and two wings,
+  `animals/figures/beehive.ts` are the reference: body, stripes, eye, and two wings,
   each in its own band. Do not mask the fight with `polygonOffset`: the paper
   needs a real layer order, and the gap stays correct in both renderers.
 - **Spark band**: The distance that hides a mark comes from `sparkSpan` in
@@ -360,7 +361,7 @@ MUST NOT import `world/` or `ui/`.
   gesture with a long pause. Move rigid cuts in the paper plane. Keep the
   acting simple: a tilt, an ear fold, or an acorn lift needs no chewing or
   facial animation. Keep each figure's motion in its own `*-motion.ts`
-  module under `animals/`. Build it with `createGestureMotion`, or
+  module under `animals/motions/`. Build it with `createGestureMotion`, or
   `createTwoBeatGestureMotion` for a figure with two beats, so the timing,
   the pulse, and the resting check live in one place and the motion file names
   only its window and pose. A part that holds its rest pose skips the write and
@@ -388,14 +389,14 @@ MUST NOT import `world/` or `ui/`.
   above the top of the paper.
 - **Paper tessellation**: Cut small curved shapes at 8 segments and curves
   wider than `FINE_SIZE` (0.6 world units) at 12. `curveSegmentsForSize`
-  in `paper-geometry.ts` owns the rule. Never write a segment count as a
+  in `paper/paper-geometry.ts` owns the rule. Never write a segment count as a
   literal at a call site: compute it from the size, so a large ellipse
   never turns into a visible polygon. Keep the unit oval templates keyed by
   depth and segment count. Cut a `THREE.Shape` through
   `shapeGeometry(shape, depth)`, which applies the rule; do not build an
   `ExtrudeGeometry` with a literal `curveSegments` next to it.
-- **Summer limits**: `SUMMER_START` and `SUMMER_END` live in `route.ts`.
-  `routeDistance` adds `SUMMER_EXTENSION` between them. `seasons.ts` builds
+- **Summer limits**: `SUMMER_START` and `SUMMER_END` live in `route/route.ts`.
+  `routeDistance` adds `SUMMER_EXTENSION` between them. `route/seasons.ts` builds
   the summer borders with `routeDistance(SUMMER_START)` and
   `routeDistance(SUMMER_END)`. Do not write the stop multipliers again in a
   season border, or the weather band and the bridge move apart.
@@ -404,7 +405,7 @@ MUST NOT import `world/` or `ui/`.
   ridge through the summer bridge arch. Do not add a separate raised
   hill behind the bridge. Batch its static reflections with the banks.
   Keep the arch and stream clear of the flat road, verges, and
-  foreground tufts. Use `summer-bridge.ts` for both the bridge deck and
+  foreground tufts. Use `route/summer-bridge.ts` for both the bridge deck and
   the van's axle heights.
 - **Bridge material**: Show the summer bridge as timber: separate planks,
   narrow curved beams, and open wooden rails. Keep it in one static batch.
@@ -420,6 +421,19 @@ MUST NOT import `world/` or `ui/`.
   `$effect` for side effects. Use shared Svelte stores for state that
   crosses modules. Use Svelte 5 event attributes (`onclick`,
   `onpointerdown`), not `on:click`.
+- **Folder layout**: Group files in `src/lib/world/` by object, not by technical
+  layer. The world root holds only the composition root (`Stage.svelte`,
+  `YearWorld.ts`) and the types and values that every builder shares
+  (`scene-context.ts`, `part-motion.ts`, `random.ts`, `journey-state.ts`).
+  The paper engine lives in `paper/`. The route, the seasons, the summer
+  bridge, and the finale layout live in `route/`. A figure lives in
+  `animals/figures/` and its motion in `animals/motions/`. A scenery object
+  lives in the folder of its kind under `scenery/`: `ground/`, `trees/`,
+  `sky/`, `birds/`, `stations/`, `mascots/`, or `summer/`. Camera, finale,
+  and story code live in `year/camera/`, `year/finale/`, and `year/story/`.
+  Put a test next to the module that it covers. A test that spans several
+  modules stays in the parent folder. Do not add a file to the world root
+  unless it is a composition root or a value that every builder shares.
 - **Module size**: Keep every file in `src/lib/world/` at 300 lines or
   fewer, including a test and a shared test fixture.
   `src/lib/world/module-size.test.mjs` enforces this limit. Split by
@@ -470,7 +484,7 @@ MUST NOT import `world/` or `ui/`.
   Check the attachment at the normal scene size, as well as in a close-up.
 - **Winter deer**: Keep the deer without a scarf. The snowman already
   wears the winter scarf in the opening scene. Layer all four legs
-  behind a separate rounded torso cut, matching `animals/cow.ts`, with
+  behind a separate rounded torso cut, matching `animals/figures/cow.ts`, with
   darker far legs and hooves seated inside the ground shadow.
 
 ### Testing
@@ -493,8 +507,8 @@ MUST NOT import `world/` or `ui/`.
 - **Budget tests**: Keep `module-size.test.mjs`, the draw-call tests, and
   the vertex-colour tests. Do not raise a limit to fit a new change. The
   scenery test keeps the unnamed-mesh count at zero.
-- **Route and season tests**: Change `route.test.mjs` together with
-  `route.ts` or `seasons.ts`.
+- **Route and season tests**: Change `route/route.test.mjs` together with
+  `route/route.ts` or `route/seasons.ts`.
 - **Coverage**: No coverage threshold is configured. Cover the changed
   behavior and the new edge cases.
 - **Before merge**: `npm test`, `npm run check`, `npm run format:check`,

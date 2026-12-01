@@ -1,5 +1,5 @@
-import { TRACK_LENGTH } from '../../route';
-import { SEASON_BORDERS } from '../../seasons';
+import { TRACK_LENGTH } from '../../route/route';
+import { SEASON_BORDERS } from '../../route/seasons';
 
 /** Five weather zones along the route: opening blizzard, spring pollen, summer pollen, autumn leaves, finale snow. */
 export type Season = 'winter-start' | 'spring' | 'summer' | 'autumn' | 'winter-end';

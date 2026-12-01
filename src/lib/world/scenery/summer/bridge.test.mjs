@@ -1,10 +1,10 @@
 import { expect, test, vi } from 'vitest';
 import * as THREE from 'three';
-import { PaperAssets } from '../../paper-assets.ts';
-import { PaperDetail } from '../../paper-detail.ts';
-import { bridgeLift, ROAD_SURFACE_Y, SUMMER_BRIDGE_HALF_SPAN, SUMMER_BRIDGE_X } from '../../summer-bridge.ts';
-import { addForegroundFraming } from '../foreground.ts';
-import { addTravelSurfaces } from '../surfaces.ts';
+import { PaperAssets } from '../../paper/paper-assets.ts';
+import { PaperDetail } from '../../paper/paper-detail.ts';
+import { bridgeLift, ROAD_SURFACE_Y, SUMMER_BRIDGE_HALF_SPAN, SUMMER_BRIDGE_X } from '../../route/summer-bridge.ts';
+import { addForegroundFraming } from '../ground/foreground.ts';
+import { addTravelSurfaces } from '../ground/surfaces.ts';
 import { addSummerBridge } from './bridge.ts';
 import { addDistantRiver } from './distant-river.ts';
 

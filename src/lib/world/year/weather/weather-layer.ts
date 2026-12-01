@@ -1,5 +1,5 @@
 import type * as THREE from 'three';
-import type { WeatherField } from '../../paper-materials';
+import type { WeatherField } from '../../paper/paper-materials';
 import { ForegroundStratum } from './foreground-stratum';
 import { MidgroundStratum } from './midground-stratum';
 import { SkyStratum } from './sky-stratum';

@@ -1,8 +1,8 @@
 import type * as THREE from 'three';
 import type { Interaction } from '../../content/i18n';
-import type { PaperDetail } from '../paper-detail';
-import { shapeFrom } from '../paper-geometry';
-import type { PaperNode, ShapeScale } from '../paper-node';
+import type { PaperDetail } from '../paper/paper-detail';
+import { shapeFrom } from '../paper/paper-geometry';
+import type { PaperNode, ShapeScale } from '../paper/paper-node';
 import type { PartKind } from '../part-motion';
 import { addGroundShadow, addSparkleEye, addStaticSparkleEye, type AnimalBuilderContext } from './shared';
 

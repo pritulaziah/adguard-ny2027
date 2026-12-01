@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest';
 import * as THREE from 'three';
 import { seeded } from '../random.ts';
-import { TRACK_LENGTH } from '../route.ts';
-import { SEASON_BORDERS } from '../seasons.ts';
+import { TRACK_LENGTH } from '../route/route.ts';
+import { SEASON_BORDERS } from '../route/seasons.ts';
 import { SEASONS, WeatherLayer, sampleSeasonX, seasonBands } from './weather/index.ts';
 
 /** The camera poses in the tests match the route framing: z = STORY_Z + 8.35. */

@@ -1,6 +1,6 @@
 import type * as THREE from 'three';
 import type { MascotInteraction } from '../../../content/i18n';
-import { FINALE_MASCOTS } from '../../finale';
+import { FINALE_MASCOTS } from '../../route/finale';
 import type { SceneryContext } from '../../scene-context';
 import { addAgnar } from './agnar';
 import { addTengu } from './tengu';

@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import * as THREE from 'three';
-import { PaperAssets } from '../paper-assets.ts';
-import { PaperDetail } from '../paper-detail.ts';
+import { PaperAssets } from '../paper/paper-assets.ts';
+import { PaperDetail } from '../paper/paper-detail.ts';
 import { motionFor } from '../part-motion.ts';
 import { Beehive, Bird, Bunny, Cat, Cow, Deer, Fox, Hedgehog, Owl, PondWithFrog, Snowman, Squirrel } from './index.ts';
 

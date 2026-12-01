@@ -1,4 +1,4 @@
-import type { WeatherFieldOptions } from '../../paper-materials';
+import type { WeatherFieldOptions } from '../../paper/paper-materials';
 import type { Season } from './weather-season';
 
 export interface WeatherPreset extends WeatherFieldOptions {

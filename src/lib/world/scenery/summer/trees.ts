@@ -1,6 +1,6 @@
-import { stopX } from '../../route';
+import { stopX } from '../../route/route';
 import type { SceneryContext } from '../../scene-context';
-import { addBroadTree } from '../broad-tree';
+import { addBroadTree } from '../trees/broad-tree';
 
 /** Sunlit countryside summer trees flanking the meadow clear of the story and autumn. */
 export function addSummerTrees(ctx: SceneryContext): void {

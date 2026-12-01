@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { PaperBatch } from '../paper-batch';
+import type { PaperBatch } from '../paper/paper-batch';
 import { bar, cutout, shapedCutout } from './shared';
 
 /** The roof rack and its cargo join the van body batch. */

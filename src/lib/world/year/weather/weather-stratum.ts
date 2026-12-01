@@ -1,5 +1,5 @@
 import { Color, type Scene } from 'three';
-import { createWeatherField, type WeatherField } from '../../paper-materials';
+import { createWeatherField, type WeatherField } from '../../paper/paper-materials';
 import type { WeatherPreset } from './weather-presets';
 import { sampleSeasonX, seasonBands, seasonFade, type Season, type SeasonBands } from './weather-season';
 

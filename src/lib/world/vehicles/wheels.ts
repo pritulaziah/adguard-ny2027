@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { PaperBatch } from '../paper-batch';
-import type { PaperAssets } from '../paper-assets';
+import { PaperBatch } from '../paper/paper-batch';
+import type { PaperAssets } from '../paper/paper-assets';
 
 // Wheel geometry never changes, so one merged buffer serves all wheels of a
 // type. This keeps the tire, sidewall, steel rim, slots, and hubcap in one draw call.

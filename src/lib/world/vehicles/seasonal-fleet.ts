@@ -1,6 +1,6 @@
 import type * as THREE from 'three';
-import { FINALE_CAR_X } from '../finale';
-import type { PaperAssets } from '../paper-assets';
+import { FINALE_CAR_X } from '../route/finale';
+import type { PaperAssets } from '../paper/paper-assets';
 import { VanExhaust } from './exhaust';
 import { PaperRetroVan } from './retro-van';
 

@@ -1,20 +1,20 @@
 import type * as THREE from 'three';
 import type { Interaction } from '../content/i18n';
 import { distantBirds } from './birds/distant-birds';
-import { butterfly, butterflyWing } from './butterfly-motion';
-import { beeOrbit } from './animals/beehive-motion';
-import { birdLift, birdPeck } from './animals/bird-motion';
-import { bunnyFold } from './animals/bunny-motion';
-import { catBlink, catHead, catTail } from './animals/cat-motion';
-import { cowEar, cowHead, cowTail } from './animals/cow-motion';
-import { deerBow, deerFlick } from './animals/deer-motion';
-import { foxHead } from './animals/fox-motion';
-import { frogHop } from './animals/frog-motion';
-import { hedgehogStep } from './animals/hedgehog-motion';
-import { owlHead } from './animals/owl-motion';
-import { snowmanWave } from './animals/snowman-motion';
-import { squirrelAcorn } from './animals/squirrel-motion';
-import { cloudDrift } from './scenery/cloud-motion';
+import { butterfly, butterflyWing } from './scenery/summer/butterfly-motion';
+import { beeOrbit } from './animals/motions/beehive-motion';
+import { birdLift, birdPeck } from './animals/motions/bird-motion';
+import { bunnyFold } from './animals/motions/bunny-motion';
+import { catBlink, catHead, catTail } from './animals/motions/cat-motion';
+import { cowEar, cowHead, cowTail } from './animals/motions/cow-motion';
+import { deerBow, deerFlick } from './animals/motions/deer-motion';
+import { foxHead } from './animals/motions/fox-motion';
+import { frogHop } from './animals/motions/frog-motion';
+import { hedgehogStep } from './animals/motions/hedgehog-motion';
+import { owlHead } from './animals/motions/owl-motion';
+import { snowmanWave } from './animals/motions/snowman-motion';
+import { squirrelAcorn } from './animals/motions/squirrel-motion';
+import { cloudDrift } from './scenery/sky/cloud-motion';
 
 /**
  * Every moving part names one motion. The registry below binds the motion to

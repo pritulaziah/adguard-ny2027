@@ -1,4 +1,4 @@
-import type { SeasonId } from '../seasons';
+import type { SeasonId } from '../route/seasons';
 
 /** One of the four folded-paper sky birds. */
 export type BirdSpecies = 'bullfinch' | 'swallow' | 'stork' | 'goose';

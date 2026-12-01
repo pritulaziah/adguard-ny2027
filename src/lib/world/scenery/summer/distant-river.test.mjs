@@ -1,9 +1,9 @@
 import { expect, test, vi } from 'vitest';
 import * as THREE from 'three';
-import { PaperAssets } from '../../paper-assets.ts';
-import { PaperDetail } from '../../paper-detail.ts';
-import { stopX } from '../../route.ts';
-import { SEASON_BORDERS } from '../../seasons.ts';
+import { PaperAssets } from '../../paper/paper-assets.ts';
+import { PaperDetail } from '../../paper/paper-detail.ts';
+import { stopX } from '../../route/route.ts';
+import { SEASON_BORDERS } from '../../route/seasons.ts';
 import { addDistantRiver } from './distant-river.ts';
 
 test('summer stream is one compact flat static paper mesh from the near ridge through the bridge', () => {

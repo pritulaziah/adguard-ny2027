@@ -1,7 +1,7 @@
 import { expect, test, vi } from 'vitest';
 import * as THREE from 'three';
 import { PORTRAIT_LOAD_AHEAD, PortraitLoad } from './portrait-load.ts';
-import { STORY_END } from '../../route.ts';
+import { STORY_END } from '../../route/route.ts';
 
 const WINDOW_START = STORY_END - PORTRAIT_LOAD_AHEAD;
 

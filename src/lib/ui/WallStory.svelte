@@ -1,7 +1,7 @@
 <script lang="ts">
   import { articlesByLanguage } from '../content/articles';
   import { language, copy } from '../content/i18n';
-  import { STOP_COUNT } from '../world/route';
+  import { STOP_COUNT } from '../world/route/route';
   import { openStory, storyChrome, storyNumber } from '../content/story-modal';
 
   let { index }: { index: number } = $props();

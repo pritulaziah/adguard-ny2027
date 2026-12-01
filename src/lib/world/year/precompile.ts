@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { WebGPURenderer } from 'three/webgpu';
-import { STORY_Z, TRACK_LENGTH } from '../route';
+import { STORY_Z, TRACK_LENGTH } from '../route/route';
 
 /** The widest field of view a perspective camera accepts for the pass. */
 const MAX_FOV = 178;

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import type { PaperAssets } from '../paper-assets';
-import { paint } from '../paper-geometry';
+import type { PaperAssets } from '../paper/paper-assets';
+import { paint } from '../paper/paper-geometry';
 import { VAN_EXHAUST_OUTLET } from './retro-van';
 
 const LIFETIME = 0.85;

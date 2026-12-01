@@ -1,15 +1,15 @@
 import { expect, test } from 'vitest';
 import * as THREE from 'three';
-import { deerBow, deerFlick } from './deer-motion.ts';
-import { bunnyFold } from './bunny-motion.ts';
-import { snowmanWave } from './snowman-motion.ts';
-import { birdPeck, birdLift } from './bird-motion.ts';
-import { Deer } from './deer.ts';
-import { Bunny } from './bunny.ts';
-import { Snowman } from './snowman.ts';
-import { Bird } from './bird.ts';
-import { PaperAssets } from '../paper-assets.ts';
-import { PaperDetail } from '../paper-detail.ts';
+import { deerBow, deerFlick } from './motions/deer-motion.ts';
+import { bunnyFold } from './motions/bunny-motion.ts';
+import { snowmanWave } from './motions/snowman-motion.ts';
+import { birdPeck, birdLift } from './motions/bird-motion.ts';
+import { Deer } from './figures/deer.ts';
+import { Bunny } from './figures/bunny.ts';
+import { Snowman } from './figures/snowman.ts';
+import { Bird } from './figures/bird.ts';
+import { PaperAssets } from '../paper/paper-assets.ts';
+import { PaperDetail } from '../paper/paper-detail.ts';
 
 const GESTURES = [
   { name: 'deer bow', apply: deerBow, period: 9.6, peak: 0.67, angle: -0.16 },

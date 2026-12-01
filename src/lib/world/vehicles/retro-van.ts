@@ -1,10 +1,10 @@
 import * as THREE from 'three';
-import { PaperBatch } from '../paper-batch';
-import type { PaperAssets } from '../paper-assets';
+import { PaperBatch } from '../paper/paper-batch';
+import type { PaperAssets } from '../paper/paper-assets';
 import { bar, cutout, shapedCutout } from './shared';
 import { retroCarWheel } from './wheels';
 import { addVanLuggage } from './van-luggage';
-import { bridgeLift } from '../summer-bridge';
+import { bridgeLift } from '../route/summer-bridge';
 
 /** The pipe and the puff origin share this outlet in van-local coordinates. */
 export const VAN_EXHAUST_OUTLET = { x: -0.97, y: 0.27, z: 0.016 } as const;

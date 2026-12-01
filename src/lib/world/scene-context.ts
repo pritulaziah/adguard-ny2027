@@ -1,8 +1,8 @@
 import type * as THREE from 'three';
 import type { Interaction } from '../content/i18n';
-import type { PaperAssets } from './paper-assets';
-import type { PaperDetail } from './paper-detail';
-import type { ScalarUniform } from './paper-materials';
+import type { PaperAssets } from './paper/paper-assets';
+import type { PaperDetail } from './paper/paper-detail';
+import type { ScalarUniform } from './paper/paper-materials';
 import type { PartKind } from './part-motion';
 
 /** Builders receive these helpers, so an object module owns no scene plumbing. */

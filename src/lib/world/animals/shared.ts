@@ -1,5 +1,5 @@
-import type { PaperNode } from '../paper-node';
-import { INK } from '../paper-colors';
+import type { PaperNode } from '../paper/paper-node';
+import { INK } from '../paper/paper-colors';
 import type { BuilderContext } from '../scene-context';
 
 export type AnimalBuilderContext = BuilderContext;

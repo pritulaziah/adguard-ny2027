@@ -1,6 +1,6 @@
 import type * as THREE from 'three';
 import type { MascotInteraction } from '../../../content/i18n';
-import { STORY_END, STOP_SPACING } from '../../route';
+import { STORY_END, STOP_SPACING } from '../../route/route';
 import { requestPortrait } from './paper-sprite';
 
 /**

@@ -1,10 +1,10 @@
 import { expect, test } from 'vitest';
 import * as THREE from 'three';
-import { PaperAssets } from '../paper-assets.ts';
+import { PaperAssets } from '../paper/paper-assets.ts';
 import { VanExhaust } from './exhaust.ts';
 import { SeasonalFleet } from './seasonal-fleet.ts';
 import { VAN_EXHAUST_OUTLET } from './retro-van.ts';
-import { SUMMER_BRIDGE_X } from '../summer-bridge.ts';
+import { SUMMER_BRIDGE_X } from '../route/summer-bridge.ts';
 
 test('the van keeps one rear outlet at its original height', () => {
   const assets = new PaperAssets();

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { PaperBatch } from '../paper-batch';
-import { shapeGeometry } from '../paper-geometry';
+import { PaperBatch } from '../paper/paper-batch';
+import { shapeGeometry } from '../paper/paper-geometry';
 
 export const CUT_SIDE = '#e5d6ba';
 

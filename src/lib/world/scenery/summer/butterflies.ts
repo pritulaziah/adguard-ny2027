@@ -1,6 +1,6 @@
-import { stopX } from '../../route';
+import { stopX } from '../../route/route';
 import type { SceneryContext } from '../../scene-context';
-import { shapeFrom } from '../../paper-geometry';
+import { shapeFrom } from '../../paper/paper-geometry';
 
 const FOREWING = shapeFrom(s => {
   s.moveTo(0, 0);
