@@ -55,9 +55,12 @@ export class StoryLayer {
         story.shown = shown;
         story.element.style.display = shown ? '' : 'none';
       }
-      if (shown && Math.abs(story.opacity - opacity) > 0.002) {
-        story.opacity = opacity;
-        story.element.style.opacity = opacity.toFixed(3);
+      // The card is a screen-space DOM box, so quantize the opacity to 0.01:
+      // a step that small is invisible, and a moving card writes five times less.
+      const rounded = Math.round(opacity * 100) / 100;
+      if (shown && rounded !== story.opacity) {
+        story.opacity = rounded;
+        story.element.style.opacity = rounded.toFixed(2);
       }
       // Touch the DOM only when the state really changes.
       if (active !== story.active) {
