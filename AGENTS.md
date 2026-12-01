@@ -269,6 +269,13 @@ MUST NOT import `world/` or `ui/`.
 - **Camera field of view**: `BASE_FOV` in `year/camera/camera.ts` is the widest
   view. Pass it to the stage camera and keep the rig in the same range. Do
   not write 55 at a call site.
+- **Frame-loop DOM writes**: React to a language switch in the
+  `language.subscribe` callback, not by comparing a rendered label in the frame
+  loop: reading `button.title` for each mark costs one DOM read per mark per
+  frame. Quantize a per-frame style value such as an opacity to 0.01, so a
+  moving card writes about five times less at a step the reader cannot see.
+  Clear a material field once behind a `cleared` flag and return early, instead
+  of writing it again on every frame of the route.
 - **Weather culling**: Keep every weather field in the scene and toggle
   `points.visible` from the camera. Use the season bands in
   `year/weather/weather-season.ts` for both the particle placement and the
@@ -472,7 +479,8 @@ MUST NOT import `world/` or `ui/`.
   `'loadError'` or `'webglError'`. Run the world build through
   `runBuildSteps`, so the `disposed` check sits before the next step
   allocates a layer or a buffer. Clamp an unstable delta with
-  `Math.min(delta, 0.05)`.
+  `clampDelta` from `year/frame-delta.ts`, the one rule the stage, the world,
+  and the held keys share.
 - **Assets**: Build an asset URL from `import.meta.env.BASE_URL`. Do not
   start a public asset path with `/`, because the site deploys under a
   repository subpath. Save raster art as WebP at quality 90 with
