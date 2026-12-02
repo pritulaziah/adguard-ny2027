@@ -54,9 +54,47 @@ export interface FoldShading {
   folded: Uint8Array | null;
 }
 
+// The mask of one geometry never changes, and the shared templates are added
+// many times at build time. Weak keys keep both caches out of the lifetime of
+// a world: a geometry that no longer draws releases its mask.
+const foldMasks = new WeakMap<THREE.BufferGeometry, Map<number, Uint8Array | null>>();
+/** Parsed lid colours, shared by every shape that names the same value. */
+const lidColors = new Map<string, THREE.Color>();
+/** Darkened fold colours, shared by every shape with the same lid colour. */
+const foldColors = new Map<string, THREE.Color>();
+
+/** One parsed colour. A named value is parsed once and then shared. */
+function colorOf(value: THREE.ColorRepresentation): THREE.Color {
+  if (typeof value !== 'string') return new THREE.Color(value);
+  let color = lidColors.get(value);
+  if (!color) {
+    color = new THREE.Color(value);
+    lidColors.set(value, color);
+  }
+  return color;
+}
+
+/** The darkened fold colour of one named lid colour, shaded once. */
+function foldColor(base: THREE.Color, value: THREE.ColorRepresentation): THREE.Color {
+  if (typeof value !== 'string') return base.clone().multiplyScalar(FOLD);
+  let color = foldColors.get(value);
+  if (!color) {
+    color = base.clone().multiplyScalar(FOLD);
+    foldColors.set(value, color);
+  }
+  return color;
+}
+
 /** Marks the vertices that belong to the material group `foldIndex`. */
 function foldMask(geometry: THREE.BufferGeometry, foldIndex: number | undefined): Uint8Array | null {
   if (foldIndex === undefined) return null;
+  let masks = foldMasks.get(geometry);
+  if (!masks) {
+    masks = new Map();
+    foldMasks.set(geometry, masks);
+  }
+  const cached = masks.get(foldIndex);
+  if (cached !== undefined) return cached;
   const position = geometry.getAttribute('position') as THREE.BufferAttribute;
   const index = geometry.getIndex();
   const total = index ? index.count : position.count;
@@ -67,13 +105,15 @@ function foldMask(geometry: THREE.BufferGeometry, foldIndex: number | undefined)
     const end = Math.min(group.start + group.count, total);
     for (let i = group.start; i < end; i++) folded[index ? index.getX(i) : i] = 1;
   }
+  masks.set(foldIndex, folded);
   return folded;
 }
 
 /**
  * Resolves the lid colour and the fold colour of a shape, and marks the
  * vertices of the folded side walls. `paint` and `PaperBatch` share this rule,
- * so a folded edge gets the same shade in both paths.
+ * so a folded edge gets the same shade in both paths. The colours are shared
+ * between calls, so a caller must not change them.
  */
 export function foldShading(
   geometry: THREE.BufferGeometry,
@@ -81,10 +121,10 @@ export function foldShading(
   foldIndex?: number,
   side?: THREE.ColorRepresentation,
 ): FoldShading {
-  const base = new THREE.Color(value);
+  const base = colorOf(value);
   const folded = foldMask(geometry, foldIndex);
   if (!folded) return { base, edge: base, folded };
-  const edge = side === undefined ? base.clone().multiplyScalar(FOLD) : new THREE.Color(side);
+  const edge = side === undefined ? foldColor(base, value) : colorOf(side);
   return { base, edge, folded };
 }
 
