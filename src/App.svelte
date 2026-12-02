@@ -53,7 +53,6 @@
   />
 
   <header class="masthead">
-    <img class="brand-logo" src={`${import.meta.env.BASE_URL}adguard-logo.svg`} alt="AdGuard" width="178" height="42" />
     <div class="masthead-actions">
       <JourneyControls ready={$journey.ready && !error} />
       <div class="language-switch" role="group" aria-label={$copy.language}>
