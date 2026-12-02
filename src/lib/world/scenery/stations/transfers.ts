@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { lanternMaterials } from '../../paper/paper-materials';
 import { SEASON_BORDERS } from '../../route/seasons';
-import type { SceneryContext } from '../../scene-context';
+import type { PaperCanvas, PaperSurface } from '../../scene-context';
 import { addTransferLantern, type TransferVariant } from './transfer-lantern';
 
 /** Every lantern hangs at the same height inside its own detail frame. */
@@ -38,7 +38,7 @@ function glowQuad(width: number, height: number, x: number, y: number, z: number
  * One additive mesh holds the halo and the ground pool of all four lanterns,
  * so the light costs a single draw call and never joins the paper batches.
  */
-function addLanternGlow(ctx: SceneryContext): void {
+function addLanternGlow(ctx: PaperCanvas & PaperSurface): void {
   const quads: THREE.BufferGeometry[] = [];
   for (const { x, dir } of stations) {
     const lampX = x + dir * HOOK_REACH * LANTERN_SCALE;
@@ -59,9 +59,18 @@ function addLanternGlow(ctx: SceneryContext): void {
 }
 
 /** Four matching lanterns, each dressed for the seasons it separates. */
-export function addTransferStations(ctx: SceneryContext): void {
+export function addTransferStations(ctx: PaperCanvas & PaperSurface): void {
   for (const { variant, x, dir } of stations) {
-    addTransferLantern(ctx.detail(`transfer-${variant}`, x, LANTERN_Z, LANTERN_SCALE, LANTERN_BASE_Y), variant, dir);
+    addTransferLantern(
+      ctx.detail(`transfer-${variant}`, {
+        x,
+        z: LANTERN_Z,
+        scale: LANTERN_SCALE,
+        y: LANTERN_BASE_Y,
+      }),
+      variant,
+      dir,
+    );
   }
   addLanternGlow(ctx);
 }

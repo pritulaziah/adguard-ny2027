@@ -1,8 +1,8 @@
 import type { PaperNode } from '../paper/paper-node';
 import { INK } from '../paper/paper-colors';
-import type { BuilderContext } from '../scene-context';
+import type { CanvasAndAnimator } from '../scene-context';
 
-export type AnimalBuilderContext = BuilderContext;
+export type AnimalBuilderContext = CanvasAndAnimator;
 
 export function addGroundShadow(target: PaperNode, width: number, depth = 0.28, color = '#767a75'): void {
   target.oval(width, depth, color, 0, 0.015, -0.02, [-Math.PI / 2, 0, 0], 0.012);

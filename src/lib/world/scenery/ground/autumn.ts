@@ -1,9 +1,9 @@
 import { stopX } from '../../route/route';
-import type { SceneryContext } from '../../scene-context';
+import type { PaperCanvas } from '../../scene-context';
 import { addAutumnFloor, addAutumnShrub } from './autumn-plants';
 
 /** Low woodland plants between the trees and along the road. */
-export function addAutumnUndergrowth(ctx: SceneryContext): void {
+export function addAutumnUndergrowth(ctx: PaperCanvas): void {
   // Rare shrubs stay beside the tree trunks, away from the open story areas.
   const shrubs: Array<[number, number, number, number]> = [
     [5, -5.3, -2.05, 0.78],

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { PaperBatch } from '../../paper/paper-batch';
 import { cutGeometry } from '../../paper/paper-geometry';
 import { stopX } from '../../route/route';
-import type { SceneryContext } from '../../scene-context';
+import type { PaperSurface } from '../../scene-context';
 import { farRidgeHeight } from '../ground/ridges';
 
 interface DistantTree {
@@ -12,7 +12,7 @@ interface DistantTree {
   scale: number;
 }
 
-function addTree(ctx: SceneryContext, item: DistantTree, baseY: number): void {
+function addTree(ctx: PaperSurface, item: DistantTree, baseY: number): void {
   const batch = new PaperBatch();
   if (item.kind === 'fir') {
     batch.add(
@@ -69,7 +69,7 @@ function addTree(ctx: SceneryContext, item: DistantTree, baseY: number): void {
 }
 
 /** Miniature distant tree silhouettes perched along the far hill crest. */
-export function addDistantRidgeTrees(ctx: SceneryContext): void {
+export function addDistantRidgeTrees(ctx: PaperSurface): void {
   const distantTreeStops: DistantTree[] = [
     // Winter start
     { x: -7.5, kind: 'fir', color: '#6b7e8d', scale: 0.9 },

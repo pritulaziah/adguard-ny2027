@@ -1,5 +1,5 @@
 import { FINALE_TREE_X } from '../../route/finale';
-import type { SceneryContext } from '../../scene-context';
+import type { PaperCanvas } from '../../scene-context';
 import { drawGift, type GiftColors, type GiftPattern } from './gift';
 
 export interface FinaleGiftSpec {
@@ -112,9 +112,9 @@ export const FINALE_GIFT_PLANES: readonly GiftPlane[] = [
 ];
 
 /** Builds all finale gifts as two non-overlapping static paper batches around the tree and mascots. */
-export function addFinaleGifts(ctx: SceneryContext): void {
+export function addFinaleGifts(ctx: PaperCanvas): void {
   for (const plane of FINALE_GIFT_PLANES) {
-    const batch = ctx.detail(plane.name, FINALE_TREE_X, plane.z);
+    const batch = ctx.detail(plane.name, { x: FINALE_TREE_X, z: plane.z });
     for (const spec of plane.gifts) {
       const node = batch.child(spec.dx, 0, 0);
       drawGift(node, spec.width, spec.height, PALETTES[spec.palette], spec.pattern);

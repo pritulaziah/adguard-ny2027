@@ -1,4 +1,4 @@
-import type { SceneryContext } from '../../scene-context';
+import type { PaperCanvas } from '../../scene-context';
 import type { PaperDetail } from '../../paper/paper-detail';
 import { shapeFrom } from '../../paper/paper-geometry';
 
@@ -70,14 +70,14 @@ const palettes: Record<TreeVariant, TreePalette> = {
 
 /** Form presets change the existing paper layers at build time and keep their shared height. */
 export function addBroadTree(
-  ctx: SceneryContext,
+  ctx: PaperCanvas,
   x: number,
   variant: TreeVariant,
   scale = 1.0,
   z = -2.1,
   shape: TreeShape = 'rounded',
 ): PaperDetail {
-  const tree = ctx.detail(`layered-paper-tree-${variant}`, x, z, scale);
+  const tree = ctx.detail(`layered-paper-tree-${variant}`, { x, z, scale });
   const p = palettes[variant];
   const form = forms[shape];
   const rotation: [number, number, number] | undefined = form.lean ? [0, 0, -form.lean] : undefined;

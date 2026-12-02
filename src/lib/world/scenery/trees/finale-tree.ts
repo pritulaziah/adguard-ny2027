@@ -1,11 +1,11 @@
-import type { SceneryContext } from '../../scene-context';
+import type { PaperCanvas } from '../../scene-context';
 import { FINALE_TREE_X } from '../../route/finale';
 import { addFinaleGifts } from './finale-gifts';
 import { shapeFrom } from '../../paper/paper-geometry';
 
 /** One decorated paper tree anchors the destination and its gift boxes. */
-export function addFinaleTree(ctx: SceneryContext): void {
-  const tree = ctx.detail('paper-finale-tree', FINALE_TREE_X, -2.45, 1.1);
+export function addFinaleTree(ctx: PaperCanvas): void {
+  const tree = ctx.detail('paper-finale-tree', { x: FINALE_TREE_X, z: -2.45, scale: 1.1 });
   tree.rect(0.2, 0.68, '#94735c', 0, 0, -0.04);
   const tiers = [
     [0.3, 2.6, 1.4],

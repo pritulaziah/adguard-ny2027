@@ -1,11 +1,11 @@
 import { BufferGeometry, Float32BufferAttribute } from 'three';
-import type { SceneryContext } from '../../scene-context';
+import type { PaperCanvas } from '../../scene-context';
 import { bridgeLift, ROAD_SURFACE_Y, SUMMER_BRIDGE_HALF_SPAN, SUMMER_BRIDGE_X } from '../../route/summer-bridge';
 import { shapeFrom } from '../../paper/paper-geometry';
 
 /** Separate deck planks and open timber rails share one static paper batch. */
-export function addSummerBridge(ctx: SceneryContext): void {
-  const bridge = ctx.detail('summer-wooden-bridge', SUMMER_BRIDGE_X, 0, 1, 0);
+export function addSummerBridge(ctx: PaperCanvas): void {
+  const bridge = ctx.detail('summer-wooden-bridge', { x: SUMMER_BRIDGE_X, z: 0, y: 0 });
   const half = SUMMER_BRIDGE_HALF_SPAN;
   const steps = 48;
   const deckY = (x: number) => ROAD_SURFACE_Y + bridgeLift(SUMMER_BRIDGE_X + x);

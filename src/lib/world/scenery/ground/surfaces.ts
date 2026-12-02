@@ -2,14 +2,14 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { ROAD_RAMP, SEASON_BORDERS } from '../../route/seasons';
 import { TRACK_LENGTH } from '../../route/route';
-import type { SceneryContext } from '../../scene-context';
+import type { PaperCanvas, PaperSurface } from '../../scene-context';
 import { SUMMER_BRIDGE_HALF_SPAN, SUMMER_BRIDGE_X } from '../../route/summer-bridge';
 
 const bridgeStart = SUMMER_BRIDGE_X - SUMMER_BRIDGE_HALF_SPAN;
 const bridgeEnd = SUMMER_BRIDGE_X + SUMMER_BRIDGE_HALF_SPAN;
 
 function addGrassVerge(
-  ctx: SceneryContext,
+  ctx: PaperCanvas & PaperSurface,
   name: string,
   startX: number,
   endX: number,
@@ -19,7 +19,7 @@ function addGrassVerge(
 ): void {
   const span = endX - startX;
   const center = (startX + endX) / 2;
-  const verge = ctx.detail(name, center, 0, 1, 0);
+  const verge = ctx.detail(name, { x: center, z: 0, y: 0 });
   for (const zEdge of [-0.44, 0.44]) {
     const shape = new THREE.Shape();
     shape.moveTo(0, 0);
@@ -41,7 +41,7 @@ function addGrassVerge(
 }
 
 /** The road meets the summer bridge at both ends without filling its arch. */
-export function addTravelSurfaces(ctx: SceneryContext): void {
+export function addTravelSurfaces(ctx: PaperCanvas & PaperSurface): void {
   const sections = [
     [-10, bridgeStart],
     [bridgeEnd, TRACK_LENGTH + 10],
@@ -55,7 +55,7 @@ export function addTravelSurfaces(ctx: SceneryContext): void {
   const addWinterRoadDetails = (startX: number, endX: number): void => {
     const span = endX - startX;
     const center = (startX + endX) / 2;
-    const snow = ctx.detail('paper-snow-road', center, 0, 1, 0);
+    const snow = ctx.detail('paper-snow-road', { x: center, z: 0, y: 0 });
     for (const z of [-0.2, 0.2]) {
       snow.box(span, 0.008, 0.042, '#ccd6d8', 0, 0.326, z);
     }
@@ -70,7 +70,7 @@ export function addTravelSurfaces(ctx: SceneryContext): void {
   const springStart = SEASON_BORDERS.spring + 0.5;
   const springEnd = SEASON_BORDERS.summer - 0.5;
   const springCenter = (springStart + springEnd) / 2;
-  const springRoad = ctx.detail('paper-spring-road', springCenter, 0, 1, 0);
+  const springRoad = ctx.detail('paper-spring-road', { x: springCenter, z: 0, y: 0 });
   for (let x = springStart + 0.45; x < springEnd - 0.35; x += 0.95) {
     springRoad.box(0.4, 0.012, 0.24, '#c7bca2', x - springCenter, 0.326, Math.round(x * 3) % 2 ? 0.1 : -0.1);
   }
@@ -84,7 +84,7 @@ export function addTravelSurfaces(ctx: SceneryContext): void {
     [bridgeEnd, summerEnd],
   ]) {
     const center = (start + end) / 2;
-    const summerRoad = ctx.detail('paper-summer-road', center, 0, 1, 0);
+    const summerRoad = ctx.detail('paper-summer-road', { x: center, z: 0, y: 0 });
     for (const z of [-0.19, 0.19]) summerRoad.box(end - start, 0.008, 0.06, '#c7b07f', 0, 0.326, z);
     for (let x = start + 0.6; x < end - 0.4; x += 1.25) {
       summerRoad.box(0.28, 0.009, 0.12, '#ccb98c', x - center, 0.326, Math.round(x * 5) % 2 ? 0.03 : -0.04);
@@ -97,7 +97,7 @@ export function addTravelSurfaces(ctx: SceneryContext): void {
   const autumnEnd = SEASON_BORDERS.winterEnd - 0.5;
   const autumnLen = autumnEnd - autumnStart;
   const autumnCenter = (autumnStart + autumnEnd) / 2;
-  const autumnRoad = ctx.detail('paper-autumn-road', autumnCenter, 0, 1, 0);
+  const autumnRoad = ctx.detail('paper-autumn-road', { x: autumnCenter, z: 0, y: 0 });
   for (const zCurb of [-0.43, 0.43]) {
     autumnRoad.box(autumnLen, 0.062, 0.068, '#b99770', 0, 0.3, zCurb);
   }

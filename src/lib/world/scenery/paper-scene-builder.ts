@@ -3,9 +3,13 @@ import type { Interaction } from '../../content/i18n';
 import type { PaperAssets } from '../paper/paper-assets';
 import { PaperDetail } from '../paper/paper-detail';
 import { isAnimated, type PaperPart, type PartMotion } from '../part-motion';
-import type { SceneryContext } from '../scene-context';
+import type { PaperSpot, SceneryContext } from '../scene-context';
 import { InteractionAnchors } from './interaction-anchors';
 import type { PaperScene } from './paper-scene';
+
+/** The height and the depth that a spot takes when it omits them. */
+const SPOT_DEFAULT_Y = 0.34;
+const SPOT_DEFAULT_Z = -1.1;
 
 /**
  * The build-time owner of the paper scene. It registers every detail, every
@@ -32,17 +36,25 @@ export class PaperSceneBuilder implements SceneryContext {
     return this.registeredAnchors;
   }
 
-  readonly detail = (name: string, x: number, z = -1.1, scale = 1, y = 0.34): PaperDetail => {
-    const object = new PaperDetail(this.assets, this.group, name, x, y, z, scale);
+  readonly detail = (name: string, at: PaperSpot): PaperDetail => {
+    const object = new PaperDetail(
+      this.assets,
+      this.group,
+      name,
+      at.x,
+      at.y ?? SPOT_DEFAULT_Y,
+      at.z ?? SPOT_DEFAULT_Z,
+      at.scale ?? 1,
+    );
     this.details.push(object);
     return object;
   };
 
-  readonly place = (name: string, x: number, z = -1.1, scale = 1, y = 0.34): THREE.Group => {
+  readonly place = (name: string, at: PaperSpot): THREE.Group => {
     const object = new THREE.Group();
     object.name = name;
-    object.position.set(x, y, z);
-    object.scale.setScalar(scale);
+    object.position.set(at.x, at.y ?? SPOT_DEFAULT_Y, at.z ?? SPOT_DEFAULT_Z);
+    object.scale.setScalar(at.scale ?? 1);
     this.group.add(object);
     return object;
   };

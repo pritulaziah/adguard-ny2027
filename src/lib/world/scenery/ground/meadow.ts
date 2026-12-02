@@ -1,12 +1,12 @@
 import { GOLD } from '../../paper/paper-colors';
 import { shapeFrom } from '../../paper/paper-geometry';
 import { seeded } from '../../random';
-import type { SceneryContext } from '../../scene-context';
+import type { PaperCanvas } from '../../scene-context';
 
 /** Natural clustered spring wildflowers (daisies, tulips, and grass blades). */
-export function addSpringMeadowCluster(ctx: SceneryContext, x: number, z: number, seedVal: number): void {
+export function addSpringMeadowCluster(ctx: PaperCanvas, x: number, z: number, seedVal: number): void {
   const rng = seeded(seedVal);
-  const cluster = ctx.detail('spring-meadow-cluster', x, z);
+  const cluster = ctx.detail('spring-meadow-cluster', { x, z });
   const palette = ['#f3ded2', '#e7b9b2', '#efd69d', '#d3c2dc', '#f6efe0'];
 
   // Soft grass tufts grounding the cluster.

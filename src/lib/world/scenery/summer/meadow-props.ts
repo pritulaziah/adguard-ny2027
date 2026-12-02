@@ -1,12 +1,12 @@
 import { stopX } from '../../route/route';
-import type { SceneryContext } from '../../scene-context';
+import type { PaperCanvas } from '../../scene-context';
 import { shapeFrom } from '../../paper/paper-geometry';
 import { seeded } from '../../random';
 
-function addWoodenFence(ctx: SceneryContext, startX: number, endX: number, z: number): void {
+function addWoodenFence(ctx: PaperCanvas, startX: number, endX: number, z: number): void {
   const span = endX - startX;
   const center = (startX + endX) / 2;
-  const fence = ctx.detail('summer-wooden-fence', center, z);
+  const fence = ctx.detail('summer-wooden-fence', { x: center, z });
   const postCount = Math.max(3, Math.round(span / 0.92) + 1);
   const step = span / (postCount - 1);
 
@@ -26,8 +26,8 @@ function addWoodenFence(ctx: SceneryContext, startX: number, endX: number, z: nu
   }
 }
 
-function addHayBale(ctx: SceneryContext, x: number, z: number, scale = 1): void {
-  const bale = ctx.detail('summer-hay-bale', x, z, scale);
+function addHayBale(ctx: PaperCanvas, x: number, z: number, scale = 1): void {
+  const bale = ctx.detail('summer-hay-bale', { x, z, scale });
   // Warm ground shadow beneath the bale.
   bale.oval(1.16, 0.22, '#9e8f5e', 0, 0.04, -0.08, undefined, 0.016);
   // Rolled hay drum back edge for cozy paper depth.
@@ -51,9 +51,9 @@ function addHayBale(ctx: SceneryContext, x: number, z: number, scale = 1): void 
   }
 }
 
-function addSunflowerCluster(ctx: SceneryContext, x: number, z: number, seedVal: number): void {
+function addSunflowerCluster(ctx: PaperCanvas, x: number, z: number, seedVal: number): void {
   const rng = seeded(seedVal);
-  const cluster = ctx.detail('summer-meadow-cluster', x, z);
+  const cluster = ctx.detail('summer-meadow-cluster', { x, z });
 
   // Tall warm sunlit summer grass blades.
   for (let g = 0; g < 5; g++) {
@@ -125,7 +125,7 @@ function addSunflowerCluster(ctx: SceneryContext, x: number, z: number, seedVal:
 }
 
 /** Wooden pasture fences, rolled hay bales, sunflowers, and summer meadow flowers. */
-export function addSummerMeadowProps(ctx: SceneryContext): void {
+export function addSummerMeadowProps(ctx: PaperCanvas): void {
   const cx = stopX(4);
   addWoodenFence(ctx, cx - 5.95, cx - 2.15, -1.78);
   addWoodenFence(ctx, cx + 2.15, cx + 5.75, -1.78);

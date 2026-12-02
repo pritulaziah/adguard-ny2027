@@ -11,8 +11,8 @@ function createShrub(seed) {
   let detail;
   addAutumnShrub(
     {
-      detail: (name, x, z, scale) => {
-        detail = new PaperDetail(assets, group, name, x, 0, z, scale);
+      detail: (name, at) => {
+        detail = new PaperDetail(assets, group, name, at.x, 0, at.z, at.scale ?? 1);
         return detail;
       },
     },

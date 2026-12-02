@@ -35,7 +35,7 @@ export abstract class PaperAnimal {
     /** The interaction key of the whole figure. `animate` uses it by default. */
     protected readonly key?: Interaction,
   ) {
-    this.detail = ctx.detail(name, x, z, scale);
+    this.detail = ctx.detail(name, { x, z, scale });
     this.canvas = this.detail;
     this.paint();
   }

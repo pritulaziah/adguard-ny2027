@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { seasonCenter } from '../../route/seasons';
 import type { PaperAssets } from '../../paper/paper-assets';
-import type { SceneryContext } from '../../scene-context';
+import type { Animator, PaperMount, PaperSurface } from '../../scene-context';
 import { DistantBirdSeason } from '../../birds/distant-bird-season';
 import { distantBirds } from '../../birds/distant-birds';
 import type { FlightGroup } from '../../birds/flight-group';
@@ -24,14 +24,14 @@ function makeInstanced(
 }
 
 function addSeasonGroup(
-  ctx: SceneryContext,
+  ctx: PaperSurface & PaperMount & Animator,
   id: BirdSeason,
   species: BirdSpecies,
   flight: FlightGroup,
   cache: Map<BirdSpecies, BirdMeshes>,
 ): DistantBirdSeason {
   const centerX = seasonCenter(id);
-  const group = ctx.place(`distant-birds-${id}`, centerX, 0, 1, 0);
+  const group = ctx.place(`distant-birds-${id}`, { x: centerX, z: 0, y: 0 });
   let meshes = cache.get(species);
   if (!meshes) {
     meshes = buildBirdMeshes(species);
@@ -65,7 +65,7 @@ function addSeasonGroup(
 }
 
 /** One flock follows the van. Only its seasonal appearance changes at route borders. */
-export function addDistantBirds(ctx: SceneryContext): DistantBirdSeason[] {
+export function addDistantBirds(ctx: PaperSurface & PaperMount & Animator): DistantBirdSeason[] {
   const flight = createBirdFlight();
   const cache = new Map<BirdSpecies, BirdMeshes>();
   const seasons: [BirdSeason, BirdSpecies][] = [

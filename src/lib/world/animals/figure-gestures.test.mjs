@@ -89,7 +89,7 @@ test('the figures bind gestures to their existing paper parts', () => {
   const parts = [];
   const ctx = {
     assets,
-    detail: (name, x, z, scale) => new PaperDetail(assets, root, name, x, 0, z, scale),
+    detail: (name, at) => new PaperDetail(assets, root, name, at.x, 0, at.z, at.scale ?? 1),
     animate: (mesh, apply) => parts.push({ name: mesh.name, apply }),
   };
   try {

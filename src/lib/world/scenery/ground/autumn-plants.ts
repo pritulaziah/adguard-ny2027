@@ -1,13 +1,13 @@
 import type { PaperDetail } from '../../paper/paper-detail';
-import type { SceneryContext } from '../../scene-context';
+import type { PaperCanvas } from '../../scene-context';
 import { shapeFrom } from '../../paper/paper-geometry';
 import { seeded } from '../../random';
 import { SHRUB_SHADOW, SHRUB_GREEN, BERRY_RED } from '../../paper/paper-colors';
 
 /** Broad paper cuts match the tree canopies and bake into one static mesh. */
-export function addAutumnShrub(ctx: SceneryContext, x: number, z: number, seed: number, scale = 1): void {
+export function addAutumnShrub(ctx: PaperCanvas, x: number, z: number, seed: number, scale = 1): void {
   const rng = seeded(seed);
-  const shrub = ctx.detail('autumn-berry-shrub', x, z, scale);
+  const shrub = ctx.detail('autumn-berry-shrub', { x, z, scale });
   shrub.group.scale.x *= 0.8 + rng() * 0.2;
   shrub.group.scale.y *= 0.76 + rng() * 0.24;
   shrub.group.updateMatrix();
@@ -93,9 +93,9 @@ function addFern(detail: PaperDetail, x: number, height: number, spread: number)
 }
 
 /** Small groups of grass, fern fronds, and mushrooms share one static mesh. */
-export function addAutumnFloor(ctx: SceneryContext, x: number, z: number, seed: number, scale = 1): void {
+export function addAutumnFloor(ctx: PaperCanvas, x: number, z: number, seed: number, scale = 1): void {
   const rng = seeded(seed);
-  const floor = ctx.detail('autumn-forest-floor', x, z, scale);
+  const floor = ctx.detail('autumn-forest-floor', { x, z, scale });
   floor.group.scale.x *= 0.86 + rng() * 0.14;
   floor.group.scale.y *= 0.84 + rng() * 0.16;
   floor.group.updateMatrix();

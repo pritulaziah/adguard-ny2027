@@ -17,8 +17,8 @@ function buildTransfers() {
   const ctx = {
     assets,
     group,
-    detail(name, x, z = -1.1, scale = 1, y = 0.34) {
-      const detail = new PaperDetail(assets, group, name, x, y, z, scale);
+    detail(name, at) {
+      const detail = new PaperDetail(assets, group, name, at.x, at.y ?? 0.34, at.z ?? -1.1, at.scale ?? 1);
       details.push(detail);
       return detail;
     },

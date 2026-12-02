@@ -20,9 +20,9 @@ function buildFinale(originalTreeSize = false) {
   const animate = vi.fn();
   addFinaleTree({
     assets,
-    detail(name, x, z, scale = 1) {
-      const effectiveScale = originalTreeSize && name === 'paper-finale-tree' ? 1 : scale;
-      const detail = new PaperDetail(assets, group, name, x, 0.34, z, effectiveScale);
+    detail(name, at) {
+      const effectiveScale = originalTreeSize && name === 'paper-finale-tree' ? 1 : (at.scale ?? 1);
+      const detail = new PaperDetail(assets, group, name, at.x, at.y ?? 0.34, at.z, effectiveScale);
       details.push(detail);
       return detail;
     },

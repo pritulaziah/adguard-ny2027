@@ -18,8 +18,8 @@ function context() {
     parts,
     ctx: {
       assets,
-      detail: (name, x, z = -1.1, scale = 1, y = 0.34) => {
-        const detail = new PaperDetail(assets, root, name, x, y, z, scale);
+      detail: (name, at) => {
+        const detail = new PaperDetail(assets, root, name, at.x, at.y ?? 0.34, at.z ?? -1.1, at.scale ?? 1);
         details.push(detail);
         return detail;
       },

@@ -53,7 +53,7 @@ year without a long list of release notes.
 │       └── world/              # Three.js paper world
 │           ├── Stage.svelte    # Renderer and camera setup, frame loop, teardown
 │           ├── YearWorld.ts    # World orchestrator: build, tick, destroy
-│           ├── scene-context.ts # Builder context shared by scenery, figures, and vehicles
+│           ├── scene-context.ts # Paper canvas, animator, and the scenery context
 │           ├── part-motion.ts  # Part and motion types, the still motion, and the animated check
 │           ├── random.ts       # Seeded build-time randomness
 │           ├── journey-state.ts # Journey store and the motion-start rule
@@ -190,8 +190,11 @@ Apply these principles:
 - **Dependency Direction** — dependencies point from the shell to the
   world and the UI, and from both to content. Content is a leaf.
 - **Explicit Boundaries** — modules interact through exported types,
-  stores, and builder functions. Do not reach into another module's
-  internals.
+  stores, and builder functions. A builder takes only the pieces it reads:
+  `PaperCanvas` (detail), `PaperSurface` (assets and group), `PaperMount`
+  (place), `Animator` (motion), or their intersection. Pass a position as
+  one `PaperSpot` object, not as positional `x, z, scale, y` arguments. Do
+  not reach into another module's internals.
 - **Data Flow Clarity** — content stores carry UI state. The journey
   store carries movement state. The world reads both and reacts.
 - **Minimize Coupling, Maximize Cohesion** — keep each scenery object
@@ -267,7 +270,7 @@ only pair in both directions. Do not add a second one.
 - **Shared paper assets**: One `PaperAssets` in `paper/paper-assets.ts` owns every
   shared resource of one world: the grain texture, the sheet and the
   transparent sheet material, and the cached shape and wheel geometry. The
-  world creates one, hands it to builders as `BuilderContext.assets`, and
+  world creates one, hands it to builders as `PaperCanvas.assets`, and
   calls `dispose()` a single time. Add a new shared texture, material, or
   geometry cache as a member of `PaperAssets`, never as module-level mutable
   state and never as another call in `YearWorld.destroy`. Two worlds must be

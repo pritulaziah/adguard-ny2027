@@ -18,8 +18,8 @@ test('bridge leaves its arch open and joins the road above a continuous stream',
     assets,
     group,
     animate,
-    detail(name, x, z, scale, y) {
-      const detail = new PaperDetail(assets, group, name, x, y, z, scale);
+    detail(name, at) {
+      const detail = new PaperDetail(assets, group, name, at.x, at.y ?? 0.34, at.z ?? -1.1, at.scale ?? 1);
       details.push(detail);
       return detail;
     },
@@ -81,9 +81,9 @@ test('summer foreground tufts stay clear of the stream beneath the bridge', () =
     assets,
     group,
     animate: vi.fn(),
-    detail(name, x, z, scale, y) {
-      const detail = new PaperDetail(assets, group, name, x, y, z, scale);
-      if (name === 'fg-summer-meadow') tufts.push(x);
+    detail(name, at) {
+      const detail = new PaperDetail(assets, group, name, at.x, at.y ?? 0.34, at.z ?? -1.1, at.scale ?? 1);
+      if (name === 'fg-summer-meadow') tufts.push(at.x);
       return detail;
     },
   });

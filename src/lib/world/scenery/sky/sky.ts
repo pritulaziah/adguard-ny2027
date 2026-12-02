@@ -4,7 +4,7 @@ import { curveSegmentsForSize, shapeFrom, shapeGeometry } from '../../paper/pape
 import type { PaperAssets } from '../../paper/paper-assets';
 import { stopX } from '../../route/route';
 import { seasonCenter } from '../../route/seasons';
-import type { SceneryContext } from '../../scene-context';
+import type { CanvasAndAnimator, PaperSurface } from '../../scene-context';
 import { addSkyClouds } from './clouds';
 
 const MOON_Z = -8.1;
@@ -60,7 +60,7 @@ function addSun(assets: PaperAssets, parent: THREE.Object3D, x: number): void {
 }
 
 /** Soft sky clouds, winter moons & stars, the summer sun, and distant birds. */
-export function addSkyDetails(ctx: SceneryContext): void {
+export function addSkyDetails(ctx: PaperSurface & CanvasAndAnimator): void {
   const firstMoon = { x: -6.8, y: 8.9 };
   const lastMoon = { x: stopX(7) + 10.8, y: 8.8 };
   const sunX = seasonCenter('summer') - 0.1;

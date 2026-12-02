@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { TRACK_LENGTH } from '../../route/route';
 import { DISTANT_PEAKS_RAMP, FAR_RIDGE_RAMP, NEAR_RIDGE_RAMP, seasonCenter } from '../../route/seasons';
-import type { SceneryContext } from '../../scene-context';
+import type { PaperSurface, Parallax } from '../../scene-context';
 
 /** Height of the far rolling hills. The ridge and its trees share this profile. */
 export function farRidgeHeight(x: number): number {
@@ -34,7 +34,7 @@ function buildRidge(
 }
 
 /** Builds three staggered torn-paper mountain and hill planes. */
-export function addPanoramaRidges(ctx: SceneryContext): void {
+export function addPanoramaRidges(ctx: PaperSurface & Parallax): void {
   // Plane 2: distant alpine & coastal mountain range (slow 0.45x parallax).
   buildRidge(
     ctx.group,

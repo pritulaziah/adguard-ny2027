@@ -16,11 +16,11 @@ export function buildDistantBirds() {
     detail: () => {
       throw new Error('unexpected detail');
     },
-    place: (name, x, z = 0, scale = 1, y = 0.34) => {
+    place: (name, at) => {
       const group = new THREE.Group();
       group.name = name;
-      group.position.set(x, y, z);
-      group.scale.setScalar(scale);
+      group.position.set(at.x, at.y ?? 0.34, at.z ?? 0);
+      group.scale.setScalar(at.scale ?? 1);
       root.add(group);
       return group;
     },

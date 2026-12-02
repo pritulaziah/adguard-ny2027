@@ -5,17 +5,45 @@ import type { PaperDetail } from './paper/paper-detail';
 import type { ScalarUniform } from './paper/paper-materials';
 import type { PartMotion } from './part-motion';
 
-/** Builders receive these helpers, so an object module owns no scene plumbing. */
-export interface BuilderContext {
-  /** The shared paper resources of the one world that is building. */
-  assets: PaperAssets;
-  detail: (name: string, x: number, z?: number, scale?: number, y?: number) => PaperDetail;
-  place: (name: string, x: number, z?: number, scale?: number, y?: number) => THREE.Group;
-  animate: (mesh: THREE.Object3D, apply: PartMotion, key?: Interaction, sparkLift?: number) => void;
+/** Where one paper object sits on the canvas, and how large it is. */
+export interface PaperSpot {
+  x: number;
+  /** Vertical position. The canvas default is 0.34. */
+  y?: number;
+  /** Depth. The canvas default is -1.1. */
+  z?: number;
+  /** Uniform scale. The canvas default is 1. */
+  scale?: number;
 }
 
-/** The scenery context adds the root group and the camera uniform. */
-export interface SceneryContext extends BuilderContext {
-  group: THREE.Group;
-  cameraX: ScalarUniform;
+/** Mounts a folded paper detail on the world canvas. */
+export interface PaperCanvas {
+  detail(name: string, at: PaperSpot): PaperDetail;
 }
+
+/** The shared paper of one world and the root group of its scene. */
+export interface PaperSurface {
+  readonly assets: PaperAssets;
+  readonly group: THREE.Group;
+}
+
+/** Mounts a group that keeps its own transform, such as a mascot sprite. */
+export interface PaperMount {
+  place(name: string, at: PaperSpot): THREE.Group;
+}
+
+/** Binds a motion to one built part, so the frame loop only calls a function. */
+export interface Animator {
+  animate(mesh: THREE.Object3D, apply: PartMotion, key?: Interaction, sparkLift?: number): void;
+}
+
+/** The camera uniform that a seasonal material reads for the parallax. */
+export interface Parallax {
+  readonly cameraX: ScalarUniform;
+}
+
+/** A builder that mounts paper on the canvas and binds motion to it. */
+export type CanvasAndAnimator = PaperCanvas & Animator;
+
+/** The whole builder context: every part of the canvas, the animator, and the camera. */
+export interface SceneryContext extends PaperCanvas, PaperSurface, PaperMount, Animator, Parallax {}

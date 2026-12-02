@@ -1,4 +1,4 @@
-import type { SceneryContext } from '../../scene-context';
+import type { PaperCanvas } from '../../scene-context';
 import { SUMMER_BRIDGE_X } from '../../route/summer-bridge';
 import { shapeFrom } from '../../paper/paper-geometry';
 
@@ -20,8 +20,8 @@ function streamOutline(margin = 0) {
 }
 
 /** A winding summer stream flows from behind the near ridge under the open bridge arch. */
-export function addDistantRiver(ctx: SceneryContext): void {
-  const river = ctx.detail('summer-distant-river', SUMMER_BRIDGE_X, 0, 1, 0.28);
+export function addDistantRiver(ctx: PaperCanvas): void {
+  const river = ctx.detail('summer-distant-river', { x: SUMMER_BRIDGE_X, z: 0, y: 0.28 });
   river.shape(streamOutline(0.09), '#b7ba7d', 0, -0.01, 0, [-Math.PI / 2, 0, 0], 0.005);
   river.shape(streamOutline(), '#87adb3', 0, -0.003, 0, [-Math.PI / 2, 0, 0], 0.006);
 

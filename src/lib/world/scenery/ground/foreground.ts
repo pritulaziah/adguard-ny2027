@@ -1,13 +1,13 @@
 import { stopX } from '../../route/route';
 import { SEASON_BORDERS } from '../../route/seasons';
 import { SUMMER_BRIDGE_HALF_SPAN, SUMMER_BRIDGE_X } from '../../route/summer-bridge';
-import type { SceneryContext } from '../../scene-context';
+import type { PaperCanvas } from '../../scene-context';
 import { addAutumnFloor } from './autumn-plants';
 import { shapeFrom } from '../../paper/paper-geometry';
 
 /** Sparse plants and snowbanks at the bottom edge (z = +1.15). */
-export function addForegroundFraming(ctx: SceneryContext): void {
-  const fg = (name: string, x: number, y: number, z: number, scale = 1) => ctx.detail(name, x, z, scale, y);
+export function addForegroundFraming(ctx: PaperCanvas): void {
+  const fg = (name: string, x: number, y: number, z: number, scale = 1) => ctx.detail(name, { x, y, z, scale });
 
   // --- 1. Grounded bottom-edge foreground details (rooted at y = 0.26, below vehicle wheels) ---
   // Winter start and finale: isolated paper snowdrifts.

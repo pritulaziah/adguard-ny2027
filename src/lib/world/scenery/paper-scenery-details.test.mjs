@@ -106,16 +106,16 @@ test('summer meadow trees stay clear of the autumn trees and the central story',
   addSummerMeadow({
     assets,
     group: root,
-    detail: (name, x, z = 0, scale = 1, y = 0.34) => {
-      const detail = new PaperDetail(assets, root, name, x, y, z, scale);
+    detail: (name, at) => {
+      const detail = new PaperDetail(assets, root, name, at.x, at.y ?? 0.34, at.z ?? 0, at.scale ?? 1);
       details.push(detail);
       return detail;
     },
-    place: (name, x, z = 0, scale = 1, y = 0.34) => {
+    place: (name, at) => {
       const group = new THREE.Group();
       group.name = name;
-      group.position.set(x, y, z);
-      group.scale.setScalar(scale);
+      group.position.set(at.x, at.y ?? 0.34, at.z ?? 0);
+      group.scale.setScalar(at.scale ?? 1);
       root.add(group);
       return group;
     },

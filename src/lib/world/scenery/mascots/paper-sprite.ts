@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { MeshBasicNodeMaterial } from 'three/webgpu';
-import type { SceneryContext } from '../../scene-context';
+import type { Animator, PaperCanvas, PaperMount } from '../../scene-context';
 import { still } from '../../part-motion';
 import { addGroundShadow } from '../../animals/shared';
 import source from './portraits.json?raw';
@@ -27,7 +27,7 @@ export function requestPortrait(name: MascotInteraction): Promise<THREE.Texture>
  * no bare rectangle at the finale.
  */
 export function addPaperSprite(
-  ctx: SceneryContext,
+  ctx: PaperCanvas & PaperMount & Animator,
   name: MascotInteraction,
   portrait: PaperPortrait,
   x: number,
@@ -56,7 +56,7 @@ export function addPaperSprite(
     side: THREE.DoubleSide,
     toneMapped: false,
   });
-  const group = ctx.place(`paper-mascot-${name}`, x, z, scale);
+  const group = ctx.place(`paper-mascot-${name}`, { x, z, scale });
   group.matrixAutoUpdate = false;
   group.updateMatrix();
   const mesh = new THREE.Mesh(geometry, material);
@@ -66,7 +66,7 @@ export function addPaperSprite(
   group.add(mesh);
   ctx.animate(mesh, still, name, 0.16);
 
-  const shadow = ctx.detail(`paper-mascot-${name}-shadow`, x, z, scale);
+  const shadow = ctx.detail(`paper-mascot-${name}-shadow`, { x, z, scale });
   addGroundShadow(shadow, Math.min(1.05, width * 0.74), 0.25, '#92998e');
 
   // The download starts away from the build, so only the still frame at the

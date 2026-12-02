@@ -1,4 +1,4 @@
-import type { SceneryContext } from '../../scene-context';
+import type { CanvasAndAnimator } from '../../scene-context';
 import { cloudDrift, type CloudDriftParameters } from './cloud-motion';
 
 /** Reuse one existing cloud to pass in front of a sun or moon. */
@@ -13,7 +13,7 @@ export interface CloudPass {
 
 /** One folded-paper cloud, with a separate depth band for every overlapping cut. */
 function addCloud(
-  ctx: SceneryContext,
+  ctx: CanvasAndAnimator,
   x: number,
   y: number,
   scale: number,
@@ -21,13 +21,11 @@ function addCloud(
   shadow: string,
   pass?: CloudPass,
 ): void {
-  const cloud = ctx.detail(
-    'paper-cloud',
-    pass ? pass.x - 2.8 : x,
-    pass ? pass.z + 0.3 : -8.4,
-    1,
-    pass ? pass.y - 0.2 : y,
-  );
+  const cloud = ctx.detail('paper-cloud', {
+    x: pass ? pass.x - 2.8 : x,
+    z: pass ? pass.z + 0.3 : -8.4,
+    y: pass ? pass.y - 0.2 : y,
+  });
   const puffs: Array<[number, number, number, number]> = [
     [-0.95, 0.0, 0.92, 0.56],
     [-0.28, 0.24, 1.15, 0.74],
@@ -59,7 +57,7 @@ function addCloud(
 }
 
 /** Fifteen paper clouds. Only the three selected celestial passes move. */
-export function addSkyClouds(ctx: SceneryContext, passes: readonly CloudPass[] = []): void {
+export function addSkyClouds(ctx: CanvasAndAnimator, passes: readonly CloudPass[] = []): void {
   const clouds: Array<[number, number, number, string, string]> = [
     [-7.2, 7.6, 1.15, '#9eaec4', '#8d9eb6'],
     [5.8, 8.3, 1.0, '#a0b0c6', '#8f9fb7'],

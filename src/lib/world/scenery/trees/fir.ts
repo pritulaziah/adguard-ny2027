@@ -3,7 +3,7 @@ import { PaperBatch } from '../../paper/paper-batch';
 import { GOLD } from '../../paper/paper-colors';
 import { shapeFrom, shapeGeometry } from '../../paper/paper-geometry';
 import type { Placement } from '../../paper/paper-placement';
-import type { SceneryContext } from '../../scene-context';
+import type { PaperSurface } from '../../scene-context';
 
 export type FirSilhouette = 'full' | 'slender' | 'leaning';
 
@@ -23,7 +23,7 @@ const FIR_TIERS = [
 
 /** Four curved paper tiers. Height measures from the ground to the crown, without the optional star. */
 export function addFir(
-  ctx: SceneryContext,
+  ctx: PaperSurface,
   x: number,
   height: number,
   snowy = false,

@@ -15,8 +15,8 @@ test('summer stream is one compact flat static paper mesh from the near ridge th
     assets,
     group,
     animate,
-    detail(name, x, z, scale, y) {
-      const detail = new PaperDetail(assets, group, name, x, y, z, scale);
+    detail(name, at) {
+      const detail = new PaperDetail(assets, group, name, at.x, at.y ?? 0.34, at.z ?? -1.1, at.scale ?? 1);
       details.push(detail);
       return detail;
     },

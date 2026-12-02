@@ -1,7 +1,7 @@
 import type * as THREE from 'three';
 import type { MascotInteraction } from '../../../content/i18n';
 import { FINALE_MASCOTS } from '../../route/finale';
-import type { SceneryContext } from '../../scene-context';
+import type { Animator, PaperCanvas, PaperMount } from '../../scene-context';
 import { addAgnar } from './agnar';
 import { addTengu } from './tengu';
 import { addDiana } from './diana';
@@ -13,7 +13,7 @@ export { PORTRAIT_LOAD_AHEAD, PortraitLoad } from './portrait-load';
  * build now; the pictures arrive when the route nears the finale.
  */
 export function addFinaleMascots(
-  ctx: SceneryContext,
+  ctx: PaperCanvas & PaperMount & Animator,
   portraits: Record<MascotInteraction, Promise<THREE.Texture>>,
 ): void {
   addAgnar(ctx, FINALE_MASCOTS.agnar, -0.95, 1.0, portraits.agnar);
