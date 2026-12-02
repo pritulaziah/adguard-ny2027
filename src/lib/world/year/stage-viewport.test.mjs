@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest';
-import { DOWN_FRAMES, LOW_PIXEL_RATIO, MAX_PIXEL_RATIO, SLOW_FRAME_MS } from './pixel-ratio-governor.ts';
+import { DOWN_FRAMES, MAX_PIXEL_RATIO, MID_PIXEL_RATIO, SLOW_FRAME_MS } from './pixel-ratio-governor.ts';
 import { StageViewport } from './stage-viewport.ts';
 
 // The stage viewport holds the only ResizeObserver and the drawing buffer
@@ -121,8 +121,8 @@ test('a run of slow frames lowers the scale and resizes the buffer once', () => 
 
   for (let index = 0; index < DOWN_FRAMES; index++) viewport.sample(SLOW_FRAME_MS + 2);
 
-  expect(viewport.ratio).toBe(LOW_PIXEL_RATIO);
-  expect(buffer.ratios.at(-1)).toBe(LOW_PIXEL_RATIO);
+  expect(viewport.ratio).toBe(MID_PIXEL_RATIO);
+  expect(buffer.ratios.at(-1)).toBe(MID_PIXEL_RATIO);
   expect(buffer.sizes).toEqual([
     { width: 1600, height: 900, updateStyle: false },
     { width: 1600, height: 900, updateStyle: false },

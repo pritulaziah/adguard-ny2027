@@ -138,12 +138,12 @@ Design for a static, client-side, GPU-bound page:
   material, the one static mesh per paper object and per moving part, and
   the low draw-call count.
 - **Adaptive pixel ratio**: `year/stage-viewport.ts` owns the drawing buffer scale.
-  Start at `min(devicePixelRatio, 1.6)`. Drop one step to
-  `min(devicePixelRatio, 1.25)` only after a measured run of slow frames,
-  through `PixelRatioGovernor` in `year/pixel-ratio-governor.ts`. Keep the
-  thresholds, the frame counts, and the dead band in that module, so one hitch
-  never changes the picture and a scale that holds its display rate does not
-  oscillate. A change of `devicePixelRatio` keeps the chosen step.
+  Start at `min(devicePixelRatio, 1.6)`. A run of slow frames drops one step:
+  `min(devicePixelRatio, 1.25)`, then `min(devicePixelRatio, 1)`. Use
+  `PixelRatioGovernor` in `year/pixel-ratio-governor.ts`. Keep the thresholds,
+  the frame counts, and the dead band there, so one hitch never changes the
+  picture and a scale that holds its display rate does not oscillate. A change
+  of `devicePixelRatio` keeps the chosen step.
 - Keep both renderers. Test the WebGPU path and the WebGL2 path
   (`?webgl`).
 - **Viewport size**: `year/stage-runtime.ts` owns the stage runtime, and

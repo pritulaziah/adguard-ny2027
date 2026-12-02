@@ -1,7 +1,11 @@
+/** The drawing buffer scales, from the sharpest to the cheapest. */
+export const PIXEL_RATIO_STEPS = [1.6, 1.25, 1] as const;
 /** The largest drawing buffer scale. It matches the frame that the site measured. */
-export const MAX_PIXEL_RATIO = 1.6;
-/** The step that a slow device falls to. The picture stays sharp at either value. */
-export const LOW_PIXEL_RATIO = 1.25;
+export const MAX_PIXEL_RATIO = PIXEL_RATIO_STEPS[0];
+/** The middle step, for a device that misses frames at the full buffer. */
+export const MID_PIXEL_RATIO = PIXEL_RATIO_STEPS[1];
+/** The last step, for a device that still misses frames at the middle one. */
+export const MIN_PIXEL_RATIO = PIXEL_RATIO_STEPS[2];
 /** A frame longer than this has no GPU time left on the current buffer. */
 export const SLOW_FRAME_MS = 18;
 /** A frame shorter than this has room to draw the full buffer again. */
@@ -17,9 +21,9 @@ function deviceRatio(value: number): number {
 }
 
 /** The buffer scale for one device ratio and quality step. */
-export function pixelRatioFor(devicePixelRatio: number, low: boolean): number {
-  const cap = low ? LOW_PIXEL_RATIO : MAX_PIXEL_RATIO;
-  return Math.min(deviceRatio(devicePixelRatio), cap);
+export function pixelRatioFor(devicePixelRatio: number, step: number): number {
+  const index = Math.min(Math.max(Math.trunc(step), 0), PIXEL_RATIO_STEPS.length - 1);
+  return Math.min(deviceRatio(devicePixelRatio), PIXEL_RATIO_STEPS[index]);
 }
 
 /**
@@ -29,10 +33,12 @@ export function pixelRatioFor(devicePixelRatio: number, low: boolean): number {
  *
  * The two thresholds leave a dead band. A device at about 60 Hz holds the
  * interval of its display, so it never sits inside the fast band by accident.
+ * A slow device drops one step per run and can rest on the last step, so a
+ * buffer that still misses frames has one cheaper place to go.
  */
 export class PixelRatioGovernor {
   private device: number;
-  private low = false;
+  private step = 0;
   private slow = 0;
   private fast = 0;
 
@@ -42,7 +48,7 @@ export class PixelRatioGovernor {
 
   /** The scale that the renderer must use now. */
   get current(): number {
-    return pixelRatioFor(this.device, this.low);
+    return pixelRatioFor(this.device, this.step);
   }
 
   /**
@@ -62,7 +68,7 @@ export class PixelRatioGovernor {
    * when it moved, and null on a frame that keeps the current one. A caller
    * resizes the drawing buffer only on a change. A very long frame, such as a
    * stall of the whole main thread, counts as one slow frame: a device that
-   * cannot finish a frame at all must still reach the lower step.
+   * cannot finish a frame at all must still reach the lower steps.
    */
   sample(frameMs: number): number | null {
     if (!Number.isFinite(frameMs) || frameMs <= 0) return null;
@@ -80,21 +86,21 @@ export class PixelRatioGovernor {
       return null;
     }
 
-    if (!this.low && this.slow >= DOWN_FRAMES) {
+    if (this.slow >= DOWN_FRAMES) {
       this.slow = 0;
-      return this.setLow(true);
+      return this.step === PIXEL_RATIO_STEPS.length - 1 ? null : this.setStep(this.step + 1);
     }
-    if (this.low && this.fast >= UP_FRAMES) {
+    if (this.fast >= UP_FRAMES) {
       this.fast = 0;
-      return this.setLow(false);
+      return this.step === 0 ? null : this.setStep(this.step - 1);
     }
     return null;
   }
 
   /** Returns the new scale, or null when the step did not change its value. */
-  private setLow(low: boolean): number | null {
+  private setStep(step: number): number | null {
     const before = this.current;
-    this.low = low;
+    this.step = step;
     return this.current === before ? null : this.current;
   }
 }
