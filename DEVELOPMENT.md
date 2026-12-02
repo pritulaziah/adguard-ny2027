@@ -75,7 +75,7 @@ WebGL2 fallback. `window.renderer` does not exist in a production build.
 | `src/lib/world/`          | Three.js scene root: composition, world types, `journey-state.ts`                                                                               |
 | `src/lib/world/paper/`    | Paper engine: assets, sheet material, geometry, batching, shape tree                                                                            |
 | `src/lib/world/route/`    | Route length, stops, seasons, summer bridge profile, finale layout                                                                              |
-| `src/lib/world/year/`     | Frame loop, input, sparks, CSS layer, `camera/`, `story/`, `finale/`, `weather/`                                                                |
+| `src/lib/world/year/`     | Stage runtime, frame loop, input, sparks, CSS layer, `camera/`, `story/`, `finale/`, `weather/`                                                 |
 | `src/lib/world/scenery/`  | Route table in `route-layout.ts`, scene builder, and object builders: `ground/`, `trees/`, `sky/`, `birds/`, `stations/`, `mascots/`, `summer/` |
 | `src/lib/world/vehicles/` | Retro van, separate roof cargo builder, wheels, exhaust                                                                                         |
 | `src/lib/world/animals/`  | PaperAnimal base and gesture timing; `figures/` and `motions/`                                                                                  |

@@ -51,7 +51,7 @@ year without a long list of release notes.
 │       ├── content/            # RU/EN copy, story data, notes, shared Svelte stores
 │       ├── ui/                 # Svelte DOM components: story card, dialog, note, help
 │       └── world/              # Three.js paper world
-│           ├── Stage.svelte    # Renderer and camera setup, frame loop, teardown
+│           ├── Stage.svelte    # Mounts the stage runtime and destroys it
 │           ├── YearWorld.ts    # World orchestrator: build, tick, destroy
 │           ├── scene-context.ts # Paper canvas, animator, and the scenery context
 │           ├── part-motion.ts  # Part and motion types, the still motion, and the animated check
@@ -60,7 +60,7 @@ year without a long list of release notes.
 │           ├── paper/          # Paper engine: assets, material, geometry, batching, shape tree nodes
 │           ├── route/          # Route length, stops, seasons, summer bridge, and finale layout
 │           ├── birds/          # Sky bird classes: wingbeat, flights, season group
-│           ├── year/           # Frame loop, input, sparks, CSS layer; camera/, story/, finale/, weather/
+│           ├── year/           # Stage runtime, frame loop, input, sparks, CSS layer; camera/, story/, finale/, weather/
 │           ├── scenery/        # Route layout and builders grouped by object: ground/, trees/, sky/, birds/, stations/, mascots/, summer/
 │           ├── animals/        # PaperAnimal base and gesture timing; figures/ and motions/
 │           └── vehicles/       # Retro van, roof cargo, wheels, exhaust
@@ -137,7 +137,7 @@ Design for a static, client-side, GPU-bound page:
 - The frame budget is the main design constraint. Keep the shared paper
   material, the one static mesh per paper object and per moving part, and
   the low draw-call count.
-- **Adaptive pixel ratio**: `Stage.svelte` owns the drawing buffer scale.
+- **Adaptive pixel ratio**: `year/stage-viewport.ts` owns the drawing buffer scale.
   Start at `min(devicePixelRatio, 1.6)`. Drop one step to
   `min(devicePixelRatio, 1.25)` only after a measured run of slow frames,
   through `PixelRatioGovernor` in `year/pixel-ratio-governor.ts`. Keep the
@@ -146,11 +146,11 @@ Design for a static, client-side, GPU-bound page:
   oscillate. A change of `devicePixelRatio` keeps the chosen step.
 - Keep both renderers. Test the WebGPU path and the WebGL2 path
   (`?webgl`).
-- **Viewport size**: `Stage.svelte` owns the viewport size. It holds the
-  one `ResizeObserver`, measures `.world-stage` on a change, sizes the
-  drawing buffer, and passes the same numbers to `YearWorld.resize`. A
-  world module MUST NOT observe the canvas or measure a box of its own.
-  `src/lib/world/viewport-owner.test.mjs` enforces this rule.
+- **Viewport size**: `year/stage-runtime.ts` owns the stage runtime, and
+  `year/stage-viewport.ts` holds the one `ResizeObserver`. It measures the
+  stage on a change, sizes the buffer, and passes the same numbers to
+  `YearWorld.resize`. Another world module MUST NOT observe the canvas or
+  measure a box of its own; `viewport-owner.test.mjs` enforces this rule.
 - Bind animation to each part at build time. Pass the motion function to
   `animate`, so the figure names the motion that it uses and the compiler
   reports a dead reference. Do not add a per-frame `switch`, a motion
