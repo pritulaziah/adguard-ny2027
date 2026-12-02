@@ -195,8 +195,8 @@ Apply these principles:
   store carries movement state. The world reads both and reacts.
 - **Minimize Coupling, Maximize Cohesion** — keep each scenery object
   and each animal in its own module.
-- **Make Invalid States Impossible** — use string-literal unions and
-  `Record<Language, …>` types for content.
+- **Make Invalid States Impossible** — use string-literal unions for
+  content.
 - **Observability Built-in** — report load failures to `onerror` and
   show a user-facing message. Log only at the top level.
 - **Keep It Boring** - prefer a plain class or a builder function over a
