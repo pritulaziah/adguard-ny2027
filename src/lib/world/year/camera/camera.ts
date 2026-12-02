@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { createScalarUniform, type ScalarUniform } from '../../paper/paper-materials';
-import { STORY_Z, routeProgress } from '../../route/route';
+import { FOREGROUND_Z, GROUND_TOP_Y, STORY_Z, routeProgress } from '../../route/route';
 import { WALL_RAMP, sampleRampColor } from '../../route/seasons';
 import { finaleCameraOffset } from '../../route/finale';
 
@@ -11,6 +11,14 @@ const SNAP_SQUARED = SNAP_EPSILON * SNAP_EPSILON;
 export const BASE_FOV = 55;
 /** A tall screen narrows the view by one degree. */
 const TALL_FOV = 54;
+/** The camera rides this high above the diorama. */
+const CAMERA_Y = 2.55;
+/** The look point on a landscape screen. */
+const LANDSCAPE_LOOK_Y = 3.06;
+/** The look point sits this far in front of the story plane. */
+const LOOK_Z = 0.18;
+/** Width of the diorama that a portrait frame must hold. */
+const PORTRAIT_WALL_WIDTH = 5.4;
 
 /** Camera position, parallax, pointer smoothing, and the seasonal background. */
 export class CameraRig {
@@ -21,6 +29,7 @@ export class CameraRig {
   portrait = false;
   private readonly desiredPosition = new THREE.Vector3();
   private viewDistance = 8.35;
+  private lookY = LANDSCAPE_LOOK_Y;
   private look = new THREE.Vector3();
   private desiredLook = new THREE.Vector3();
   private pointer = new THREE.Vector2();
@@ -46,9 +55,23 @@ export class CameraRig {
       this.camera.updateProjectionMatrix();
     }
     this.halfViewTan = Math.tan(THREE.MathUtils.degToRad(desiredFov / 2));
-    const wallWidth = this.portrait ? 8.4 : 5.35;
+    const wallWidth = this.portrait ? PORTRAIT_WALL_WIDTH : 5.35;
     const minDistance = THREE.MathUtils.lerp(8.35, 8.65, shortT);
     this.viewDistance = Math.max(minDistance, wallWidth / (2 * this.halfViewTan * this.camera.aspect * 0.87));
+    this.lookY = this.portrait ? this.portraitLookY() : LANDSCAPE_LOOK_Y;
+  }
+
+  /**
+   * A portrait frame stands farther back to hold the diorama width. A level view
+   * from there put the bare ground between the road and the camera inside the
+   * frame, and the road left the bottom edge. Aim the bottom edge at the
+   * foreground band, so the frame ends where the diorama does.
+   */
+  private portraitLookY(): number {
+    const toBand = this.viewDistance - (FOREGROUND_Z - STORY_Z);
+    const drop = Math.atan((CAMERA_Y - GROUND_TOP_Y) / toBand);
+    const pitch = Math.atan(this.halfViewTan) - drop;
+    return CAMERA_Y + Math.tan(pitch) * (this.viewDistance - LOOK_Z);
   }
 
   setPointer(x: number, y: number): void {
@@ -61,7 +84,7 @@ export class CameraRig {
   }
 
   update(delta: number, immediate: boolean, distance: number, speed: number): void {
-    // Portrait views include both figures beside the story. Copy stays in screen space.
+    // The story copy stays in screen space, so it does not move with the camera.
     this.pointerSmooth.lerp(this.pointer, 1 - Math.exp(-delta * 3.8));
     if (this.pointerSmooth.distanceToSquared(this.pointer) < SNAP_SQUARED) {
       this.pointerSmooth.copy(this.pointer);
@@ -79,13 +102,13 @@ export class CameraRig {
     // while close foreground planes and deep hills/sky glide smoothly in opposite parallax.
     this.desiredPosition.set(
       framedDistance + this.pointerSmooth.x * parallaxX,
-      2.55 + this.pointerSmooth.y * parallaxY + peek * 0.14,
+      CAMERA_Y + this.pointerSmooth.y * parallaxY + peek * 0.14,
       STORY_Z + viewDistance,
     );
     this.desiredLook.set(
       framedDistance - this.pointerSmooth.x * (parallaxX * 0.14),
-      (this.portrait ? viewDistance * 0.32 : 3.06) - this.pointerSmooth.y * (parallaxY * 0.14) - peek * 0.16,
-      STORY_Z + 0.18 + peek * 0.45,
+      this.lookY - this.pointerSmooth.y * (parallaxY * 0.14) - peek * 0.16,
+      STORY_Z + LOOK_Z + peek * 0.45,
     );
 
     const factor = immediate || this.reduced ? 1 : 1 - Math.exp(-delta * 4.5);

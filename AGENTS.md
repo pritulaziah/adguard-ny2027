@@ -246,9 +246,12 @@ only pair in both directions. Do not add a second one.
   their targets below 1e-3 world units. The CSS3D layer compares the camera
   position exactly, so an asymptotic approach keeps it writing every spark
   transform on a still frame.
-- **Camera field of view**: `BASE_FOV` in `year/camera/camera.ts` is the widest
+- **Camera framing**: `BASE_FOV` in `year/camera/camera.ts` is the widest
   view. Pass it to the stage camera and keep the rig in the same range. Do
-  not write 55 at a call site.
+  not write 55 at a call site. A portrait frame stands farther back to hold the
+  diorama, so aim its bottom edge at `FOREGROUND_Z`; otherwise the bare ground
+  in front of the road enters the frame. `year/camera/camera.test.mjs` asserts
+  the road stays in frame.
 - **Frame-loop DOM writes**: Do not compare a rendered label in the frame
   loop: reading `button.title` for each mark costs one DOM read per mark per
   frame. Quantize a per-frame style value such as an opacity to 0.01, so a

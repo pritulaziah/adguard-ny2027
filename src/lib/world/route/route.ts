@@ -34,6 +34,10 @@ export const STORY_END = routeDistance(STOP_COUNT * STOP_SPACING);
 export const JOURNEY_END = STORY_END + 6;
 export const TRACK_LENGTH = STORY_END + 14;
 export const STORY_Z = -2.23;
+/** Top of the paper ground. The diorama stands on it. */
+export const GROUND_TOP_Y = 0.26;
+/** The nearest band of diorama decoration. A framed view ends here. */
+export const FOREGROUND_Z = 1.15;
 
 const FOLLOW_RATE = 2.6;
 const REST = 0.002;

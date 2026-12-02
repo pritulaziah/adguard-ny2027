@@ -331,8 +331,8 @@
   }
   @media (max-width: 650px) {
     .story-modal {
-      width: calc(100vw - 20px);
-      max-height: calc(100dvh - 24px);
+      width: calc(100vw - 32px);
+      max-height: calc(100dvh - 48px);
       box-shadow:
         0 12px 45px #192b3859,
         2px 3px 0 #d5c9ae;
@@ -353,7 +353,7 @@
       height: 38px;
     }
     .story-scroll {
-      max-height: calc(100dvh - 90px);
+      max-height: calc(100dvh - 114px);
     }
     .story-paper {
       padding: 27px 22px;

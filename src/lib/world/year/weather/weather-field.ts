@@ -24,6 +24,8 @@ export type WeatherShape = 'disc' | 'soft' | 'leaf';
 export interface WeatherField {
   points: Sprite;
   speed: { value: number };
+  readonly sizeScale: number;
+  resize(density: number, scale: number): void;
 }
 
 export interface WeatherFieldOptions {
@@ -81,6 +83,7 @@ export function createWeatherField(
   colors?: Float32Array,
 ): WeatherField {
   const speed = uniform(1);
+  const sizeScale = uniform(1);
   const base = instancedBufferAttribute(new InstancedBufferAttribute(positions, 3)) as unknown as Vec3Node;
   const seed = instancedBufferAttribute(new InstancedBufferAttribute(seeds, 1)) as unknown as FloatNode;
   const minY = options.minY ?? 0.35;
@@ -128,9 +131,11 @@ export function createWeatherField(
     depthWrite: false,
     opacityNode: mask.mul(options.opacity),
   });
+  const particleSize = sizeScale.mul(options.size);
+  material.sizeNode = particleSize;
   if (options.sizeRange) {
     const minFactor = 1 - options.sizeRange * 0.5;
-    material.sizeNode = float(options.size).mul(float(minFactor).add(seed.mul(options.sizeRange)));
+    material.sizeNode = particleSize.mul(float(minFactor).add(seed.mul(options.sizeRange)));
   }
   if (colors) {
     material.colorNode = instancedBufferAttribute(new InstancedBufferAttribute(colors, 3)) as unknown as Vec3Node;
@@ -141,5 +146,16 @@ export function createWeatherField(
   points.count = seeds.length;
   // The vertex shader moves particles past the bounds of the source buffer.
   points.frustumCulled = false;
-  return { points, speed };
+  return {
+    points,
+    speed,
+    get sizeScale() {
+      return sizeScale.value;
+    },
+    resize(density, scale) {
+      const count = Math.max(1, Math.min(seeds.length, Math.round(seeds.length * density)));
+      if (points.count !== count) points.count = count;
+      if (sizeScale.value !== scale) sizeScale.value = scale;
+    },
+  };
 }

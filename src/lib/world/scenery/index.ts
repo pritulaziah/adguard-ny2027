@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { TRACK_LENGTH } from '../route/route';
+import { GROUND_TOP_Y, TRACK_LENGTH } from '../route/route';
 import type { PaperAssets } from '../paper/paper-assets';
 import { GROUND_RAMP } from '../route/seasons';
 import type { SceneryContext } from '../scene-context';
@@ -39,9 +39,14 @@ export function createPaperScenery(assets: PaperAssets, cameraX: SceneryContext[
   const builder = new PaperSceneBuilder(assets, cameraX);
 
   // Seamless panoramic ground extending back behind the near ridge (-3.35 .. +12.65).
-  const ground = new THREE.Mesh(new THREE.BoxGeometry(TRACK_LENGTH + 90, 0.18, 16), assets.seasonal(GROUND_RAMP));
+  const groundDepth = 0.18;
+  const ground = new THREE.Mesh(
+    new THREE.BoxGeometry(TRACK_LENGTH + 90, groundDepth, 16),
+    assets.seasonal(GROUND_RAMP),
+  );
   ground.name = 'seasonal-paper-ground';
-  ground.position.set(TRACK_LENGTH / 2, 0.17, 4.65);
+  // The top of the box is the ground level that the camera frames against.
+  ground.position.set(TRACK_LENGTH / 2, GROUND_TOP_Y - groundDepth / 2, 4.65);
   builder.group.add(ground);
 
   // Multi-plane parallax backdrop: distant peaks, far rolling hills, near ridge, sky details.

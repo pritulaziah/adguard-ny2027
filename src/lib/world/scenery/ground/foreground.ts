@@ -1,4 +1,4 @@
-import { stopX } from '../../route/route';
+import { FOREGROUND_Z, stopX } from '../../route/route';
 import { SEASON_BORDERS } from '../../route/seasons';
 import { SUMMER_BRIDGE_HALF_SPAN, SUMMER_BRIDGE_X } from '../../route/summer-bridge';
 import type { PaperCanvas } from '../../scene-context';
@@ -14,7 +14,7 @@ export function addForegroundFraming(ctx: PaperCanvas): void {
   const snowBanks = [-3.2, 4.5, 12.8, stopX(7) - 2.8, stopX(7) + 6.8];
   for (let i = 0; i < snowBanks.length; i++) {
     const x = snowBanks[i];
-    const bank = fg('fg-snowbank', x, 0.25, 1.18 + (i % 2) * 0.14);
+    const bank = fg('fg-snowbank', x, 0.25, FOREGROUND_Z + 0.03 + (i % 2) * 0.14);
     const drift = shapeFrom(s => {
       s.moveTo(-1.35, 0);
       s.quadraticCurveTo(-0.55, 0.42 + (i % 3) * 0.04, 0.15, 0.28);
@@ -26,7 +26,7 @@ export function addForegroundFraming(ctx: PaperCanvas): void {
 
   // Spring foreground meadow grass tufts with pink blossom accents.
   for (let x = SEASON_BORDERS.spring + 0.8; x < SEASON_BORDERS.summer - 0.6; x += 7.6) {
-    const tuft = fg('fg-spring-grass', x, 0.25, 1.15 + (Math.round(x) % 2) * 0.12);
+    const tuft = fg('fg-spring-grass', x, 0.25, FOREGROUND_Z + (Math.round(x) % 2) * 0.12);
     for (let b = -2; b <= 2; b++) {
       const h = 0.32 + (2 - Math.abs(b)) * 0.05;
       tuft.cut(
@@ -50,7 +50,7 @@ export function addForegroundFraming(ctx: PaperCanvas): void {
   // Golden-green summer meadow grass tufts with tiny sunflowers along the bottom edge.
   for (let x = SEASON_BORDERS.summer + 0.9; x < SEASON_BORDERS.autumn - 0.6; x += 6.6) {
     if (Math.abs(x - SUMMER_BRIDGE_X) < SUMMER_BRIDGE_HALF_SPAN + 0.4) continue;
-    const tuft = fg('fg-summer-meadow', x, 0.25, 1.18 + (Math.round(x) % 2) * 0.1);
+    const tuft = fg('fg-summer-meadow', x, 0.25, FOREGROUND_Z + 0.03 + (Math.round(x) % 2) * 0.1);
     for (let b = -2; b <= 2; b++) {
       const h = 0.34 + (2 - Math.abs(b)) * 0.055;
       tuft.cut(
@@ -77,6 +77,6 @@ export function addForegroundFraming(ctx: PaperCanvas): void {
   const autumnSpots = [[8.1, 202688]];
   autumnSpots.forEach(([dx, seed], index) => {
     const x = stopX(5) + dx;
-    addAutumnFloor(ctx, x, 1.16 + (index % 2) * 0.1, seed, 0.78);
+    addAutumnFloor(ctx, x, FOREGROUND_Z + 0.01 + (index % 2) * 0.1, seed, 0.78);
   });
 }

@@ -37,6 +37,8 @@ users and anyone who wants a quick tour of what the team shipped in
 - Clouds slowly pass in front of the sun and moons.
 - A flock follows the van in both directions. Its bird species changes with
   the season while the flight continues.
+- Text stays readable in portrait and landscape. Small screens show fewer,
+  smaller weather particles.
 - Keyboard support: the arrow keys move between stops.
 
 ## Documentation

@@ -121,3 +121,43 @@ test('a hidden field keeps its buffers and returns to the draw list', () => {
   expect(layer.fields[0].points.visible).toBe(true);
   expect(layer.fields.map(field => field.points.count)).toEqual(counts);
 });
+
+test('phone weather draws fewer and smaller particles without rebuilding the fields', () => {
+  const layer = new WeatherLayer(new THREE.Scene(), false, seeded(7));
+  const fields = layer.fields.map(field => ({
+    field,
+    count: field.points.count,
+    material: field.points.material,
+    positions: field.points.material.positionNode,
+    colors: field.points.material.colorNode,
+  }));
+
+  layer.resize(412, 915);
+  const portraitCounts = layer.fields.map(field => field.points.count);
+  for (const original of fields) {
+    expect(original.field.points.count).toBeGreaterThan(0);
+    expect(original.field.points.count).toBeLessThan(original.count * 0.6);
+    expect(original.field.sizeScale).toBeLessThan(0.8);
+    expect(original.field.points.material).toBe(original.material);
+    expect(original.field.points.material.positionNode).toBe(original.positions);
+    expect(original.field.points.material.colorNode).toBe(original.colors);
+  }
+
+  layer.resize(915, 412);
+  expect(layer.fields.map(field => field.points.count)).toEqual(portraitCounts);
+  layer.resize(1440, 900);
+  expect(layer.fields.map(field => field.points.count)).toEqual(fields.map(field => field.count));
+  for (const field of layer.fields) expect(field.sizeScale).toBe(1);
+  layer.destroy();
+});
+
+test('resizing weather preserves reduced motion and each world owns its quality', () => {
+  const mobile = new WeatherLayer(new THREE.Scene(), true, seeded(8));
+  const desktop = new WeatherLayer(new THREE.Scene(), false, seeded(8));
+  const counts = desktop.fields.map(field => field.points.count);
+  mobile.resize(320, 568);
+  expect(desktop.fields.map(field => field.points.count)).toEqual(counts);
+  for (const field of mobile.fields) expect(field.speed.value).toBe(0);
+  mobile.destroy();
+  desktop.destroy();
+});

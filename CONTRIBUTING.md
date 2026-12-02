@@ -42,9 +42,11 @@ commands, and the project layout.
 4. Check the change in a browser with Playwright, not by hand. Run
    `npm run build` and `npm run preview`, then load the preview URL. Walk
    every story stop and the finale. For the metrics, run `npm run dev` and
-   open that URL: read `window.renderer.info.render.calls` and
+   open that URL: read `window.renderer.info.render.drawCalls` and
    `window.renderer.info.render.triangles`, and measure the frame time as
    the elapsed time of 120 frames divided by 120.
+   For a screen-size change, check small phones, tall phones, tablets, and
+   desktops. Check portrait and landscape, every story, and the finale.
 
 5. Run all checks:
 

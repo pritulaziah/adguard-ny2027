@@ -45,6 +45,14 @@ export class WeatherLayer {
     }
   }
 
+  /** Uses the shorter CSS side, so a phone keeps its particle budget when rotated. */
+  resize(width: number, height: number): void {
+    const progress = Math.max(0, Math.min(1, (Math.min(width, height) - 360) / (900 - 360)));
+    const density = 0.4 + progress * 0.6;
+    const scale = 0.72 + progress * 0.28;
+    for (const field of this.fields) field.resize(density, scale);
+  }
+
   /**
    * Draws only the fields whose particles can reach the view. A hidden field
    * keeps its buffers and returns with one visibility flip, so no rebuild

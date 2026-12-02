@@ -66,6 +66,11 @@ render objects since the page started, so it is not a frame value. Add
 `?stats` to the URL for the Three.js inspector, and `?webgl` to check the
 WebGL2 fallback. `window.renderer` does not exist in a production build.
 
+Story text sizes are bounded in `src/app.css`. A short landscape screen uses
+two columns. `WeatherLayer.resize` takes the stage size from `YearWorld` and
+scales particle count and size from the shorter side. A phone keeps the same
+particle budget when rotated. The fields keep their buffers and animation.
+
 ## Project layout
 
 | Path                      | Content                                                                                                                                         |
