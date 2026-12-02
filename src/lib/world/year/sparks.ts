@@ -4,6 +4,19 @@ import { get } from 'svelte/store';
 import { language, translations, type Interaction } from '../../content/i18n';
 import { objectFact, type FactPosition } from '../../content/object-fact';
 
+/**
+ * The mark of every interactive figure, drawn to the Base Components Library
+ * rule: a 24 grid, a 1.5 stroke, and round caps and joins. The library icon
+ * `Icon / Status / Question` has its own ring, and the dashed badge is the ring
+ * of the mark, so the mark keeps only the question glyph. A four-pointed star
+ * read as the Gemini logo, so no mark draws one.
+ */
+const QUESTION_MARK =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' +
+  '<path d="M9.4 9.4C9.4 7 10.8 5.4 12.6 5.4C14.4 5.4 15.8 6.7 15.8 8.5C15.8 10.1 14.8 11 13.4 11.9C12.2 12.7 11.9 13.4 11.9 14.6"/>' +
+  '<path d="M11.9 18.2v.1"/>' +
+  '</svg>';
+
 interface Spark {
   key: Interaction;
   object: CSS3DSprite;
@@ -99,7 +112,7 @@ export class SparkLayer {
     button.setAttribute('aria-label', label);
     button.setAttribute('aria-controls', 'object-fact');
     button.setAttribute('aria-expanded', 'false');
-    button.textContent = '✦';
+    button.innerHTML = QUESTION_MARK;
     button.addEventListener('click', event => {
       event.stopPropagation();
       onclick();

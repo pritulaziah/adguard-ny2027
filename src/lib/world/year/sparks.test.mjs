@@ -100,6 +100,36 @@ test('a language switch rewrites the mark labels, and a still frame writes none'
   vi.unstubAllGlobals();
 });
 
+test('every mark shows the question glyph, a mascot mark too', () => {
+  language.set('en');
+  const { elements } = stubDocument();
+  const camera = new THREE.PerspectiveCamera(55, 1.6, 0.1, 100);
+  camera.updateMatrixWorld();
+  const layer = new SparkLayer(new THREE.Scene(), camera);
+  layer.resize(1440, 900);
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), paper());
+  layer.create(
+    new Map([
+      ['deer', mesh],
+      ['agnar', mesh],
+    ]),
+    () => {},
+  );
+
+  // A four-pointed star read as the Gemini logo, so no mark draws one, and a
+  // figure fact and a promo code share one mark.
+  for (const element of elements) {
+    expect(element.innerHTML).toContain('M9.4 9.4');
+    expect(element.innerHTML).toContain('stroke-width="1.5"');
+    expect(element.innerHTML).not.toContain('✦');
+    expect(element.innerHTML).not.toContain('<mask');
+  }
+
+  layer.destroy();
+  language.set('en');
+  vi.unstubAllGlobals();
+});
+
 test('a mark takes its lift from the anchor, not from a part list', () => {
   language.set('en');
   stubDocument();

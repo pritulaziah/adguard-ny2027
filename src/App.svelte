@@ -81,7 +81,26 @@
 
   {#if !$journey.ready && !error}
     <div class="loading-state" role="status">
-      <span class="loading-paper">✦</span>
+      <svg class="loading-shield" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+        <path
+          d="M12 2C8.35297 2 4.96477 3.07756 2.15388 4.92308C1.96106 8.28014 2.72197 11.7532 4.5455 14.9116C6.36527 18.0636 8.98548 20.4557 11.9814 21.9677L12 22L12.0186 21.9678C15.0146 20.4557 17.6348 18.0636 19.4546 14.9116C21.2781 11.7532 22.039 8.28015 21.8462 4.92308C19.0353 3.07756 15.6471 2 12 2Z"
+          fill-rule="evenodd"
+          clip-rule="evenodd"
+          fill="url(#loadingShield)"
+        />
+        <path
+          d="M15.1074 9.25349C15.4094 9.59068 15.4085 10.1364 15.1055 10.4725L12.7926 13.0375C12.0002 14 11.5002 14 10.6762 13.0375L9.22781 11.4313C8.92479 11.0952 8.92396 10.5495 9.22597 10.2123C9.52797 9.8751 10.0185 9.87418 10.3215 10.2102L11.7344 11.7771L14.0119 9.25144C14.3149 8.91539 14.8054 8.91631 15.1074 9.25349Z"
+          fill-rule="evenodd"
+          clip-rule="evenodd"
+          fill="white"
+        />
+        <defs>
+          <linearGradient id="loadingShield" x1="12" y1="2" x2="12" y2="22" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#67B279" />
+            <stop offset="1" stop-color="#589968" />
+          </linearGradient>
+        </defs>
+      </svg>
       <span class="loading-track"><i></i></span>
       <p>{$copy.loading}</p>
     </div>
