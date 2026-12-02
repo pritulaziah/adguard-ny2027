@@ -5,8 +5,12 @@ import { BLUSH, INK, SNOW } from '../../paper/paper-colors';
 
 /** Plump grounded winter snowman with felt hat, holly sprig, scarf, and waving arm. */
 export class Snowman extends PaperAnimal {
-  constructor(ctx: AnimalBuilderContext, x: number, interactive = true, z = -1.04) {
+  private constructor(ctx: AnimalBuilderContext, x: number, interactive = true, z = -1.04) {
     super(ctx, 'paper-snowman', x, z, 0.98, interactive ? 'snowman' : undefined);
+  }
+
+  static create(ctx: AnimalBuilderContext, x: number, interactive = true, z = -1.04): Snowman {
+    return new Snowman(ctx, x, interactive, z).init();
   }
 
   protected paint(): void {

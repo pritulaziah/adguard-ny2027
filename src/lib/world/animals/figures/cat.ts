@@ -5,8 +5,12 @@ import { CREAM, INK } from '../../paper/paper-colors';
 
 /** Cozy seated slate-tuxedo cat with curled S-tail, crisp whiskers, and golden eyes. */
 export class Cat extends PaperAnimal {
-  constructor(ctx: AnimalBuilderContext, x: number, z = -1.02) {
+  private constructor(ctx: AnimalBuilderContext, x: number, z = -1.02) {
     super(ctx, 'paper-cat', x, z, 0.96);
+  }
+
+  static create(ctx: AnimalBuilderContext, x: number, z = -1.02): Cat {
+    return new Cat(ctx, x, z).init();
   }
 
   protected paint(): void {

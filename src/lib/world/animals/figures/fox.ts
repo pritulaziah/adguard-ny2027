@@ -5,8 +5,12 @@ import { CREAM, INK } from '../../paper/paper-colors';
 
 /** Graceful seated spring fox with curled bushy tail and pointed cheek tufts. */
 export class Fox extends PaperAnimal {
-  constructor(ctx: AnimalBuilderContext, x: number, z = -1.02) {
+  private constructor(ctx: AnimalBuilderContext, x: number, z = -1.02) {
     super(ctx, 'paper-fox', x, z, 0.96);
+  }
+
+  static create(ctx: AnimalBuilderContext, x: number, z = -1.02): Fox {
+    return new Fox(ctx, x, z).init();
   }
 
   protected paint(): void {

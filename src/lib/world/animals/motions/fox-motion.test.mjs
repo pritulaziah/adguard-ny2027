@@ -9,7 +9,7 @@ test('the fox leans its head without detaching from its fixed torso', () => {
   const root = new THREE.Group();
   const assets = new PaperAssets();
   let part;
-  const detail = new Fox(
+  const detail = Fox.create(
     {
       assets,
       detail: name => new PaperDetail(assets, root, name, 0, 0, 0),

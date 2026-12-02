@@ -9,13 +9,12 @@ import { addGroundShadow, addSparkleEye, addStaticSparkleEye, type AnimalBuilder
 /**
  * One figure of the paper world. The base owns the figure detail, the ground
  * shadow, the sparkle eyes, and the motion registration. A subclass paints the
- * paper shapes of its figure in `paint`, and the base runs that once from this
- * constructor: a figure cannot exist half painted, and a second paint has no
- * way to happen.
+ * paper shapes of its figure in `paint`.
  *
- * A subclass must not declare instance fields. `paint` runs from `super(...)`,
- * before any subclass field initializer, so such a field would still be
- * undefined there. Pass the value to `super`, or keep it local to `paint`.
+ * A subclass builds its figure through its static `create`, which constructs
+ * the figure and then paints it. The paint runs after the subclass constructor
+ * and its field initializers, so `paint` can read a field. The constructor is
+ * private, so a half-painted figure cannot exist.
  */
 export abstract class PaperAnimal {
   /** The finished figure. */
@@ -25,9 +24,12 @@ export abstract class PaperAnimal {
    * parts stay out of reach: a subclass adds paper without moving the internals.
    */
   protected readonly canvas: PaperNode;
+  /** The builder that mounts the detail and registers a motion. */
+  private readonly ctx: AnimalBuilderContext;
+  private painted = false;
 
   protected constructor(
-    protected readonly ctx: AnimalBuilderContext,
+    ctx: AnimalBuilderContext,
     name: string,
     x: number,
     z: number,
@@ -35,12 +37,24 @@ export abstract class PaperAnimal {
     /** The interaction key of the whole figure. `animate` uses it by default. */
     protected readonly key?: Interaction,
   ) {
+    this.ctx = ctx;
     this.detail = ctx.detail(name, { x, z, scale });
     this.canvas = this.detail;
-    this.paint();
   }
 
-  /** Adds the shapes of this figure. The base calls it once, while constructing. */
+  /**
+   * Paints this figure once and returns it. A subclass calls it from its own
+   * `create`, after the constructor and the field initializers have run.
+   */
+  protected init(): this {
+    if (!this.painted) {
+      this.painted = true;
+      this.paint();
+    }
+    return this;
+  }
+
+  /** Adds the shapes of this figure. `init` calls it once. */
   protected abstract paint(): void;
 
   /** Adds a movable part with its own mesh, so a motion can move it alone. */

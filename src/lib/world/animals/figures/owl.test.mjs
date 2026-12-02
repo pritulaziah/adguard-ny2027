@@ -7,7 +7,7 @@ import { Owl } from './owl.ts';
 function buildOwl() {
   const root = new THREE.Group();
   const assets = new PaperAssets();
-  const detail = new Owl(
+  const detail = Owl.create(
     {
       assets,
       detail: (name, at) => new PaperDetail(assets, root, name, at.x, 0, at.z, at.scale ?? 1),

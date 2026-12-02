@@ -11,7 +11,7 @@ function buildSquirrel() {
   const assets = new PaperAssets();
   const detail = new PaperDetail(assets, root, 'paper-squirrel', 0, 0, 0);
   const parts = [];
-  new Squirrel(
+  Squirrel.create(
     {
       assets,
       detail: () => detail,

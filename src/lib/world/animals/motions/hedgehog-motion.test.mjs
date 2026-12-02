@@ -9,7 +9,7 @@ test('the hedgehog shuffles a short distance beside the fixed stump and stays on
   const root = new THREE.Group();
   const assets = new PaperAssets();
   let part;
-  const detail = new Hedgehog(
+  const detail = Hedgehog.create(
     {
       assets,
       detail: name => new PaperDetail(assets, root, name, 0, 0, 0),

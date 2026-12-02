@@ -31,7 +31,7 @@ function context() {
 test('every animal paints one named detail and registers its motions', () => {
   const { details, parts, ctx } = context();
 
-  for (const Animal of ANIMALS) new Animal(ctx, 0);
+  for (const Animal of ANIMALS) Animal.create(ctx, 0);
 
   expect(details).toHaveLength(ANIMALS.length);
   expect(new Set(details.map(detail => detail.group.name)).size).toBe(ANIMALS.length);
@@ -39,23 +39,23 @@ test('every animal paints one named detail and registers its motions', () => {
   for (const part of parts) expect(part.mesh).toBeInstanceOf(THREE.Object3D);
 });
 
-test('an animal paints one figure while constructing and never repaints it', () => {
+test('an animal paints one figure when created and never repaints it', () => {
   const { details, parts, ctx } = context();
 
-  new Cat(ctx, 0);
+  Cat.create(ctx, 0);
   expect(details).toHaveLength(1);
   const painted = parts.length;
   expect(painted).toBeGreaterThan(0);
 
   // A second figure is a second object, not a repaint of the first.
-  new Cat(ctx, 0);
+  Cat.create(ctx, 0);
   expect(details).toHaveLength(2);
   expect(parts.length).toBe(painted * 2);
 });
 
 test('the deer has an uncovered tan neck', () => {
   const { ctx } = context();
-  const detail = new Deer(ctx, 0).detail;
+  const detail = Deer.create(ctx, 0).detail;
   const geometry = detail.buildGeometry();
   const material = new THREE.MeshBasicMaterial();
   detail.group.add(new THREE.Mesh(geometry, material));
@@ -82,7 +82,7 @@ test('the deer has an uncovered tan neck', () => {
 
 test('the deer layers its legs behind a rounded torso like the cow', () => {
   const { ctx } = context();
-  const detail = new Deer(ctx, 0).detail;
+  const detail = Deer.create(ctx, 0).detail;
   const geometry = detail.buildGeometry();
   const material = new THREE.MeshBasicMaterial();
   detail.group.add(new THREE.Mesh(geometry, material));
@@ -134,7 +134,7 @@ test('the deer layers its legs behind a rounded torso like the cow', () => {
 
 test('the first cow interaction anchors its spark above the head and horns', () => {
   const { ctx, parts } = context();
-  const detail = new Cow(ctx, 3).detail;
+  const detail = Cow.create(ctx, 3).detail;
   detail.build();
   const anchor = parts.find(part => part.key === 'cow');
   const head = detail.group.getObjectByName('cow-head');
@@ -148,7 +148,7 @@ test('the first cow interaction anchors its spark above the head and horns', () 
 
 test('the cow collar follows the neck into a ring above the bell', () => {
   const { ctx } = context();
-  const detail = new Cow(ctx, 0).detail;
+  const detail = Cow.create(ctx, 0).detail;
   const geometry = detail.buildGeometry();
   const material = new THREE.MeshBasicMaterial();
   detail.group.add(new THREE.Mesh(geometry, material));

@@ -104,40 +104,40 @@ export const ROUTE_LAYOUT: RouteLayoutItem[] = [
 function addAnimal(ctx: SceneryContext, animal: AnimalName, x: number, z: number): void {
   switch (animal) {
     case 'deer':
-      new Deer(ctx, x, z);
+      Deer.create(ctx, x, z);
       break;
     case 'snowman':
-      new Snowman(ctx, x, true, z);
+      Snowman.create(ctx, x, true, z);
       break;
     case 'fox':
-      new Fox(ctx, x, z);
+      Fox.create(ctx, x, z);
       break;
     case 'hedgehog':
-      new Hedgehog(ctx, x, z);
+      Hedgehog.create(ctx, x, z);
       break;
     case 'bird':
-      new Bird(ctx, x, z);
+      Bird.create(ctx, x, z);
       break;
     case 'pond':
-      new PondWithFrog(ctx, x, z);
+      PondWithFrog.create(ctx, x, z);
       break;
     case 'cow':
-      new Cow(ctx, x, z);
+      Cow.create(ctx, x, z);
       break;
     case 'beehive':
-      new Beehive(ctx, x, z);
+      Beehive.create(ctx, x, z);
       break;
     case 'bunny':
-      new Bunny(ctx, x, z);
+      Bunny.create(ctx, x, z);
       break;
     case 'squirrel':
-      new Squirrel(ctx, x, z);
+      Squirrel.create(ctx, x, z);
       break;
     case 'cat':
-      new Cat(ctx, x, z);
+      Cat.create(ctx, x, z);
       break;
     case 'owl':
-      new Owl(ctx, x, z);
+      Owl.create(ctx, x, z);
       break;
   }
 }

@@ -182,7 +182,7 @@ function buildFigure(Animal) {
   const assets = new PaperAssets();
   const detail = new PaperDetail(assets, root, 'figure', 0, 0, 0);
   const parts = [];
-  new Animal(
+  Animal.create(
     {
       assets,
       detail: () => detail,

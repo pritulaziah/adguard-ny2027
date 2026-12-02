@@ -5,8 +5,12 @@ import { CREAM, INK } from '../../paper/paper-colors';
 
 /** A small hedgehog beside a cut stump, with layered paper spines. */
 export class Hedgehog extends PaperAnimal {
-  constructor(ctx: AnimalBuilderContext, x: number, z = -1.02) {
+  private constructor(ctx: AnimalBuilderContext, x: number, z = -1.02) {
     super(ctx, 'paper-hedgehog', x, z, 0.68);
+  }
+
+  static create(ctx: AnimalBuilderContext, x: number, z = -1.02): Hedgehog {
+    return new Hedgehog(ctx, x, z).init();
   }
 
   protected paint(): void {

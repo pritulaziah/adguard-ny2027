@@ -6,8 +6,12 @@ import { BLUSH, INK } from '../../paper/paper-colors';
 
 /** Spotted paper dairy cow standing in the summer meadow with a brass bell and twitching ear. */
 export class Cow extends PaperAnimal {
-  constructor(ctx: AnimalBuilderContext, x: number, z = -1.04) {
+  private constructor(ctx: AnimalBuilderContext, x: number, z = -1.04) {
     super(ctx, 'paper-cow', x, z, 0.92);
+  }
+
+  static create(ctx: AnimalBuilderContext, x: number, z = -1.04): Cow {
+    return new Cow(ctx, x, z).init();
   }
 
   protected paint(): void {

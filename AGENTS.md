@@ -282,12 +282,12 @@ only pair in both directions. Do not add a second one.
   name holds one value, so a figure and a scenery prop cannot drift to two
   shades of the same cream. Do not add a second palette for a figure or a
   prop.
-- **Figure lifecycle**: `PaperAnimal` paints its figure from the base
-  constructor and holds the detail, so a figure cannot be painted twice or
-  left half painted. An animal MUST NOT declare instance fields: `paint`
-  runs before a subclass field initializer. Pass the value to `super`, add
-  paper through `canvas`, create parts with `part()`, and bind a motion with
-  `animate(part, …)`. Do not reach for the figure group from an animal.
+- **Figure lifecycle**: `PaperAnimal` holds the detail, and a subclass paints
+  it in `paint`. Build a figure through its static `create`, which constructs
+  the figure and then paints it, so `paint` runs after the subclass field
+  initializers. The constructor stays private, so a half-painted figure cannot
+  exist. Declare fields, add paper through `canvas`, create parts with `part()`,
+  bind a motion with `animate(part, …)`, and never reach for the figure group.
 - **World input**: `WorldInput` owns the listeners and nothing else. Every
   input path asks one injected `canScroll` predicate, and the world composes
   it from the build state, the finale commitment, and `OverlayState.open`. Do

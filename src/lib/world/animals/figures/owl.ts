@@ -5,8 +5,12 @@ import { CREAM } from '../../paper/paper-colors';
 
 /** A broad-faced owl on an autumn branch with a gentle head tilt. */
 export class Owl extends PaperAnimal {
-  constructor(ctx: AnimalBuilderContext, x: number, z = -1.4) {
+  private constructor(ctx: AnimalBuilderContext, x: number, z = -1.4) {
     super(ctx, 'paper-owl-branch', x, z, 1.08);
+  }
+
+  static create(ctx: AnimalBuilderContext, x: number, z = -1.4): Owl {
+    return new Owl(ctx, x, z).init();
   }
 
   protected paint(): void {

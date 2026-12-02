@@ -5,8 +5,12 @@ import { BLUSH, CREAM } from '../../paper/paper-colors';
 
 /** Graceful winter fawn in 3/4 side profile with branched antlers. */
 export class Deer extends PaperAnimal {
-  constructor(ctx: AnimalBuilderContext, x: number, z = -1.08) {
+  private constructor(ctx: AnimalBuilderContext, x: number, z = -1.08) {
     super(ctx, 'paper-deer', x, z, 0.96);
+  }
+
+  static create(ctx: AnimalBuilderContext, x: number, z = -1.08): Deer {
+    return new Deer(ctx, x, z).init();
   }
 
   protected paint(): void {

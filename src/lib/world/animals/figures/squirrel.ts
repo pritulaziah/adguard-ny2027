@@ -6,8 +6,12 @@ import { CREAM } from '../../paper/paper-colors';
 
 /** A rust-coloured squirrel holding an acorn, with a tall curled tail. */
 export class Squirrel extends PaperAnimal {
-  constructor(ctx: AnimalBuilderContext, x: number, z = -1.02) {
+  private constructor(ctx: AnimalBuilderContext, x: number, z = -1.02) {
     super(ctx, 'paper-squirrel', x, z, 0.62);
+  }
+
+  static create(ctx: AnimalBuilderContext, x: number, z = -1.02): Squirrel {
+    return new Squirrel(ctx, x, z).init();
   }
 
   protected paint(): void {

@@ -6,8 +6,12 @@ import { CREAM } from '../../paper/paper-colors';
 
 /** A robin on a flowering branch, clear of the story text. */
 export class Bird extends PaperAnimal {
-  constructor(ctx: AnimalBuilderContext, x: number, z = -1.45) {
+  private constructor(ctx: AnimalBuilderContext, x: number, z = -1.45) {
     super(ctx, 'paper-bird-branch', x, z, 1.05);
+  }
+
+  static create(ctx: AnimalBuilderContext, x: number, z = -1.45): Bird {
+    return new Bird(ctx, x, z).init();
   }
 
   protected paint(): void {

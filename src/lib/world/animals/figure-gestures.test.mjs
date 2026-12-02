@@ -93,10 +93,10 @@ test('the figures bind gestures to their existing paper parts', () => {
     animate: (mesh, apply) => parts.push({ name: mesh.name, apply }),
   };
   try {
-    new Deer(ctx, 0);
-    new Bunny(ctx, 0);
-    new Snowman(ctx, 0);
-    new Bird(ctx, 0);
+    Deer.create(ctx, 0);
+    Bunny.create(ctx, 0);
+    Snowman.create(ctx, 0);
+    Bird.create(ctx, 0);
     expect(parts).toEqual([
       { name: 'deer-head', apply: deerBow },
       { name: 'deer-ear', apply: deerFlick },

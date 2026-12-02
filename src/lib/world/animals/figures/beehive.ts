@@ -31,8 +31,12 @@ function paintBee(bee: PaperNode): void {
 
 /** Cozy countryside wooden beehive on a timber stand with two hovering paper bees. */
 export class Beehive extends PaperAnimal {
-  constructor(ctx: AnimalBuilderContext, x: number, z = -1.04) {
+  private constructor(ctx: AnimalBuilderContext, x: number, z = -1.04) {
     super(ctx, 'paper-beehive', x, z, 0.96);
+  }
+
+  static create(ctx: AnimalBuilderContext, x: number, z = -1.04): Beehive {
+    return new Beehive(ctx, x, z).init();
   }
 
   protected paint(): void {

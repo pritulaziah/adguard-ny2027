@@ -5,8 +5,12 @@ import { BLUSH, INK } from '../../paper/paper-colors';
 
 /** Spring lily-pad pond with cattails, water lily, and cheerful perched frog. */
 export class PondWithFrog extends PaperAnimal {
-  constructor(ctx: AnimalBuilderContext, x: number, z = -1.04) {
+  private constructor(ctx: AnimalBuilderContext, x: number, z = -1.04) {
     super(ctx, 'paper-pond', x, z, 1);
+  }
+
+  static create(ctx: AnimalBuilderContext, x: number, z = -1.04): PondWithFrog {
+    return new PondWithFrog(ctx, x, z).init();
   }
 
   protected paint(): void {

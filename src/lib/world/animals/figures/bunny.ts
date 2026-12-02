@@ -6,8 +6,12 @@ import { BLUSH, INK } from '../../paper/paper-colors';
 
 /** Plump seated storybook bunny with one upright ear, one tilted ear, and cotton tail. */
 export class Bunny extends PaperAnimal {
-  constructor(ctx: AnimalBuilderContext, x: number, z = -0.98) {
+  private constructor(ctx: AnimalBuilderContext, x: number, z = -0.98) {
     super(ctx, 'paper-bunny', x, z, 0.96);
+  }
+
+  static create(ctx: AnimalBuilderContext, x: number, z = -0.98): Bunny {
+    return new Bunny(ctx, x, z).init();
   }
 
   protected paint(): void {
