@@ -31,16 +31,16 @@ function sky() {
       details.push(detail);
       return detail;
     },
-    animate: (mesh, kind) => {
+    animate: (mesh, apply) => {
       mesh.matrixAutoUpdate = true;
       parts.push({
         mesh,
-        kind,
         position: mesh.position.clone(),
         rotation: mesh.rotation.clone(),
         scale: mesh.scale.clone(),
         phase: 0,
         worldX: mesh.position.x,
+        apply,
       });
     },
   });
@@ -60,7 +60,7 @@ test('three existing clouds drift and all fifteen clouds still use one named mes
   expect(clouds).toHaveLength(15);
   expect(parts).toHaveLength(3);
   for (const part of parts) {
-    expect(part.kind).toBe('cloud-drift');
+    expect(part.apply).toBe(cloudDrift);
     expect(part.mesh.userData.motionSpan).toBeGreaterThanOrEqual(30);
   }
   for (const cloud of clouds) {

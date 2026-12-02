@@ -54,7 +54,7 @@ year without a long list of release notes.
 │           ├── Stage.svelte    # Renderer and camera setup, frame loop, teardown
 │           ├── YearWorld.ts    # World orchestrator: build, tick, destroy
 │           ├── scene-context.ts # Builder context shared by scenery, figures, and vehicles
-│           ├── part-motion.ts  # Part kinds, the motion registry, and motion binding
+│           ├── part-motion.ts  # Part and motion types, the still motion, and the animated check
 │           ├── random.ts       # Seeded build-time randomness
 │           ├── journey-state.ts # Journey store and the motion-start rule
 │           ├── paper/          # Paper engine: assets, material, geometry, batching, shape tree nodes
@@ -151,9 +151,11 @@ Design for a static, client-side, GPU-bound page:
   drawing buffer, and passes the same numbers to `YearWorld.resize`. A
   world module MUST NOT observe the canvas or measure a box of its own.
   `src/lib/world/viewport-owner.test.mjs` enforces this rule.
-- Bind animation to each part at build time. Do not add a per-frame
-  `switch` or a motion lookup. Skip the motion of parts that are far
-  from the camera.
+- Bind animation to each part at build time. Pass the motion function to
+  `animate`, so the figure names the motion that it uses and the compiler
+  reports a dead reference. Do not add a per-frame `switch`, a motion
+  lookup, or a name registry. Skip the motion of parts that are far from
+  the camera.
 - Dispose every GPU resource on teardown: geometry, material, texture,
   instance buffer, and renderer. Release the shared paper resources through
   `PaperAssets.dispose()`, so a remount starts clean.

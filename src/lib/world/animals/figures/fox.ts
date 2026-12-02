@@ -1,5 +1,6 @@
 import type { AnimalBuilderContext } from '../shared';
 import { PaperAnimal } from '../paper-animal';
+import { foxHead } from '../motions/fox-motion';
 import { CREAM, INK } from '../../paper/paper-colors';
 
 /** Graceful seated spring fox with curled bushy tail and pointed cheek tufts. */
@@ -141,6 +142,6 @@ export class Fox extends PaperAnimal {
       0.065,
     );
 
-    this.animate(head, 'fox-head', 'fox', 0.46);
+    this.animate(head, foxHead, 'fox', 0.46);
   }
 }

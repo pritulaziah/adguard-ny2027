@@ -1,5 +1,7 @@
 import type { AnimalBuilderContext } from '../shared';
 import { PaperAnimal } from '../paper-animal';
+import { squirrelAcorn } from '../motions/squirrel-motion';
+import { still } from '../../part-motion';
 import { CREAM } from '../../paper/paper-colors';
 
 /** A rust-coloured squirrel holding an acorn, with a tall curled tail. */
@@ -78,7 +80,7 @@ export class Squirrel extends PaperAnimal {
     acorn.oval(0.18, 0.23, '#ab7d4d', -0.1, 0.08, 0, undefined, 0.026);
     acorn.oval(0.22, 0.09, '#795e41', -0.1, 0.17, 0.03, undefined, 0.02);
     acorn.oval(0.19, 0.1, '#c98c5e', 0.02, 0, 0.054, undefined, 0.022);
-    this.animate(body, 'still', 'squirrel', 0.64);
-    this.animate(acorn, 'squirrel-acorn', 'squirrel');
+    this.animate(body, still, 'squirrel', 0.64);
+    this.animate(acorn, squirrelAcorn, 'squirrel');
   }
 }

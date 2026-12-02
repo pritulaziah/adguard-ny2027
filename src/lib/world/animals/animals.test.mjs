@@ -23,7 +23,7 @@ function context() {
         details.push(detail);
         return detail;
       },
-      animate: (mesh, kind, key, sparkLift) => parts.push({ mesh, kind, key, sparkLift }),
+      animate: (mesh, apply, key, sparkLift) => parts.push({ mesh, apply, key, sparkLift }),
     },
   };
 }

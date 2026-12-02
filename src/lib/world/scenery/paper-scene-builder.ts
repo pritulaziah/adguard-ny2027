@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { Interaction } from '../../content/i18n';
 import type { PaperAssets } from '../paper/paper-assets';
 import { PaperDetail } from '../paper/paper-detail';
-import { isAnimated, motionFor, type PaperPart } from '../part-motion';
+import { isAnimated, type PaperPart, type PartMotion } from '../part-motion';
 import type { SceneryContext } from '../scene-context';
 import { InteractionAnchors } from './interaction-anchors';
 import type { PaperScene } from './paper-scene';
@@ -47,7 +47,7 @@ export class PaperSceneBuilder implements SceneryContext {
     return object;
   };
 
-  readonly animate = (mesh: THREE.Object3D, kind: PaperPart['kind'], key?: Interaction, sparkLift?: number): void => {
+  readonly animate = (mesh: THREE.Object3D, apply: PartMotion, key?: Interaction, sparkLift?: number): void => {
     // A part moves on its own, so its local matrix must follow every frame.
     mesh.matrixAutoUpdate = true;
     mesh.updateWorldMatrix(true, false);
@@ -63,7 +63,6 @@ export class PaperSceneBuilder implements SceneryContext {
     }
     const part: PaperPart = {
       mesh,
-      kind,
       position: mesh.position.clone(),
       rotation: mesh.rotation.clone(),
       scale: mesh.scale.clone(),
@@ -73,7 +72,7 @@ export class PaperSceneBuilder implements SceneryContext {
       key,
       sparkLift,
       // The motion binds here, once. The frame loop never selects a case.
-      apply: motionFor(kind),
+      apply,
     };
     this.registeredParts.push(part);
     if (isAnimated(part)) this.movingParts.push(part);

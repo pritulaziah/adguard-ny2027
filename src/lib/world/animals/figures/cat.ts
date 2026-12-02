@@ -1,5 +1,6 @@
 import type { AnimalBuilderContext } from '../shared';
 import { PaperAnimal } from '../paper-animal';
+import { catBlink, catHead, catTail } from '../motions/cat-motion';
 import { CREAM, INK } from '../../paper/paper-colors';
 
 /** Cozy seated slate-tuxedo cat with curled S-tail, crisp whiskers, and golden eyes. */
@@ -175,8 +176,8 @@ export class Cat extends PaperAnimal {
       );
     }
 
-    this.animate(head, 'cat-head', 'cat', 0.42);
-    this.animate(eyes, 'cat-blink', 'cat');
-    this.animate(movingTail, 'cat-tail', 'cat');
+    this.animate(head, catHead, 'cat', 0.42);
+    this.animate(eyes, catBlink, 'cat');
+    this.animate(movingTail, catTail, 'cat');
   }
 }

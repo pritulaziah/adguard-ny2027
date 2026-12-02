@@ -1,5 +1,6 @@
 import type { AnimalBuilderContext } from '../shared';
 import { PaperAnimal } from '../paper-animal';
+import { owlHead } from '../motions/owl-motion';
 import { CREAM } from '../../paper/paper-colors';
 
 /** A broad-faced owl on an autumn branch with a gentle head tilt. */
@@ -132,6 +133,6 @@ export class Owl extends PaperAnimal {
       undefined,
       0.024,
     );
-    this.animate(head, 'owl-head', 'owl', 0.5);
+    this.animate(head, owlHead, 'owl', 0.5);
   }
 }

@@ -4,6 +4,7 @@ import { PaperAssets } from '../../paper/paper-assets.ts';
 import { PaperDetail } from '../../paper/paper-detail.ts';
 import { Squirrel } from './squirrel.ts';
 import { squirrelAcorn } from '../motions/squirrel-motion.ts';
+import { still } from '../../part-motion.ts';
 
 function buildSquirrel() {
   const root = new THREE.Group();
@@ -14,16 +15,16 @@ function buildSquirrel() {
     {
       assets,
       detail: () => detail,
-      animate: (mesh, kind, key) =>
+      animate: (mesh, apply, key) =>
         parts.push({
           mesh,
-          kind,
           key,
           position: mesh.position.clone(),
           rotation: mesh.rotation.clone(),
           scale: mesh.scale.clone(),
           phase: 0,
           startedAt: 0,
+          apply,
         }),
     },
     0,
@@ -32,7 +33,7 @@ function buildSquirrel() {
 
   const body = root.getObjectByName('squirrel-body');
   const bodyMesh = body.children.find(child => child instanceof THREE.Mesh);
-  const acorn = parts.find(part => part.kind === 'squirrel-acorn');
+  const acorn = parts.find(part => part.apply === squirrelAcorn);
   if (!bodyMesh || !acorn) throw new Error('the squirrel parts have no meshes');
   return {
     root,
@@ -59,10 +60,8 @@ test('the squirrel lifts the joined acorn and paw to its muzzle while its torso 
   const rest = body.position.clone();
   const ray = new THREE.Raycaster();
   try {
-    expect(squirrel.parts.filter(part => part.kind !== 'still')).toHaveLength(1);
-    expect(squirrel.parts.find(part => part.kind === 'still')?.mesh, 'the full figure anchors its fact mark').toBe(
-      body,
-    );
+    expect(squirrel.parts.filter(part => part.apply !== still)).toHaveLength(1);
+    expect(squirrel.parts.find(part => part.apply === still)?.mesh, 'the full figure anchors its fact mark').toBe(body);
     expect(acorn.key).toBe('squirrel');
     const mesh = acorn.mesh.children.find(child => child instanceof THREE.Mesh);
     const colors = mesh.geometry.getAttribute('color');

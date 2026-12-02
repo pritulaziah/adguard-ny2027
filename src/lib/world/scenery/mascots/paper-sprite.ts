@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { MeshBasicNodeMaterial } from 'three/webgpu';
 import type { SceneryContext } from '../../scene-context';
+import { still } from '../../part-motion';
 import { addGroundShadow } from '../../animals/shared';
 import source from './portraits.json?raw';
 import type { MascotInteraction } from '../../../content/i18n';
@@ -63,7 +64,7 @@ export function addPaperSprite(
   mesh.position.y = height / 2 + 0.02;
   mesh.visible = false;
   group.add(mesh);
-  ctx.animate(mesh, 'still', name, 0.16);
+  ctx.animate(mesh, still, name, 0.16);
 
   const shadow = ctx.detail(`paper-mascot-${name}-shadow`, x, z, scale);
   addGroundShadow(shadow, Math.min(1.05, width * 0.74), 0.25, '#92998e');

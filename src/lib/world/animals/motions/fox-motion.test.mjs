@@ -13,15 +13,15 @@ test('the fox leans its head without detaching from its fixed torso', () => {
     {
       assets,
       detail: name => new PaperDetail(assets, root, name, 0, 0, 0),
-      animate: (mesh, kind) => {
+      animate: (mesh, apply) => {
         part = {
           mesh,
-          kind,
           position: mesh.position.clone(),
           rotation: mesh.rotation.clone(),
           scale: mesh.scale.clone(),
           phase: 0,
           startedAt: 0,
+          apply,
         };
       },
     },
@@ -30,7 +30,7 @@ test('the fox leans its head without detaching from its fixed torso', () => {
   const torso = detail.build();
   const ray = new THREE.Raycaster();
   try {
-    expect(part.kind).toBe('fox-head');
+    expect(part.apply).toBe(foxHead);
     for (let time = 0; time <= 8; time += 0.1) {
       foxHead(part, { time, delta: 0.1, distance: 0, reduced: false });
       root.updateMatrixWorld(true);

@@ -1,5 +1,7 @@
 import type { AnimalBuilderContext } from '../shared';
 import { PaperAnimal } from '../paper-animal';
+import { bunnyFold } from '../motions/bunny-motion';
+import { still } from '../../part-motion';
 import { BLUSH, INK } from '../../paper/paper-colors';
 
 /** Plump seated storybook bunny with one upright ear, one tilted ear, and cotton tail. */
@@ -84,7 +86,7 @@ export class Bunny extends PaperAnimal {
       0.064,
     );
 
-    this.animate(head, 'still', 'bunny', 0.64);
-    this.animate(rightEar, 'bunny-fold', 'bunny');
+    this.animate(head, still, 'bunny', 0.64);
+    this.animate(rightEar, bunnyFold, 'bunny');
   }
 }

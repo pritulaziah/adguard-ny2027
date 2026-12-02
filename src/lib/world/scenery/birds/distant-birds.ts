@@ -3,6 +3,7 @@ import { seasonCenter } from '../../route/seasons';
 import type { PaperAssets } from '../../paper/paper-assets';
 import type { SceneryContext } from '../../scene-context';
 import { DistantBirdSeason } from '../../birds/distant-bird-season';
+import { distantBirds } from '../../birds/distant-birds';
 import type { FlightGroup } from '../../birds/flight-group';
 import type { BirdSeason, BirdSpecies } from '../../birds/types';
 import { buildBirdMeshes, type BirdMeshes } from './bird-shapes';
@@ -59,7 +60,7 @@ function addSeasonGroup(
   // Inactive groups only test the season; they never advance the shared flight.
   group.userData.motionSpan = Infinity;
   group.visible = season.update(0, 1 / 60, 0, true);
-  ctx.animate(group, 'distant-birds');
+  ctx.animate(group, distantBirds);
   return season;
 }
 

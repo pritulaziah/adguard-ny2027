@@ -1,17 +1,13 @@
 import { expect, test } from 'vitest';
 import * as THREE from 'three';
 import { PaperAssets } from './paper/paper-assets.ts';
-import { PART_KINDS, isAnimated, motionFor } from './part-motion.ts';
+import { isAnimated, still } from './part-motion.ts';
+import { foxHead } from './animals/motions/fox-motion.ts';
 import { PaperDetail } from './paper/paper-detail.ts';
 import { stopX } from './route/route.ts';
 import { SEASON_BORDERS } from './route/seasons.ts';
 import { addSummerButterflies } from './scenery/summer/butterflies.ts';
-
-test('every part kind resolves to a motion', () => {
-  for (const kind of PART_KINDS) {
-    expect(typeof motionFor(kind), kind).toBe('function');
-  }
-});
+import { butterfly, butterflyWing } from './scenery/summer/butterfly-motion.ts';
 
 test('a part keeps its rest transform while a motion runs', () => {
   const mesh = new THREE.Group();
@@ -23,10 +19,9 @@ test('a part keeps its rest transform while a motion runs', () => {
     position: mesh.position.clone(),
     rotation: mesh.rotation.clone(),
     scale: mesh.scale.clone(),
-    kind: 'fox-head',
     phase: 0,
     worldX: 1,
-    apply: motionFor('fox-head'),
+    apply: foxHead,
   };
   part.apply(part, frame);
   expect(mesh.position.x).toBe(1);
@@ -36,13 +31,13 @@ test('a part keeps its rest transform while a motion runs', () => {
 });
 
 test('a still part stays out of the frame loop', () => {
-  expect(isAnimated({ kind: 'still' })).toBe(false);
-  expect(isAnimated({ kind: 'fox-head' })).toBe(true);
+  expect(isAnimated({ apply: still })).toBe(false);
+  expect(isAnimated({ apply: foxHead })).toBe(true);
 });
 
 test('a butterfly hovers near its flower without darting or flipping', () => {
   const mesh = new THREE.Group();
-  const apply = motionFor('butterfly');
+  const apply = butterfly;
   const part = {
     mesh,
     position: new THREE.Vector3(50, 1.5, 0),
@@ -50,7 +45,6 @@ test('a butterfly hovers near its flower without darting or flipping', () => {
     scale: new THREE.Vector3(1, 1, 1),
     phase: 0,
     worldX: 50,
-    kind: 'butterfly',
     apply,
   };
   const frame = { time: 0, delta: 1 / 120, reduced: false, distance: 50 };
@@ -92,25 +86,24 @@ test('summer butterflies stay symmetric, clear of the story and road, and keep t
       root.add(group);
       return group;
     },
-    animate: (mesh, kind) => {
+    animate: (mesh, apply) => {
       mesh.matrixAutoUpdate = true;
       parts.push({
         mesh,
-        kind,
         position: mesh.position.clone(),
         rotation: mesh.rotation.clone(),
         scale: mesh.scale.clone(),
         phase: parts.length * 0.73,
         worldX: mesh.position.x,
-        apply: motionFor(kind),
+        apply,
       });
     },
   });
   for (const detail of details) detail.build();
   root.updateMatrixWorld(true);
 
-  const bodies = parts.filter(part => part.kind === 'butterfly');
-  const wings = parts.filter(part => part.kind === 'butterfly-wing');
+  const bodies = parts.filter(part => part.apply === butterfly);
+  const wings = parts.filter(part => part.apply === butterflyWing);
   expect(bodies).toHaveLength(3);
   expect(wings).toHaveLength(12);
 

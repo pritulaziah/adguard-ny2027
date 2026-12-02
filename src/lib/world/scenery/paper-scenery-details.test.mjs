@@ -5,6 +5,7 @@ import { PaperAssets } from '../paper/paper-assets.ts';
 import { createScalarUniform } from '../paper/paper-materials.ts';
 import { stopX, STORY_END } from '../route/route.ts';
 import { SEASON_BORDERS } from '../route/seasons.ts';
+import { butterfly } from './summer/butterfly-motion.ts';
 
 test('perched birds keep two small feet attached while reacting', async () => {
   const set = await createPaperScenery(new PaperAssets(), createScalarUniform(0));
@@ -88,7 +89,7 @@ test('summer butterflies stay left of the beehive and its bees', async () => {
   const set = await createPaperScenery(new PaperAssets(), createScalarUniform(0));
   const hive = set.scene.group.getObjectByName('paper-beehive');
   if (!hive) throw new Error('the beehive is missing');
-  const butterflies = set.scene.parts.filter(part => part.kind === 'butterfly');
+  const butterflies = set.scene.parts.filter(part => part.apply === butterfly);
   expect(butterflies).toHaveLength(3);
   for (const butterfly of butterflies) {
     // The bees hover at the hive, so the butterflies must keep clear of it.

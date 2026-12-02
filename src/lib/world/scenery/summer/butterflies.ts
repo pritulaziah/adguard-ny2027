@@ -1,5 +1,6 @@
 import { stopX } from '../../route/route';
 import type { SceneryContext } from '../../scene-context';
+import { butterfly, butterflyWing } from './butterfly-motion';
 import { shapeFrom } from '../../paper/paper-geometry';
 
 const FOREWING = shapeFrom(s => {
@@ -80,10 +81,10 @@ export function addSummerButterflies(ctx: SceneryContext): void {
           undefined,
           0.01,
         );
-        ctx.animate(wing.group, 'butterfly-wing');
+        ctx.animate(wing.group, butterflyWing);
       }
     }
 
-    ctx.animate(insect.group, 'butterfly');
+    ctx.animate(insect.group, butterfly);
   }
 }

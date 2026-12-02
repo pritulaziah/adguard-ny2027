@@ -1,5 +1,5 @@
 import type { SceneryContext } from '../../scene-context';
-import type { CloudDriftParameters } from './cloud-motion';
+import { cloudDrift, type CloudDriftParameters } from './cloud-motion';
 
 /** Reuse one existing cloud to pass in front of a sun or moon. */
 export interface CloudPass {
@@ -54,7 +54,7 @@ function addCloud(
     cloud.group.userData.cloudDrift = drift;
     // The far sky remains visible beyond the normal figure cull range.
     cloud.group.userData.motionSpan = 40;
-    ctx.animate(cloud.group, 'cloud-drift');
+    ctx.animate(cloud.group, cloudDrift);
   }
 }
 

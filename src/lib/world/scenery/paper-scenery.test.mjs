@@ -2,6 +2,7 @@ import { expect, test } from 'vitest';
 import * as THREE from 'three';
 import { createPaperScenery } from './index.ts';
 import { PaperAssets } from '../paper/paper-assets.ts';
+import { still } from '../part-motion.ts';
 import { createScalarUniform } from '../paper/paper-materials.ts';
 import { STORY_END, stopX } from '../route/route.ts';
 import { CameraRig } from '../year/camera/camera.ts';
@@ -13,15 +14,15 @@ test('every scenery object has its own mesh and keeps colors', async () => {
   // Shape templates are keyed by depth, not by size. A size-keyed cache grows to hundreds.
   expect(assets.templateCount).toBeLessThan(100);
   expect(set.scene.parts.length).toBeGreaterThan(30);
-  for (const part of set.scene.parts) expect(typeof part.apply, part.kind).toBe('function');
+  for (const part of set.scene.parts) expect(typeof part.apply, part.mesh.name).toBe('function');
 
   // Anchors that never move stay out of the frame loop.
   expect(set.scene.animated.length).toBeGreaterThan(20);
   expect(set.scene.animated.length).toBeLessThan(set.scene.parts.length);
-  expect(set.scene.animated.some(part => part.kind === 'still')).toBe(false);
+  expect(set.scene.animated.some(part => part.apply === still)).toBe(false);
 
   for (const part of set.scene.animated) {
-    expect(Number.isFinite(part.worldX), part.kind).toBe(true);
+    expect(Number.isFinite(part.worldX), part.mesh.name).toBe(true);
     expect(part.worldX).toBeGreaterThan(-20);
     expect(part.worldX).toBeLessThan(120);
   }
@@ -104,7 +105,7 @@ test('every animated part can run its motion', async () => {
           reduced: false,
           distance: part.worldX,
         }),
-      part.kind,
+      part.mesh.name,
     ).not.toThrow();
   }
 }, 60000);

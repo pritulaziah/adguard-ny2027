@@ -8,6 +8,7 @@ import { Deer } from './figures/deer.ts';
 import { Bunny } from './figures/bunny.ts';
 import { Snowman } from './figures/snowman.ts';
 import { Bird } from './figures/bird.ts';
+import { still } from '../part-motion.ts';
 import { PaperAssets } from '../paper/paper-assets.ts';
 import { PaperDetail } from '../paper/paper-detail.ts';
 
@@ -31,7 +32,6 @@ function partFor(apply) {
     scale: mesh.scale.clone(),
     phase: 0,
     worldX: 1,
-    kind: 'still',
     startedAt: 0,
     apply,
   };
@@ -90,7 +90,7 @@ test('the figures bind gestures to their existing paper parts', () => {
   const ctx = {
     assets,
     detail: (name, x, z, scale) => new PaperDetail(assets, root, name, x, 0, z, scale),
-    animate: (mesh, kind) => parts.push({ name: mesh.name, kind }),
+    animate: (mesh, apply) => parts.push({ name: mesh.name, apply }),
   };
   try {
     new Deer(ctx, 0);
@@ -98,14 +98,14 @@ test('the figures bind gestures to their existing paper parts', () => {
     new Snowman(ctx, 0);
     new Bird(ctx, 0);
     expect(parts).toEqual([
-      { name: 'deer-head', kind: 'deer-bow' },
-      { name: 'deer-ear', kind: 'deer-flick' },
-      { name: 'bunny-head', kind: 'still' },
-      { name: 'bunny-right-ear', kind: 'bunny-fold' },
-      { name: 'paper-snowman-arm', kind: 'snowman-wave' },
-      { name: 'bird', kind: 'still' },
-      { name: 'bird-head', kind: 'bird-peck' },
-      { name: 'bird-wing', kind: 'bird-lift' },
+      { name: 'deer-head', apply: deerBow },
+      { name: 'deer-ear', apply: deerFlick },
+      { name: 'bunny-head', apply: still },
+      { name: 'bunny-right-ear', apply: bunnyFold },
+      { name: 'paper-snowman-arm', apply: snowmanWave },
+      { name: 'bird', apply: still },
+      { name: 'bird-head', apply: birdPeck },
+      { name: 'bird-wing', apply: birdLift },
     ]);
   } finally {
     assets.dispose();

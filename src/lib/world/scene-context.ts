@@ -3,7 +3,7 @@ import type { Interaction } from '../content/i18n';
 import type { PaperAssets } from './paper/paper-assets';
 import type { PaperDetail } from './paper/paper-detail';
 import type { ScalarUniform } from './paper/paper-materials';
-import type { PartKind } from './part-motion';
+import type { PartMotion } from './part-motion';
 
 /** Builders receive these helpers, so an object module owns no scene plumbing. */
 export interface BuilderContext {
@@ -11,7 +11,7 @@ export interface BuilderContext {
   assets: PaperAssets;
   detail: (name: string, x: number, z?: number, scale?: number, y?: number) => PaperDetail;
   place: (name: string, x: number, z?: number, scale?: number, y?: number) => THREE.Group;
-  animate: (mesh: THREE.Object3D, kind: PartKind, key?: Interaction, sparkLift?: number) => void;
+  animate: (mesh: THREE.Object3D, apply: PartMotion, key?: Interaction, sparkLift?: number) => void;
 }
 
 /** The scenery context adds the root group and the camera uniform. */

@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { addDistantBirds } from './distant-birds.ts';
 import { PaperAssets } from '../../paper/paper-assets.ts';
-import { motionFor } from '../../part-motion.ts';
 
 /**
  * Builds the distant bird seasons on a plain group and records their parts, so
@@ -25,17 +24,16 @@ export function buildDistantBirds() {
       root.add(group);
       return group;
     },
-    animate: (mesh, kind) => {
+    animate: (mesh, apply) => {
       parts.push({
         mesh,
-        kind,
         position: mesh.position.clone(),
         rotation: mesh.rotation.clone(),
         scale: mesh.scale.clone(),
         phase: parts.length * 0.73,
         worldX: mesh.position.x,
         span: mesh.userData.motionSpan,
-        apply: motionFor(kind),
+        apply,
       });
     },
   });

@@ -1,5 +1,6 @@
 import type { AnimalBuilderContext } from '../shared';
 import { PaperAnimal } from '../paper-animal';
+import { snowmanWave } from '../motions/snowman-motion';
 import { BLUSH, INK, SNOW } from '../../paper/paper-colors';
 
 /** Plump grounded winter snowman with felt hat, holly sprig, scarf, and waving arm. */
@@ -165,6 +166,6 @@ export class Snowman extends PaperAnimal {
       undefined,
       0.032,
     );
-    this.animate(arm, 'snowman-wave', this.key, 0.62);
+    this.animate(arm, snowmanWave, this.key, 0.62);
   }
 }

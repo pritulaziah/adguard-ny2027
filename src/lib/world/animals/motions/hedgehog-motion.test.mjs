@@ -13,15 +13,15 @@ test('the hedgehog shuffles a short distance beside the fixed stump and stays on
     {
       assets,
       detail: name => new PaperDetail(assets, root, name, 0, 0, 0),
-      animate: (mesh, kind) => {
+      animate: (mesh, apply) => {
         part = {
           mesh,
-          kind,
           position: mesh.position.clone(),
           rotation: mesh.rotation.clone(),
           scale: mesh.scale.clone(),
           phase: 0,
           startedAt: 0,
+          apply,
         };
       },
     },
@@ -32,7 +32,7 @@ test('the hedgehog shuffles a short distance beside the fixed stump and stays on
   const ground = new THREE.Box3().setFromObject(part.mesh).min.y;
   const stumpRest = new THREE.Box3().setFromObject(stump);
   try {
-    expect(part.kind).toBe('hedgehog-step');
+    expect(part.apply).toBe(hedgehogStep);
     for (let time = 0; time <= 8; time += 0.1) {
       hedgehogStep(part, { time, delta: 0.1, distance: 0, reduced: false });
       root.updateMatrixWorld(true);

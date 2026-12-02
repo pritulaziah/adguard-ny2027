@@ -3,7 +3,7 @@ import type { Interaction } from '../../content/i18n';
 import type { PaperDetail } from '../paper/paper-detail';
 import { shapeFrom } from '../paper/paper-geometry';
 import type { PaperNode, ShapeScale } from '../paper/paper-node';
-import type { PartKind } from '../part-motion';
+import type { PartMotion } from '../part-motion';
 import { addGroundShadow, addSparkleEye, addStaticSparkleEye, type AnimalBuilderContext } from './shared';
 
 /**
@@ -78,10 +78,10 @@ export abstract class PaperAnimal {
   /** Binds a motion to one part of this figure, keyed by the figure by default. */
   protected animate(
     part: PaperDetail,
-    kind: PartKind,
+    apply: PartMotion,
     key: Interaction | undefined = this.key,
     sparkLift?: number,
   ): void {
-    this.ctx.animate(part.group, kind, key, sparkLift);
+    this.ctx.animate(part.group, apply, key, sparkLift);
   }
 }

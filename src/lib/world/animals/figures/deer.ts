@@ -1,5 +1,6 @@
 import type { AnimalBuilderContext } from '../shared';
 import { PaperAnimal } from '../paper-animal';
+import { deerBow, deerFlick } from '../motions/deer-motion';
 import { BLUSH, CREAM } from '../../paper/paper-colors';
 
 /** Graceful winter fawn in 3/4 side profile with branched antlers. */
@@ -151,7 +152,7 @@ export class Deer extends PaperAnimal {
       0.01,
     );
 
-    this.animate(head, 'deer-bow', 'deer', 0.62);
-    this.animate(ear, 'deer-flick', 'deer');
+    this.animate(head, deerBow, 'deer', 0.62);
+    this.animate(ear, deerFlick, 'deer');
   }
 }

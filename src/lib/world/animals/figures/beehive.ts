@@ -1,5 +1,7 @@
 import type { AnimalBuilderContext } from '../shared';
 import { PaperAnimal } from '../paper-animal';
+import { beeOrbit } from '../motions/beehive-motion';
+import { still } from '../../part-motion';
 import type { PaperNode } from '../../paper/paper-node';
 
 function paintBee(bee: PaperNode): void {
@@ -116,8 +118,8 @@ export class Beehive extends PaperAnimal {
     rightBee.group.userData.beeSide = 1;
     paintBee(rightBee);
 
-    this.animate(roof, 'still', 'beehive', 0.42);
-    this.animate(leftBee, 'bee-orbit', 'beehive');
-    this.animate(rightBee, 'bee-orbit', 'beehive');
+    this.animate(roof, still, 'beehive', 0.42);
+    this.animate(leftBee, beeOrbit, 'beehive');
+    this.animate(rightBee, beeOrbit, 'beehive');
   }
 }

@@ -1,5 +1,7 @@
 import type { AnimalBuilderContext } from '../shared';
 import { PaperAnimal } from '../paper-animal';
+import { birdLift, birdPeck } from '../motions/bird-motion';
+import { still } from '../../part-motion';
 import { CREAM } from '../../paper/paper-colors';
 
 /** A robin on a flowering branch, clear of the story text. */
@@ -128,8 +130,8 @@ export class Bird extends PaperAnimal {
       undefined,
       0.016,
     );
-    this.animate(bird, 'still', 'bird', 0.35);
-    this.animate(head, 'bird-peck', 'bird');
-    this.animate(wing, 'bird-lift', 'bird');
+    this.animate(bird, still, 'bird', 0.35);
+    this.animate(head, birdPeck, 'bird');
+    this.animate(wing, birdLift, 'bird');
   }
 }

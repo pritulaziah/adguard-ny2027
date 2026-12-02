@@ -186,15 +186,15 @@ function buildFigure(Animal) {
     {
       assets,
       detail: () => detail,
-      animate: (mesh, kind) => {
+      animate: (mesh, apply) => {
         parts.push({
           mesh,
-          kind,
           position: mesh.position.clone(),
           rotation: mesh.rotation.clone(),
           scale: mesh.scale.clone(),
           phase: 0,
           startedAt: 0,
+          apply,
         });
       },
     },
@@ -219,11 +219,11 @@ test.each([
 });
 
 test.each([
-  [Cow, cowHead, 'cow-head'],
-  [Cat, catHead, 'cat-head'],
-])('%s keeps its moving head attached to the body', (Animal, apply, kind) => {
+  [Cow, cowHead],
+  [Cat, catHead],
+])('%s keeps its moving head attached to the body', (Animal, apply) => {
   const { root, parts } = buildFigure(Animal);
-  const head = parts.find(part => part.kind === kind);
+  const head = parts.find(part => part.apply === apply);
   const bodyMesh = root.children[0].children.find(child => child instanceof THREE.Mesh);
   const headMesh = head.mesh.children.find(child => child instanceof THREE.Mesh);
   const vertices = headMesh.geometry.attributes.position;

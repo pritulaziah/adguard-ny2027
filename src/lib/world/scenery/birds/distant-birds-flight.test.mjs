@@ -5,7 +5,7 @@ import { Wingbeat } from '../../birds/wingbeat.ts';
 import { createPaperScenery } from '../index.ts';
 import { PaperAssets } from '../../paper/paper-assets.ts';
 import { createScalarUniform } from '../../paper/paper-materials.ts';
-import { PART_KINDS } from '../../part-motion.ts';
+import { distantBirds } from '../../birds/distant-birds.ts';
 import { stopX } from '../../route/route.ts';
 import { PartFrames } from '../../year/part-frames.ts';
 
@@ -100,13 +100,10 @@ test('idle wing motion glides most of each cycle while scroll surge drives activ
 });
 
 test('light gulls are replaced by seasonal birds in the full scenery', async () => {
-  expect(PART_KINDS).not.toContain('gull');
-  expect(PART_KINDS).toContain('distant-birds');
-
   const set = await createPaperScenery(new PaperAssets(), createScalarUniform(0));
   expect(set.scene.group.getObjectByName('gull-wing-left')).toBeUndefined();
   expect(set.scene.group.getObjectByName('gull-wing-right')).toBeUndefined();
-  expect(set.scene.animated.filter(part => part.kind === 'distant-birds')).toHaveLength(5);
+  expect(set.scene.animated.filter(part => part.apply === distantBirds)).toHaveLength(5);
   expect(set.birds).toHaveLength(5);
 }, 60000);
 

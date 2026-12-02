@@ -1,6 +1,7 @@
 import type { PaperDetail } from '../../paper/paper-detail';
 import type { AnimalBuilderContext } from '../shared';
 import { PaperAnimal } from '../paper-animal';
+import { cowEar, cowHead, cowTail } from '../motions/cow-motion';
 import { BLUSH, INK } from '../../paper/paper-colors';
 
 /** Spotted paper dairy cow standing in the summer meadow with a brass bell and twitching ear. */
@@ -12,7 +13,7 @@ export class Cow extends PaperAnimal {
   protected paint(): void {
     this.shadow(1.32, 0.24, '#9a8e5f');
     const head = this.head();
-    this.animate(head, 'cow-head', 'cow', 0.5);
+    this.animate(head, cowHead, 'cow', 0.5);
     this.tail();
     this.legs();
     this.torso();
@@ -40,7 +41,7 @@ export class Cow extends PaperAnimal {
       0.024,
     );
     tail.oval(0.12, 0.16, '#654d3c', -0.16, -0.38, 0.015, undefined, 0.022);
-    this.animate(tail, 'cow-tail', 'cow');
+    this.animate(tail, cowTail, 'cow');
   }
 
   /** Back legs and front legs with dark hooves. */
@@ -194,7 +195,7 @@ export class Cow extends PaperAnimal {
     const rightEar = head.part('cow-right-ear', 0.19, 0.11, -0.015, 1, [0, 0, -0.18]);
     rightEar.shape(earShape, '#ede4d3', 0, 0, 0, undefined, 0.024);
     rightEar.oval(0.15, 0.065, '#e8b5aa', 0.13, -0.01, 0.022, undefined, 0.012);
-    this.animate(rightEar, 'cow-ear', 'cow');
+    this.animate(rightEar, cowEar, 'cow');
   }
 
   /** Soft pink snout, nostrils, blush, gentle smile, and sparkle eyes. */
