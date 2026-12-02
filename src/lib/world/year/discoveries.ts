@@ -1,4 +1,4 @@
-import type { Interaction } from '../../../content/i18n';
+import type { Interaction } from '../../content/i18n';
 
 /** The figures a reader has opened along the route, each counted once. */
 export class Discoveries {

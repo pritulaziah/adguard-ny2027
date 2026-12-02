@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { lanternMaterials } from '../../paper/paper-materials';
+import { MeshBasicNodeMaterial } from 'three/webgpu';
+import { clamp, color, float, length, mix, pow, uniform, uv, vec2, vec3 } from 'three/tsl';
 import { SEASON_BORDERS } from '../../route/seasons';
 import type { PaperCanvas, PaperSurface } from '../../scene-context';
 import { addTransferLantern, type TransferVariant } from './transfer-lantern';
@@ -32,6 +33,32 @@ function glowQuad(width: number, height: number, x: number, y: number, z: number
   const geometry = new THREE.PlaneGeometry(width, height);
   geometry.applyMatrix4(new THREE.Matrix4().makeRotationX(tilt).setPosition(x, y, z));
   return geometry;
+}
+
+interface LanternMaterials {
+  body: MeshBasicNodeMaterial;
+  glow: MeshBasicNodeMaterial;
+  lit: { value: number };
+}
+
+/** The body and the additive halo of a lantern, keyed to one `lit` uniform. */
+function lanternMaterials(): LanternMaterials {
+  const lit = uniform(0);
+
+  const body = new MeshBasicNodeMaterial({ side: THREE.DoubleSide, toneMapped: false });
+  body.colorNode = mix(color('#cf9c79'), color('#ffe3a1'), lit);
+
+  const glow = new MeshBasicNodeMaterial({
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+    toneMapped: false,
+  });
+  const falloff = pow(clamp(float(1).sub(length(uv().sub(vec2(0.5, 0.5))).mul(1.8)), 0, 1), 2.2);
+  glow.colorNode = vec3(1, 0.78, 0.44).mul(falloff).mul(lit);
+
+  return { body, glow, lit };
 }
 
 /**

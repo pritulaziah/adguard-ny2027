@@ -4,7 +4,7 @@ import { YearWorld } from '../YearWorld';
 import type { JourneyStore } from '../journey-state';
 import { BASE_FOV } from './camera/camera';
 import { clampDelta } from './frame-delta';
-import { OverlayState } from './overlay-state';
+import type { OverlayState } from './overlay-state';
 import { StageViewport } from './stage-viewport';
 
 export interface StageRuntimeOptions {
@@ -13,6 +13,8 @@ export interface StageRuntimeOptions {
   /** The DOM layer that receives the CSS3D story cards and sparks. */
   layer: HTMLDivElement;
   journey: JourneyStore;
+  /** Owned by the shell, which also pauses the frame loop for it. */
+  overlay: OverlayState;
   onerror: (kind: 'loadError' | 'webglError') => void;
 }
 
@@ -26,7 +28,7 @@ export interface StageRuntime {
  * only mounts and destroys this runtime, so one module owns the whole runtime
  * lifecycle.
  */
-export function createStageRuntime({ host, layer, journey, onerror }: StageRuntimeOptions): StageRuntime {
+export function createStageRuntime({ host, layer, journey, overlay, onerror }: StageRuntimeOptions): StageRuntime {
   const params = new URLSearchParams(window.location.search);
   const canvas = document.createElement('canvas');
   canvas.style.display = 'block';
@@ -88,9 +90,8 @@ export function createStageRuntime({ host, layer, journey, onerror }: StageRunti
     viewport.sample(elapsed);
   };
 
-  // A dialog pauses the loop, so the closed world costs nothing. The overlay
-  // state owns both store subscriptions, and the world reads the same object.
-  const overlay = new OverlayState();
+  // A dialog pauses the loop, so the closed world costs nothing. The shell owns
+  // both store subscriptions, and the world reads the same object.
   const syncBlocked = (): void => {
     if (overlay.open === blocked) return;
     blocked = overlay.open;
@@ -176,7 +177,6 @@ export function createStageRuntime({ host, layer, journey, onerror }: StageRunti
       viewport.disconnect();
       world?.stop();
       world = null;
-      overlay.destroy();
       renderer.dispose();
       canvas.remove();
     },

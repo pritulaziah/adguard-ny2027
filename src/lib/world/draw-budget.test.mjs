@@ -5,11 +5,12 @@ import { createScalarUniform } from './paper/paper-materials.ts';
 import { seeded } from './random.ts';
 import { STORY_END, STOP_COUNT, TRACK_LENGTH, stopX } from './route/route.ts';
 import { SEASON_BORDERS } from './route/seasons.ts';
+import { createFloor } from './scenery/ground/floor.ts';
 import { createPaperScenery } from './scenery/index.ts';
+import { createSkyWall } from './scenery/sky/sky-wall.ts';
 import { SeasonalFleet } from './vehicles/index.ts';
 import { CameraRig } from './year/camera/camera.ts';
 import { FinaleFireworks } from './year/finale/fireworks.ts';
-import { createWalls } from './year/story/walls.ts';
 import { SEASONS, WeatherLayer, seasonBands } from './year/weather/index.ts';
 
 /**
@@ -84,7 +85,8 @@ function buildWorld() {
   const assets = new PaperAssets();
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 100);
-  createWalls(assets, scene, createScalarUniform(0));
+  createSkyWall(assets, scene, createScalarUniform(0));
+  createFloor(assets, scene);
   const paper = createPaperScenery(assets, createScalarUniform(0));
   scene.add(paper.scene.group);
   const weather = new WeatherLayer(scene, false, seeded(WEATHER_SEED));

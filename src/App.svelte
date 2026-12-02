@@ -1,13 +1,18 @@
 <script lang="ts">
-  import type { Component } from 'svelte';
+  import { onDestroy, type Component } from 'svelte';
   import Stage from './lib/world/Stage.svelte';
   import { createJourneyState } from './lib/world/journey-state';
+  import { OverlayState } from './lib/world/year/overlay-state';
   import { language, copy, setLanguage } from './lib/content/i18n';
   import { openStoryId } from './lib/content/story-modal';
   import ObjectFact from './lib/ui/ObjectFact.svelte';
   import JourneyControls from './lib/ui/JourneyControls.svelte';
 
   const journey = createJourneyState();
+  // The shell owns the overlay state: the stage runtime pauses the frame loop
+  // for it, and the shell disposes it.
+  const overlay = new OverlayState();
+  onDestroy(() => overlay.destroy());
   let contentLayer = $state<HTMLDivElement>();
   let error = $state<'loadError' | 'webglError' | ''>('');
 
@@ -40,6 +45,7 @@
   <div bind:this={contentLayer} class="world-content"></div>
   <Stage
     {journey}
+    {overlay}
     layer={contentLayer as HTMLDivElement}
     onerror={kind => {
       error = kind;
