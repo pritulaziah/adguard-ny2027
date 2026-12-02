@@ -17,7 +17,8 @@ interface ExhaustPuff {
 }
 
 /**
- * Five paper puffs leave the rear of the van and fade over less than a second.
+ * Five paper puffs leave the rear of the van as it moves forward.
+ * Each puff fades over less than a second.
  * One instanced mesh keeps them in one draw call.
  */
 export class VanExhaust {
@@ -57,7 +58,8 @@ export class VanExhaust {
     let changed = false;
     for (let index = 0; index < this.puffs.length; index++) {
       const entry = this.puffs[index];
-      entry.age = Math.min(entry.age + delta, LIFETIME);
+      // Reverse travel clears the trail before the van can drive through it.
+      entry.age = speed < 0 ? LIFETIME : Math.min(entry.age + delta, LIFETIME);
       const progress = entry.age / LIFETIME;
       const live = !reduced && progress < 1;
       if (live) {
@@ -82,7 +84,7 @@ export class VanExhaust {
     this.mesh.count = alive > 0 ? CAPACITY : 0;
     if (changed) this.mesh.instanceMatrix.needsUpdate = true;
 
-    if (reduced || Math.abs(speed) < 0.6) {
+    if (reduced || speed < 0.6) {
       this.untilNextPuff = 0;
       return;
     }

@@ -103,3 +103,45 @@ test('the exhaust draws its puffs in one instanced mesh', () => {
   expect(scene.getObjectByName('paper-van-exhaust')).toBeUndefined();
   assets.dispose();
 });
+
+test.each([-2, -0.01])('reverse speed %s clears forward puffs without leaving any to return', speed => {
+  const assets = new PaperAssets();
+  const scene = new THREE.Scene();
+  const exhaust = new VanExhaust(assets, scene);
+  const mesh = scene.getObjectByName('paper-van-exhaust');
+  exhaust.update(10, 2, 0.2, false);
+  exhaust.update(10, 2, 0.016, false);
+  expect(mesh.visible).toBe(true);
+
+  exhaust.update(9.9, speed, 0.016, false);
+  expect(mesh.visible).toBe(false);
+  expect(mesh.count).toBe(0);
+  const matrix = new THREE.Matrix4();
+  for (let index = 0; index < mesh.instanceMatrix.count; index++) {
+    mesh.getMatrixAt(index, matrix);
+    expect(matrix.elements[0]).toBe(0);
+  }
+
+  exhaust.update(9.9, 0, 0.016, false);
+  expect(mesh.visible).toBe(false);
+  exhaust.update(9.9, 2, 0.016, false);
+  expect(mesh.visible).toBe(false);
+  exhaust.update(10, 2, 0.016, false);
+  expect(mesh.visible).toBe(true);
+  exhaust.destroy();
+  assets.dispose();
+});
+
+test('a reversing van emits no puffs', () => {
+  const assets = new PaperAssets();
+  const scene = new THREE.Scene();
+  const exhaust = new VanExhaust(assets, scene);
+  const mesh = scene.getObjectByName('paper-van-exhaust');
+  for (let frame = 0; frame < 120; frame++) {
+    exhaust.update(10 - frame / 30, -2, 1 / 60, false);
+    expect(mesh.visible).toBe(false);
+    expect(mesh.count).toBe(0);
+  }
+  exhaust.destroy();
+  assets.dispose();
+});

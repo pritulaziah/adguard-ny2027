@@ -232,22 +232,6 @@ a:focus-visible {
   background: #fff4d66b;
   color: #fffdf1;
 }
-.masthead {
-  position: absolute;
-  z-index: 3;
-  inset: 0 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  padding: max(27px, env(safe-area-inset-top)) max(34px, env(safe-area-inset-right)) 27px
-    max(34px, env(safe-area-inset-left));
-  pointer-events: none;
-}
-.masthead-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
 .loading-state {
   position: absolute;
   inset: 0;
@@ -313,20 +297,8 @@ a:focus-visible {
     transform: scale(0.94);
   }
 }
-@media (max-width: 700px) {
-  .masthead {
-    padding: max(18px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) 18px
-      max(18px, env(safe-area-inset-left));
-  }
-}
-@media (max-height: 500px) {
-  .masthead {
-    padding: max(12px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) 12px
-      max(20px, env(safe-area-inset-left));
-  }
-}
 @media (max-width: 900px) {
-  /* Anchor a narrow card below the header. Bound the type at both ends, so
+  /* Anchor a narrow card at its top edge. Bound the type at both ends, so
      phones stay readable and a portrait tablet does not enlarge the copy. */
   .wall-copy,
   .wall-copy.is-finale,
@@ -349,7 +321,7 @@ a:focus-visible {
   .wall-copy.is-finale {
     top: max(20px, env(safe-area-inset-top));
     left: max(32px, env(safe-area-inset-left));
-    right: max(80px, env(safe-area-inset-right));
+    right: max(32px, env(safe-area-inset-right));
     width: auto;
     max-width: 760px;
     margin-inline: auto;

@@ -40,11 +40,11 @@ test('story text and controls keep a readable minimum on short screens', () => {
   expect(sheet).toMatch(/@media \(max-height: 600px\) and \(min-aspect-ratio: 1\/1\)/);
 });
 
-test('the landscape story leaves room for the help button and safe areas', () => {
+test('the landscape story keeps equal margins inside the safe areas', () => {
   const landscape =
     sheet.match(/@media \(max-height: 600px\) and \(min-aspect-ratio: 1\/1\) \{([\s\S]*?)\n\}/)?.[1] ?? '';
   const card = landscape.match(/\.wall-copy,\s*\.wall-copy\.is-finale \{([^}]*)\}/)?.[1] ?? '';
   expect(declaration(card, 'left')).toContain('safe-area-inset-left');
-  expect(declaration(card, 'right')).toContain('80px');
+  expect(declaration(card, 'right')).toBe(declaration(card, 'left').replace('left', 'right'));
   expect(declaration(card, 'right')).toContain('safe-area-inset-right');
 });

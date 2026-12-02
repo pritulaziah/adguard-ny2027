@@ -47,7 +47,7 @@ year without a long list of release notes.
 │   ├── styles/fonts.css        # @font-face rules for the bundled fonts
 │   └── lib/
 │       ├── content/            # English copy, story data, notes, shared Svelte stores
-│       ├── ui/                 # Svelte DOM components: story card, dialog, note, help
+│       ├── ui/                 # Svelte DOM components: story card, dialog, note
 │       └── world/              # Three.js paper world
 │           ├── Stage.svelte    # Mounts the stage runtime and destroys it
 │           ├── YearWorld.ts    # World orchestrator: build, tick, destroy

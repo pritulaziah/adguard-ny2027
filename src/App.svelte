@@ -6,7 +6,6 @@
   import { copy } from './lib/content/i18n';
   import { openStoryId } from './lib/content/story-modal';
   import ObjectFact from './lib/ui/ObjectFact.svelte';
-  import JourneyControls from './lib/ui/JourneyControls.svelte';
 
   const journey = createJourneyState();
   // The shell owns the overlay state: the stage runtime pauses the frame loop
@@ -50,12 +49,6 @@
       error = kind;
     }}
   />
-
-  <header class="masthead">
-    <div class="masthead-actions">
-      <JourneyControls ready={$journey.ready && !error} />
-    </div>
-  </header>
 
   {#if !$journey.ready && !error}
     <div class="loading-state" role="status">

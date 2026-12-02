@@ -20,7 +20,6 @@ export interface Copy {
   finalTitle: string;
   finalSummary: string;
   finalNote: string;
-  controls: { title: string; mouse: string; touch: string; keyboard: string; close: string };
   interactions: Record<Interaction, { label: string }>;
 }
 
@@ -42,13 +41,6 @@ export const copy: Copy = {
   finalTitle: 'Next stop —\na new year!',
   finalSummary: 'Thank you for being with us. Here’s to more good things and fewer distractions in 2027.',
   finalNote: 'Each character has a New Year promo code for you.',
-  controls: {
-    title: 'How to explore',
-    mouse: 'Scroll down to move forward. Scroll up to go back. A trackpad works too.',
-    touch: 'Swipe up or left to move forward. Swipe down or right to go back.',
-    keyboard: 'Hold → to move forward or ← to go back. Release to stop.',
-    close: 'Got it',
-  },
   interactions: {
     deer: { label: 'Say hello to the deer' },
     snowman: { label: 'Hear a fact about AdGuard for iOS' },
