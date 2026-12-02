@@ -31,7 +31,7 @@
   }
 
   function outside(event: PointerEvent): void {
-    if (event.target instanceof Element && !event.target.closest('.object-fact, [data-interaction], .language-switch'))
+    if (event.target instanceof Element && !event.target.closest('.object-fact, [data-interaction]'))
       objectFact.set(null);
   }
 </script>

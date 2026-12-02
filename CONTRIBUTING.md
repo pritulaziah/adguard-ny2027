@@ -83,8 +83,7 @@ of the change, not for a list of files.
 ## Code and copy
 
 - The code is TypeScript and Svelte 5. Follow the file that you edit.
-- Interface text and story copy exist in Russian and English. Update
-  both languages in the same change.
+- Interface text and story copy exist in English.
 - Keep product names as the product writes them, for example
   "AdGuard Home" and "Meta Quest Browser".
 - Do not add a dependency without a reason in the pull request.

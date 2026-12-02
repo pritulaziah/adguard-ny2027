@@ -16,9 +16,7 @@ year without a long list of release notes.
 - **Primary Dependencies**: Three.js 0.187 (`three/webgpu`, TSL),
   Vite 8.3.6, Vitest 5.1.2, Prettier 3.10.1 with
   `prettier-plugin-svelte`.
-- **Storage**: No backend and no database. The language choice persists
-  in `localStorage` under the key `adguard-ny27-language`. All other
-  state is in memory.
+- **Storage**: No backend and no database. All state is in memory.
 - **Testing**: Vitest 5 in the Node environment. Test files sit next to
   the code and use the `.test.mjs` extension by default.
 - **Target Platform**: Current Chrome, Edge, Firefox, and Safari. The
@@ -33,7 +31,7 @@ year without a long list of release notes.
 - **Constraints**: No server rendering and no SvelteKit. The Vite base
   is `./`, so the site works from a subpath. The WebGL2 fallback, reduced
   motion, keyboard access, and ARIA state must stay. Interface and story
-  copy exist in Russian and English.
+  copy exist in English.
 - **Scale/Scope**: One page, four seasons, a route of story stops, six
   stories, and one release dialog per story. The audience is public.
 
@@ -44,11 +42,11 @@ year without a long list of release notes.
 ├── index.html                  # Vite entry; mounts src/main.ts into #app
 ├── src/
 │   ├── main.ts                 # Mounts App and imports the global CSS
-│   ├── App.svelte              # Composition root: language, errors, Stage, overlays
+│   ├── App.svelte              # Composition root: errors, Stage, overlays
 │   ├── app.css                 # Global styles and stage/content z-index
-│   ├── styles/fonts.css        # @font-face rules for the bundled fonts, Cyrillic and Latin
+│   ├── styles/fonts.css        # @font-face rules for the bundled fonts
 │   └── lib/
-│       ├── content/            # RU/EN copy, story data, notes, shared Svelte stores
+│       ├── content/            # English copy, story data, notes, shared Svelte stores
 │       ├── ui/                 # Svelte DOM components: story card, dialog, note, help
 │       └── world/              # Three.js paper world
 │           ├── Stage.svelte    # Mounts the stage runtime and destroys it
@@ -107,8 +105,6 @@ year without a long list of release notes.
   inspector panel. Put the measured values in the pull request.
 - You MUST update the unit tests for changed behavior.
 - You MUST run all tests and make them pass.
-- You MUST update the Russian and English copy in the same change. A
-  copy change in one language alone is incomplete.
 - You MUST update `src/lib/world/route/route.test.mjs` when you change the
   route or the seasons.
 - You MUST keep every world object module at 300 lines or fewer. The
@@ -215,7 +211,7 @@ The layers, from the shell to the leaf:
 
 | Layer     | Responsibility                                             | Examples                                              |
 | --------- | ---------------------------------------------------------- | ----------------------------------------------------- |
-| App shell | Composition, language, loading and error state             | `src/App.svelte`, `src/main.ts`                       |
+| App shell | Composition, loading and error state                       | `src/App.svelte`, `src/main.ts`                       |
 | World     | Three.js scene, frame loop, camera, input, DOM story layer | `src/lib/world/Stage.svelte`, `YearWorld.ts`, `year/` |
 | UI        | Svelte DOM components for stories, dialogs, and notes      | `src/lib/ui/StoryModal.svelte`, `ObjectFact.svelte`   |
 | Content   | Copy, story data, typed interactions, shared Svelte stores | `src/lib/content/i18n.ts`, `articles.ts`              |
@@ -253,8 +249,7 @@ only pair in both directions. Do not add a second one.
 - **Camera field of view**: `BASE_FOV` in `year/camera/camera.ts` is the widest
   view. Pass it to the stage camera and keep the rig in the same range. Do
   not write 55 at a call site.
-- **Frame-loop DOM writes**: React to a language switch in the
-  `language.subscribe` callback, not by comparing a rendered label in the frame
+- **Frame-loop DOM writes**: Do not compare a rendered label in the frame
   loop: reading `button.title` for each mark costs one DOM read per mark per
   frame. Quantize a per-frame style value such as an opacity to 0.01, so a
   moving card writes about five times less at a step the reader cannot see.
@@ -464,9 +459,8 @@ only pair in both directions. Do not add a second one.
   Guard browser APIs, or stub them with `vi.stubGlobal` and restore them
   with `vi.unstubAllGlobals()`. Prefer the real Three.js code and mock only
   browser globals and input events.
-- **Data tests**: Check that both languages are complete. Check the
-  story list, the release links, the dialog copy, the figure notes, and
-  the promo codes.
+- **Data tests**: Check the story list, the release links, the dialog
+  copy, the figure notes, and the promo codes.
 - **Cover files**: `src/lib/content/articles.test.mjs` checks that every
   story cover path exists under `public/`.
 - **Budget tests**: Keep `module-size.test.mjs`, `src/lib/docs.test.mjs`,
@@ -478,9 +472,9 @@ only pair in both directions. Do not add a second one.
 - **Route and season tests**: Change `route/route.test.mjs` together with
   `route/route.ts` or `route/seasons.ts`.
 - **Visual checks**: For a visual or performance change, take screenshots
-  with Playwright at stops 0, 2, 4, 6, and the finale, in both languages,
-  with reduced motion, and on the `?webgl` fallback. Record the draw calls,
-  the triangle count, and the frame time next to the screenshots.
+  with Playwright at stops 0, 2, 4, 6, and the finale, with reduced motion,
+  and on the `?webgl` fallback. Record the draw calls, the triangle count,
+  and the frame time next to the screenshots.
 
 ### Dependency Management
 

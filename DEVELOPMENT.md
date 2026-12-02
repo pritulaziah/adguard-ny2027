@@ -70,7 +70,7 @@ WebGL2 fallback. `window.renderer` does not exist in a production build.
 
 | Path                      | Content                                                                                                                                         |
 | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/lib/content/`        | Stories, dialog copy, figure notes, UI strings, language store                                                                                  |
+| `src/lib/content/`        | Stories, dialog copy, figure notes, UI strings                                                                                                  |
 | `src/lib/ui/`             | Svelte components: wall story, story dialog, figure note                                                                                        |
 | `src/lib/world/`          | Three.js scene root: composition, world types, `journey-state.ts`                                                                               |
 | `src/lib/world/paper/`    | Paper engine: assets, sheet material, geometry, batching, shape tree                                                                            |
@@ -79,7 +79,7 @@ WebGL2 fallback. `window.renderer` does not exist in a production build.
 | `src/lib/world/scenery/`  | Route table in `route-layout.ts`, scene builder, and object builders: `ground/`, `trees/`, `sky/`, `birds/`, `stations/`, `mascots/`, `summer/` |
 | `src/lib/world/vehicles/` | Retro van, separate roof cargo builder, wheels, exhaust                                                                                         |
 | `src/lib/world/animals/`  | PaperAnimal base and gesture timing; `figures/` and `motions/`                                                                                  |
-| `src/App.svelte`          | Page frame, language switch, loading and error states                                                                                           |
+| `src/App.svelte`          | Page frame, loading and error states                                                                                                            |
 | `public/`                 | Fonts, logo, WebP story covers and screenshots                                                                                                  |
 | `docs/`                   | Art direction and other long-form reference for contributors                                                                                    |
 | `.github/workflows/`      | GitHub Actions: deploy and CI                                                                                                                   |
@@ -114,7 +114,7 @@ an object before you change it.
 | Story title, summary, station, cover, release link     | `src/lib/content/articles.ts`           |
 | Story dialog copy: lead, timeline, passages, afterword | `src/lib/content/story-deep-dive.ts`    |
 | Note for one figure                                    | `src/lib/content/figure-facts.ts`       |
-| Interface text and language labels                     | `src/lib/content/i18n.ts`               |
+| Interface text                                         | `src/lib/content/i18n.ts`               |
 | Welcome and finale copy                                | `src/lib/content/i18n.ts`               |
 | Route length and stop positions                        | `src/lib/world/route/route.ts`          |
 | Season borders and colour ramps                        | `src/lib/world/route/seasons.ts`        |

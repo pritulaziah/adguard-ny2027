@@ -1,6 +1,6 @@
 import { expect, test, vi } from 'vitest';
 import * as THREE from 'three';
-import { language, translations } from '../../content/i18n.ts';
+import { copy } from '../../content/i18n.ts';
 import { SPARK_SPAN, SparkLayer, sparkPoint, sparkSpan } from './sparks.ts';
 
 const HALF_VIEW_TAN = Math.tan(THREE.MathUtils.degToRad(55 / 2));
@@ -70,8 +70,7 @@ function stubDocument() {
   return { elements, writes };
 }
 
-test('a language switch rewrites the mark labels, and a still frame writes none', () => {
-  language.set('en');
+test('a mark takes its label once, and a still frame writes none', () => {
   const { elements, writes } = stubDocument();
   const camera = new THREE.PerspectiveCamera(55, 1.6, 0.1, 100);
   camera.updateMatrixWorld();
@@ -81,12 +80,8 @@ test('a language switch rewrites the mark labels, and a still frame writes none'
   layer.create(new Map([['deer', mesh]]), () => {});
   const button = elements[0];
 
-  expect(button.title).toBe(translations.en.interactions.deer.label);
-
-  writes.labels = 0;
-  language.set('ru');
-  expect(button.title).toBe(translations.ru.interactions.deer.label);
-  expect(button.attributes['aria-label']).toBe(translations.ru.interactions.deer.label);
+  expect(button.title).toBe(copy.interactions.deer.label);
+  expect(button.attributes['aria-label']).toBe(copy.interactions.deer.label);
   expect(writes.labels).toBe(1);
 
   // The frame loop compares visibility only, so a still frame never reads or
@@ -96,12 +91,10 @@ test('a language switch rewrites the mark labels, and a still frame writes none'
   expect(writes.labels).toBe(1);
 
   layer.destroy();
-  language.set('en');
   vi.unstubAllGlobals();
 });
 
 test('every mark shows the question glyph, a mascot mark too', () => {
-  language.set('en');
   const { elements } = stubDocument();
   const camera = new THREE.PerspectiveCamera(55, 1.6, 0.1, 100);
   camera.updateMatrixWorld();
@@ -126,12 +119,10 @@ test('every mark shows the question glyph, a mascot mark too', () => {
   }
 
   layer.destroy();
-  language.set('en');
   vi.unstubAllGlobals();
 });
 
 test('a mark takes its lift from the anchor, not from a part list', () => {
-  language.set('en');
   stubDocument();
   const camera = new THREE.PerspectiveCamera(55, 1.6, 0.1, 100);
   camera.updateMatrixWorld();
@@ -150,6 +141,5 @@ test('a mark takes its lift from the anchor, not from a part list', () => {
   const sprite = cssScene.children[0];
   expect(sprite.position.y).toBeCloseTo(sparkPoint(mesh, 2).y);
   layer.destroy();
-  language.set('en');
   vi.unstubAllGlobals();
 });

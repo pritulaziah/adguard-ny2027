@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { onDestroy, type Component } from 'svelte';
+  import { onDestroy, onMount, type Component } from 'svelte';
   import Stage from './lib/world/Stage.svelte';
   import { createJourneyState } from './lib/world/journey-state';
   import { OverlayState } from './lib/world/year/overlay-state';
-  import { language, copy, setLanguage } from './lib/content/i18n';
+  import { copy } from './lib/content/i18n';
   import { openStoryId } from './lib/content/story-modal';
   import ObjectFact from './lib/ui/ObjectFact.svelte';
   import JourneyControls from './lib/ui/JourneyControls.svelte';
@@ -26,10 +26,9 @@
     });
   });
 
-  $effect(() => {
-    document.documentElement.lang = $language;
-    document.title = $copy.title;
-    document.querySelector('meta[name="description"]')?.setAttribute('content', $copy.description);
+  onMount(() => {
+    document.title = copy.title;
+    document.querySelector('meta[name="description"]')?.setAttribute('content', copy.description);
   });
 </script>
 
@@ -40,7 +39,7 @@
   data-stop={$journey.stop}
   data-settled={$journey.cameraSettled}
   data-discoveries={$journey.discoveries}
-  aria-label={$copy.scene}
+  aria-label={copy.scene}
 >
   <div bind:this={contentLayer} class="world-content"></div>
   <Stage
@@ -55,27 +54,6 @@
   <header class="masthead">
     <div class="masthead-actions">
       <JourneyControls ready={$journey.ready && !error} />
-      <div class="language-switch" role="group" aria-label={$copy.language}>
-        <button
-          type="button"
-          lang="en"
-          aria-label="English"
-          aria-pressed={$language === 'en'}
-          onclick={() => setLanguage('en')}
-        >
-          EN
-        </button>
-        <span aria-hidden="true">/</span>
-        <button
-          type="button"
-          lang="ru"
-          aria-label="Русский"
-          aria-pressed={$language === 'ru'}
-          onclick={() => setLanguage('ru')}
-        >
-          RU
-        </button>
-      </div>
     </div>
   </header>
 
@@ -102,13 +80,13 @@
         </defs>
       </svg>
       <span class="loading-track"><i></i></span>
-      <p>{$copy.loading}</p>
+      <p>{copy.loading}</p>
     </div>
   {/if}
   {#if error}
     <div class="error-state" role="alert">
-      <p>{$copy[error]}</p>
-      <button type="button" onclick={() => window.location.reload()}>{$copy.retry}</button>
+      <p>{copy[error]}</p>
+      <button type="button" onclick={() => window.location.reload()}>{copy.retry}</button>
     </div>
   {/if}
 </main>

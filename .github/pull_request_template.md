@@ -20,7 +20,6 @@ the browser and the screen size.
 - [ ] `npm test` passes
 - [ ] `npm run check` passes
 - [ ] `npm run build` passes
-- [ ] Russian and English copy are both updated, when copy changed
 - [ ] Tests cover the new behavior, when behavior changed
 
 ## Notes

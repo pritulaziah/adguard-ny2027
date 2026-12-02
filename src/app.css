@@ -245,32 +245,6 @@ a:focus-visible {
   align-items: center;
   gap: 10px;
 }
-.language-switch {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  color: #fff4df80;
-  pointer-events: auto;
-}
-.language-switch button {
-  min-width: 44px;
-  min-height: 44px;
-  padding: 8px;
-  border: 0;
-  background: transparent;
-  color: #fff4dfa6;
-  font-size: 13px;
-  font-weight: 500;
-}
-.language-switch button[aria-pressed='true'] {
-  color: #fff6e4;
-  text-decoration: underline;
-  text-underline-offset: 6px;
-  text-decoration-thickness: 2px;
-}
-.language-switch button:hover {
-  color: #fff6e4;
-}
 .loading-state {
   position: absolute;
   inset: 0;

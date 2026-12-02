@@ -24,7 +24,6 @@ users and anyone who wants a quick tour of what the team shipped in
 2. Scroll or drag to move through the seasons.
 3. Open a story with its button. Click a glowing mark on a figure for a
    short note.
-4. Switch the language from the top corner.
 
 ## Features
 
@@ -39,7 +38,6 @@ users and anyone who wants a quick tour of what the team shipped in
 - A flock follows the van in both directions. Its bird species changes with
   the season while the flight continues.
 - Keyboard support: the arrow keys move between stops.
-- A language switch for the whole page.
 
 ## Documentation
 

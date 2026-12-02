@@ -35,8 +35,8 @@
   <button
     type="button"
     class="controls-help"
-    aria-label={$copy.controls.title}
-    title={$copy.controls.title}
+    aria-label={copy.controls.title}
+    title={copy.controls.title}
     aria-haspopup="dialog"
     onclick={open}
   >
@@ -52,22 +52,22 @@
   oncancel={close}
   onclick={backdrop}
 >
-  <h2 id="controls-title">{$copy.controls.title}</h2>
+  <h2 id="controls-title">{copy.controls.title}</h2>
   <ul>
     <li>
       <span aria-hidden="true">↕</span>
-      <p>{$copy.controls.mouse}</p>
+      <p>{copy.controls.mouse}</p>
     </li>
     <li>
       <span aria-hidden="true">☝</span>
-      <p>{$copy.controls.touch}</p>
+      <p>{copy.controls.touch}</p>
     </li>
     <li>
       <span aria-hidden="true">← →</span>
-      <p>{$copy.controls.keyboard}</p>
+      <p>{copy.controls.keyboard}</p>
     </li>
   </ul>
-  <button type="button" class="controls-close" onclick={close}>{$copy.controls.close}</button>
+  <button type="button" class="controls-close" onclick={close}>{copy.controls.close}</button>
 </dialog>
 
 <style>
