@@ -14,8 +14,8 @@ body:
       description: What did you do before the problem appeared?
       placeholder: |
         1. Open the page
-        2. Switch the language to Russian
-        3. Scroll to the Home stop
+        2. Scroll to the Home stop
+        3. Open the release dialog
     validations:
       required: true
   - type: textarea

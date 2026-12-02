@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { articlesByLanguage } from '../content/articles';
-  import { copy, language } from '../content/i18n';
+  import { articles } from '../content/articles';
+  import { copy } from '../content/i18n';
   import { objectFact } from '../content/object-fact';
   import { closeStory, openStoryId, storyChrome, storyNumber, storyProducts } from '../content/story-modal';
   import { deepDives } from '../content/story-deep-dive';
@@ -8,12 +8,10 @@
   let dialog = $state<HTMLDialogElement>();
   let body = $state<HTMLDivElement>();
 
-  let article = $derived(
-    $openStoryId ? articlesByLanguage[$language].find(item => item.id === $openStoryId) : undefined,
-  );
-  let position = $derived(article ? articlesByLanguage[$language].indexOf(article) + 1 : 0);
-  let story = $derived($openStoryId ? deepDives[$openStoryId][$language] : undefined);
-  let product = $derived($openStoryId ? storyProducts[$openStoryId][$language] : '');
+  let article = $derived($openStoryId ? articles.find(item => item.id === $openStoryId) : undefined);
+  let position = $derived(article ? articles.indexOf(article) + 1 : 0);
+  let story = $derived($openStoryId ? deepDives[$openStoryId] : undefined);
+  let product = $derived($openStoryId ? storyProducts[$openStoryId] : '');
 
   $effect(() => {
     if (!dialog) return;
@@ -48,8 +46,8 @@
 >
   {#if $openStoryId && article && story}
     <header class="story-toolbar">
-      <span>{$copy.story} {storyNumber(position)} · {product}</span>
-      <button class="story-close" type="button" aria-label={$storyChrome.close} onclick={closeStory}>
+      <span>{copy.story} {storyNumber(position)} · {product}</span>
+      <button class="story-close" type="button" aria-label={storyChrome.close} onclick={closeStory}>
         <span aria-hidden="true">×</span>
       </button>
     </header>
@@ -92,7 +90,7 @@
         <div class="story-reading afterword"><p>{story.afterword}</p></div>
         <footer class="story-footer">
           <a class="full-story" href={article.link} target="_blank" rel="noreferrer">
-            {$storyChrome.read} <span aria-hidden="true">↗</span>
+            {storyChrome.read} <span aria-hidden="true">↗</span>
           </a>
         </footer>
       </article>

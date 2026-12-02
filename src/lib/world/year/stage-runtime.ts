@@ -145,7 +145,7 @@ export function createStageRuntime({ host, layer, journey, overlay, onerror }: S
         try {
           const { Inspector } = await import('three/addons/inspector/Inspector.js');
           if (stopped) return;
-          // Keep the inspector away from the language switch at the top right.
+          // Keep the inspector away from the journey controls at the top right.
           const inspector = new Inspector();
           inspector.setHorizontalAlign('right').setVerticalAlign('bottom');
           renderer.inspector = inspector;

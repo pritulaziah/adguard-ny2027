@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { CSS3DSprite } from 'three/addons/renderers/CSS3DRenderer.js';
-import { get } from 'svelte/store';
-import { language, translations, type Interaction } from '../../content/i18n';
+import { copy, type Interaction } from '../../content/i18n';
 import { objectFact, type FactPosition } from '../../content/object-fact';
 
 interface Spark {
@@ -47,8 +46,6 @@ export class SparkLayer {
   private sparks: Spark[] = [];
   private fact: FactPosition | null = null;
   private projection = new THREE.Vector3();
-  private labels = translations[get(language)].interactions;
-  private unsubscribeLanguage: () => void;
   private unsubscribeFact: () => void;
   private viewWidth = 0;
   private viewHeight = 0;
@@ -61,12 +58,6 @@ export class SparkLayer {
     private readonly cssScene: THREE.Scene,
     private readonly camera: THREE.PerspectiveCamera,
   ) {
-    // A language switch is the only thing that rewrites a mark label, so it
-    // happens here; the frame loop then never reads the rendered button.
-    this.unsubscribeLanguage = language.subscribe(value => {
-      this.labels = translations[value].interactions;
-      this.applyLabels();
-    });
     this.unsubscribeFact = objectFact.subscribe(value => {
       this.fact = value;
     });
@@ -90,7 +81,7 @@ export class SparkLayer {
   }
 
   private spark(anchor: THREE.Object3D, key: Interaction, onclick: () => void, lift = 0.16): void {
-    const label = this.labels[key].label;
+    const label = copy.interactions[key].label;
     const button = document.createElement('button');
     button.className = 'object-spark';
     button.dataset.interaction = key;
@@ -110,15 +101,6 @@ export class SparkLayer {
     sprite.position.copy(world);
     this.cssScene.add(sprite);
     this.sparks.push({ key, object: sprite, button, anchor, position: world, expanded: false });
-  }
-
-  /** Rewrites every mark label from the current language. */
-  private applyLabels(): void {
-    for (const spark of this.sparks) {
-      const label = this.labels[spark.key].label;
-      spark.button.title = label;
-      spark.button.setAttribute('aria-label', label);
-    }
   }
 
   toggle(key: Interaction): void {
@@ -200,7 +182,6 @@ export class SparkLayer {
   destroy(): void {
     for (const spark of this.sparks) this.cssScene.remove(spark.object);
     this.sparks = [];
-    this.unsubscribeLanguage();
     this.unsubscribeFact();
   }
 }
