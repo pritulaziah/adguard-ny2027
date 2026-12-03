@@ -25,6 +25,10 @@ export class FinaleStage {
     this.fireworks = new FinaleFireworks(assets, scene, camera, reduced);
   }
 
+  resize(width: number, height: number): void {
+    this.fireworks.resize(width, height);
+  }
+
   /** Advances the handoff and returns the van offset for this frame. */
   update(delta: number, motion: JourneyMotion, cameraSettled: boolean, portrait: boolean): number {
     // Leave room for the entire van beyond the right edge.

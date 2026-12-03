@@ -25,7 +25,7 @@ function setup(reduced) {
   return { fireworks, camera };
 }
 
-test('fireworks begin after arrival, pause between volleys, and restart on return', () => {
+test('fireworks begin after arrival, continue through repeated volleys, and restart on return', () => {
   const { fireworks } = setup(false);
   const opacity = () => fireworks.group.children.map(mesh => mesh.material.opacity);
   fireworks.update(1, STORY_END - 1, true, false);
@@ -36,7 +36,7 @@ test('fireworks begin after arrival, pause between volleys, and restart on retur
   fireworks.update(0.4, STORY_END, true, false);
   expect(opacity()[0]).toBeGreaterThan(0);
   fireworks.update(4, STORY_END, true, false);
-  expect(opacity()).toEqual([0, 0, 0]);
+  expect(opacity().filter(value => value > 0.01).length).toBeGreaterThanOrEqual(2);
   fireworks.update(5.5, STORY_END, true, false);
   expect(opacity()[0]).toBeGreaterThan(0);
   fireworks.update(0.1, STORY_END - 2, false, false);
@@ -46,7 +46,7 @@ test('fireworks begin after arrival, pause between volleys, and restart on retur
   expect(opacity()[0]).toBeGreaterThan(0);
 });
 
-test('reduced motion keeps small still stars away from the greeting', () => {
+test('reduced motion keeps the paper salute still around the greeting', () => {
   const { fireworks, camera } = setup(true);
   fireworks.update(0.1, STORY_END, true, true);
   const before = fireworks.group.children.map(mesh => ({
@@ -58,9 +58,10 @@ test('reduced motion keeps small still stars away from the greeting', () => {
     fireworks.group.children.map(mesh => ({ position: mesh.position.toArray(), scale: mesh.scale.toArray() })),
   ).toEqual(before);
   for (const mesh of fireworks.group.children) {
-    expect(mesh.material.opacity).toBe(0.65);
+    expect(mesh.material.opacity).toBeGreaterThan(0.5);
     const projected = mesh.position.clone().project(camera);
     expect(Math.abs(projected.x)).toBeLessThan(0.9);
     expect(Math.abs(projected.y)).toBeLessThan(0.95);
+    expect(projected.y > 0.22 && projected.y < 0.79).toBe(false);
   }
 });

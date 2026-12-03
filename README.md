@@ -42,6 +42,8 @@ users and anyone who wants a quick tour of what the team shipped in
 - Keyboard support: the arrow keys move between stops.
 - A gift button at the bottom right skips to the New Year finale and its
   promo codes.
+- Colourful fireworks frame the final greeting with sparks that fly apart and fade.
+  Reduced motion keeps the three bursts still.
 
 ## Documentation
 

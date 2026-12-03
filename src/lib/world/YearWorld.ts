@@ -179,6 +179,7 @@ export class YearWorld {
   resize(width: number, height: number): void {
     this.rig.resize(width, height);
     this.weather.resize(width, height);
+    this.finale.resize(width, height);
     this.css.resize(width, height);
     this.sparks.resize(width, height);
     this.stories.resize(this.rig.portrait);

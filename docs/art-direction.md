@@ -76,6 +76,21 @@ Place the moving cloud in front of its sun or moon. Check the projected
 overlap in landscape and portrait views. With reduced motion, keep the
 cloud at its clear-sky rest position.
 
+**Finale fireworks**: Show spherical firework shells with a short rising comet,
+an ignition flash, an outer chrysanthemum ring, and an inner pistil ring. Give
+each burst one cohesive shell hue (gold, crimson, azure, emerald, or violet)
+paired with warm cream-white tips and a complementary inner core, and cycle the
+palette across waves so no burst reads as rainbow confetti. Trace continuous
+curved trails behind each ray as it slows, droops under gravity, and fades.
+Keep spark heads at least 2.5 CSS pixels wide before fading, with feathered
+edges and no hard rectangular cuts. Keep two or three bursts visible after the
+opening, with a new launch every 0.85 seconds. Frame the greeting from the
+sides on a wide screen. In portrait, place the side bursts between the greeting
+and the tree, with a small burst above. On a short landscape screen, keep the
+side bursts below the two-column greeting. Keep every text line clear. With
+reduced motion, hold the three blossomed shells still without launch trails. Do
+not use star shapes or decorative rings.
+
 ## Summer
 
 **Pollen**: Use two warm colours for the summer particles of one stratum.
