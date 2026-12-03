@@ -2,10 +2,26 @@ import * as THREE from 'three';
 import { TRACK_LENGTH } from '../../route/route';
 import { DISTANT_PEAKS_RAMP, FAR_RIDGE_RAMP, NEAR_RIDGE_RAMP, seasonCenter } from '../../route/seasons';
 import type { PaperSurface, Parallax } from '../../scene-context';
+import { FAR_RIDGE_Z, NEAR_RIDGE_Z, RIVER_FAR_RIDGE_X, RIVER_NEAR_RIDGE_X, riverYAtZ } from '../summer/river-curve';
+
+const NEAR_RIDGE_Y_BASE = 0.1;
+const FAR_RIDGE_Y_BASE = -0.08;
+// Keep each ridge valley floor slightly under the rising stream surface so water passes cleanly.
+const NEAR_VALLEY_WORLD_Y = riverYAtZ(NEAR_RIDGE_Z) - 0.04;
+const FAR_VALLEY_WORLD_Y = riverYAtZ(FAR_RIDGE_Z) - 0.04;
+
+/** Height of the near rolling hills, with a smooth valley opening for the summer river. */
+export function nearRidgeHeight(x: number): number {
+  const base = 0.62 + Math.sin(x * 0.32 + 1.8) * 0.2 + Math.cos(x * 0.73) * 0.1;
+  const valley = Math.exp(-Math.pow((x - RIVER_NEAR_RIDGE_X) / 2.2, 2));
+  return base * (1 - valley) + (NEAR_VALLEY_WORLD_Y - NEAR_RIDGE_Y_BASE) * valley;
+}
 
 /** Height of the far rolling hills. The ridge and its trees share this profile. */
 export function farRidgeHeight(x: number): number {
-  return 1.18 + Math.sin(x * 0.21 + 0.7) * 0.34 + Math.sin(x * 0.51) * 0.18;
+  const base = 1.18 + Math.sin(x * 0.21 + 0.7) * 0.34 + Math.sin(x * 0.51) * 0.18;
+  const valley = Math.exp(-Math.pow((x - RIVER_FAR_RIDGE_X) / 2.1, 2));
+  return base * (1 - valley) + (FAR_VALLEY_WORLD_Y - FAR_RIDGE_Y_BASE) * valley;
 }
 
 function buildRidge(
@@ -18,11 +34,13 @@ function buildRidge(
 ): void {
   const startX = -38;
   const endX = TRACK_LENGTH + 38;
-  const step = 1.4;
   const shape = new THREE.Shape();
   shape.moveTo(startX, -1.2);
-  for (let x = startX; x <= endX; x += step) {
+  let x = startX;
+  while (x < endX) {
     shape.lineTo(x, heights(x));
+    // Sample the summer valley more finely so the river pass stays smooth.
+    x += x >= 44 && x <= 62 ? 0.5 : 1.4;
   }
   shape.lineTo(endX, heights(endX));
   shape.lineTo(endX, -1.2);
@@ -60,7 +78,7 @@ export function addPanoramaRidges(ctx: PaperSurface & Parallax): void {
     ctx.group,
     'torn-paper-far-ridge',
     -5.2,
-    -0.08,
+    FAR_RIDGE_Y_BASE,
     ctx.assets.seasonal(FAR_RIDGE_RAMP, {
       grainStrength: 0.065,
       grainScale: 0.48,
@@ -75,13 +93,13 @@ export function addPanoramaRidges(ctx: PaperSurface & Parallax): void {
     ctx.group,
     'torn-paper-near-ridge',
     -3.1,
-    0.1,
+    NEAR_RIDGE_Y_BASE,
     ctx.assets.seasonal(NEAR_RIDGE_RAMP, {
       grainStrength: 0.075,
       grainScale: 0.54,
       cameraX: ctx.cameraX,
       colorSpread: 0.85,
     }),
-    x => 0.62 + Math.sin(x * 0.32 + 1.8) * 0.2 + Math.cos(x * 0.73) * 0.1,
+    nearRidgeHeight,
   );
 }

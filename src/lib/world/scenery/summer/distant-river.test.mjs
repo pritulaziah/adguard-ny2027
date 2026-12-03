@@ -4,9 +4,18 @@ import { PaperAssets } from '../../paper/paper-assets.ts';
 import { PaperDetail } from '../../paper/paper-detail.ts';
 import { stopX } from '../../route/route.ts';
 import { SEASON_BORDERS } from '../../route/seasons.ts';
+import { farRidgeHeight, nearRidgeHeight } from '../ground/ridges.ts';
 import { addDistantRiver } from './distant-river.ts';
+import {
+  FAR_RIDGE_Z,
+  NEAR_RIDGE_Z,
+  RIVER_FAR_RIDGE_X,
+  RIVER_NEAR_RIDGE_X,
+  riverYAtZ,
+  sampleRiver,
+} from './river-curve.ts';
 
-test('summer stream is one compact flat static paper mesh from the near ridge through the bridge', () => {
+test('summer river reaches behind the distant peaks with one bank detail and one TSL water ribbon', () => {
   const group = new THREE.Group();
   const details = [];
   const animate = vi.fn();
@@ -23,96 +32,69 @@ test('summer stream is one compact flat static paper mesh from the near ridge th
   });
   expect(details).toHaveLength(1);
   expect(animate).not.toHaveBeenCalled();
+
   const river = group.getObjectByName('summer-distant-river');
-  const geometry = details[0].buildGeometry();
-  river.add(new THREE.Mesh(geometry));
+  const water = group.getObjectByName('summer-river-water-mesh');
+  expect(water).toBeInstanceOf(THREE.Mesh);
+
+  const animatedUniforms = [];
+  water.material.colorNode.traverse(node => {
+    if (node.isUniformNode && typeof node.value === 'number') animatedUniforms.push(node);
+  });
+  expect(animatedUniforms, 'paper water layers stay still with either motion preference').toEqual([]);
+
+  const bankGeometry = details[0].buildGeometry();
+  const bankMesh = new THREE.Mesh(bankGeometry);
+  bankMesh.name = 'summer-distant-river-mesh';
+  river.add(bankMesh);
   group.updateMatrixWorld(true);
+
   const bounds = new THREE.Box3().setFromObject(river);
   expect(bounds.min.x).toBeGreaterThan(SEASON_BORDERS.summer);
   expect(bounds.max.x).toBeLessThan(SEASON_BORDERS.autumn);
   expect(bounds.min.x).toBeLessThan(stopX(4));
   expect(bounds.max.x).toBeGreaterThan(stopX(4));
-  expect(bounds.max.x - bounds.min.x).toBeLessThan(5);
-  // Tucks behind the near ridge front plane (z = -3.055) and reaches the foreground.
-  expect(bounds.min.z).toBeLessThan(-3.06);
+  // Far end tucks behind torn-paper-distant-peaks (z = -7.6); near end reaches foreground.
+  expect(bounds.min.z).toBeLessThan(-7.6);
   expect(bounds.max.z).toBeGreaterThan(2);
-  // Flat stream only: no raised extra hill mound behind the bridge.
-  expect(bounds.min.y).toBeGreaterThanOrEqual(0.26);
-  expect(bounds.max.y).toBeLessThan(0.3);
-  expect(geometry.getAttribute('color').count).toBe(geometry.getAttribute('position').count);
-  expect(river.children).toHaveLength(1);
-  geometry.dispose();
+  // Water stays flat through the meadow and rises gently to the horizon valley.
+  expect(bounds.max.y).toBeLessThan(0.85);
+
+  const waterBounds = new THREE.Box3().setFromObject(water);
+  expect(waterBounds.max.x - waterBounds.min.x).toBeLessThan(5);
+  expect(waterBounds.min.y).toBeGreaterThanOrEqual(0.28);
+  expect(waterBounds.min.z).toBeLessThan(-7.6);
+  expect(waterBounds.max.z).toBeGreaterThan(2);
+
+  const uv = water.geometry.getAttribute('uv');
+  expect(uv.count).toBe(water.geometry.getAttribute('position').count);
+  expect(uv.getY(0)).toBeCloseTo(0);
+  expect(uv.getY(uv.count - 1)).toBeCloseTo(1);
+  expect(bankGeometry.getAttribute('color').count).toBe(bankGeometry.getAttribute('position').count);
+
+  bankGeometry.dispose();
+  water.geometry.dispose();
+  water.material.dispose();
+  assets.dispose();
 });
 
-test('stream narrows and curves toward the near ridge with shrinking glints inside the water', () => {
-  const shapes = [];
-  const reflections = [];
-  addDistantRiver({
-    detail() {
-      return {
-        shape(shape, color, x, y, z, rotate) {
-          shapes.push({ shape, color, y, rotate });
-        },
-        oval(width, height, color, x, y, z, rotate) {
-          reflections.push({ width, height, x, y, z, rotate });
-        },
-      };
-    },
-  });
-  expect(shapes).toHaveLength(2);
-  const [bank, water] = shapes;
-  expect(water.y).toBeGreaterThan(bank.y);
-  expect(bank.rotate?.[0]).toBeCloseTo(-Math.PI / 2);
-  expect(water.rotate?.[0]).toBeCloseTo(-Math.PI / 2);
+test('summer river narrows smoothly toward the horizon and both ridges open a valley for it', () => {
+  const horizon = sampleRiver(0);
+  const farPass = sampleRiver(0.25);
+  const nearPass = sampleRiver(0.46);
+  const bridge = sampleRiver(0.78);
+  const foreground = sampleRiver(1);
 
-  const points = water.shape.getPoints(64);
-  function sectionAt(sy) {
-    const crossings = [];
-    for (let i = 1; i < points.length; i++) {
-      const a = points[i - 1];
-      const b = points[i];
-      if ((a.y <= sy && b.y > sy) || (b.y <= sy && a.y > sy)) {
-        crossings.push(a.x + ((sy - a.y) / (b.y - a.y)) * (b.x - a.x));
-      }
-    }
-    expect(crossings).toHaveLength(2);
-    const low = Math.min(...crossings);
-    const high = Math.max(...crossings);
-    return { width: high - low, center: (high + low) / 2 };
-  }
+  expect(foreground.halfWidth).toBeGreaterThan(bridge.halfWidth);
+  expect(bridge.halfWidth).toBeGreaterThan(nearPass.halfWidth * 1.4);
+  expect(nearPass.halfWidth).toBeGreaterThan(farPass.halfWidth * 1.4);
+  expect(farPass.halfWidth).toBeGreaterThan(horizon.halfWidth * 1.5);
 
-  const foreground = sectionAt(-1.5);
-  const bridge = sectionAt(0);
-  const midground = sectionAt(1.6);
-  const far = sectionAt(2.85);
-  expect(foreground.width).toBeGreaterThan(bridge.width);
-  expect(bridge.width).toBeGreaterThan(midground.width * 1.3);
-  expect(midground.width).toBeGreaterThan(far.width * 1.4);
-  expect(far.center).toBeGreaterThan(midground.center + 0.8);
-  expect(midground.center).toBeGreaterThan(bridge.center + 0.5);
-  expect(bridge.center).toBeGreaterThan(foreground.center + 0.3);
+  // Near and far ridges dip cleanly beneath the rising stream at the valley crossings.
+  expect(0.1 + nearRidgeHeight(RIVER_NEAR_RIDGE_X)).toBeCloseTo(riverYAtZ(NEAR_RIDGE_Z) - 0.04, 2);
+  expect(-0.08 + farRidgeHeight(RIVER_FAR_RIDGE_X)).toBeCloseTo(riverYAtZ(FAR_RIDGE_Z) - 0.04, 2);
 
-  const material = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
-  const waterGeometry = new THREE.ShapeGeometry(water.shape);
-  const waterSurface = new THREE.Mesh(waterGeometry, material);
-  const ray = new THREE.Raycaster();
-  function covers(sx, sy) {
-    ray.set(new THREE.Vector3(sx, sy, 1), new THREE.Vector3(0, 0, -1));
-    return ray.intersectObject(waterSurface).length > 0;
-  }
-
-  expect(reflections).toHaveLength(3);
-  for (let i = 1; i < reflections.length; i++) {
-    expect(reflections[i].width).toBeLessThan(reflections[i - 1].width);
-    expect(reflections[i].z).toBeLessThan(reflections[i - 1].z);
-  }
-  for (const reflection of reflections) {
-    // Shape y equals -local z under the -PI/2 X rotation.
-    const sy = -reflection.z;
-    for (const dx of [-reflection.width / 2, reflection.width / 2]) {
-      expect(covers(reflection.x + dx, sy), `glint inside water at (${reflection.x + dx}, ${sy})`).toBe(true);
-    }
-  }
-  waterGeometry.dispose();
-  material.dispose();
+  // Far-ridge summer trees at stopX(4) - 2.45 and +4.45 remain seated on raised valley shoulders.
+  expect(-0.08 + farRidgeHeight(stopX(4) - 2.45)).toBeGreaterThan(0.7);
+  expect(-0.08 + farRidgeHeight(stopX(4) + 4.45)).toBeGreaterThan(0.7);
 });

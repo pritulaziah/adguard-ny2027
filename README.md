@@ -6,7 +6,7 @@ A paper-craft world of AdGuard's 2026 highlights.
 
 AdGuard 2026 in Review turns the year into a paper-craft world with four
 seasons, a welcome, six story stops, and a finale. At each story stop a
-story fades in. Its button opens a longer release dialog, and glowing
+story fades in. Its button opens a longer release dialog, and question
 marks on the figures behind it show short notes. The page is for AdGuard
 users and anyone who wants a quick tour of what the team shipped in
 2026, without reading a long list of release notes.
@@ -22,7 +22,7 @@ users and anyone who wants a quick tour of what the team shipped in
 
 1. Open the page URL.
 2. Scroll or drag to move through the seasons.
-3. Open a story with its button. Click a glowing mark on a figure for a
+3. Open a story with its button. Click a question mark on a figure for a
    short note.
 
 ## Features
@@ -32,8 +32,9 @@ users and anyone who wants a quick tour of what the team shipped in
   AdGuard blog.
 - A short note for every interactive figure.
 - A short paper gesture for each animal and the snowman, repeated when its
-  glowing mark is clicked. Reduced motion keeps the figures at rest.
-- A curved wooden summer bridge over a stream. The van climbs and descends its deck.
+  question mark is clicked. Reduced motion keeps the figures at rest.
+- A curved wooden summer bridge over a paper stream with broad bends and
+  muted blue layers. The van climbs and descends its deck.
 - Clouds slowly pass in front of the sun and moons.
 - A flock follows the van in both directions. Its bird species changes with
   the season while the flight continues.

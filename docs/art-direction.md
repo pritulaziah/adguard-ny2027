@@ -56,10 +56,12 @@ darker far legs and hooves seated inside the ground shadow.
 
 ## Marks
 
-Show one question glyph over every interactive figure. Draw the mark to the Base Components Library
-rule: a 24 grid, a 1.5 stroke, and round caps and joins. Keep the glyph
-in the dashed cream circle, which is the ring of the mark. Do not use a
-four-pointed star: the reader took it for the Gemini logo.
+Show one question glyph over every interactive figure. Draw the mark to
+the Base Components Library rule: a 24 grid, a 1.5 stroke, and round caps
+and joins. Use a warm dark-grey glyph on an opaque cream circle with a
+muted brown dashed border and a small shadow. Keep this contrast on
+hover and keyboard focus, so every season uses the same readable mark.
+Do not use a four-pointed star: the reader took it for the Gemini logo.
 
 ## Sky
 
@@ -101,7 +103,12 @@ posts and supports in proportion to `SUMMER_BRIDGE_HALF_SPAN`, so the
 full bridge follows changes to its span.
 
 **Water**: Keep the river in `scenery/summer/distant-river.ts` flat on
-the meadow floor, narrow, and winding from behind the near ridge through
-the summer bridge arch. Do not add a separate raised hill behind the
-bridge. Batch its static reflections with the banks. Keep the arch and
-stream clear of the flat road, verges, and foreground tufts.
+the meadow floor, narrow, and meandering in broad bends under the
+summer bridge arch and through a smooth valley in the near and far ridges
+to the distant peaks. Do not add a separate raised hill behind the bridge.
+Fill the valley floor behind the ground box inside the static bank batch.
+Use one TSL water ribbon mesh with still, unequal paper layers in muted
+blue tones. The darker and lighter banks have separate curved edges,
+without mirrored stripes, moving boundaries, or wave crests. Keep the
+paper grain subtle and fade the far tip into the valley colours. Keep
+the arch and stream clear of the flat road, verges, and foreground tufts.

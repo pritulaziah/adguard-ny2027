@@ -214,23 +214,30 @@ a:focus-visible {
   place-items: center;
   width: 42px;
   height: 42px;
-  border: 1px dashed #fff2d8bb;
+  border: 1px dashed #9a8b72;
   border-radius: 50%;
-  background: #fff3dc22;
-  color: #fff3d1;
+  background: #fff3dc;
+  color: #534d46;
+  box-shadow: 0 2px 4px #54472e26;
   padding: 0;
-  transition: background 160ms ease;
+  transition:
+    background 160ms ease,
+    box-shadow 160ms ease;
 }
 .object-spark svg {
   display: block;
   width: 28px;
   height: 28px;
-  filter: drop-shadow(0 1px 2px #3e37585c);
 }
 .object-spark:hover,
 .object-spark:focus-visible {
-  background: #fff4d66b;
-  color: #fffdf1;
+  background: #fff9ec;
+  color: #48423c;
+  box-shadow: 0 3px 6px #54472e38;
+}
+.object-spark:focus-visible {
+  outline: 2px solid #534d46;
+  outline-offset: 3px;
 }
 .loading-state {
   position: absolute;

@@ -1,32 +1,123 @@
-import type { PaperCanvas } from '../../scene-context';
+import * as THREE from 'three';
 import { SUMMER_BRIDGE_X } from '../../route/summer-bridge';
-import { shapeFrom } from '../../paper/paper-geometry';
+import type { PaperCanvas, PaperSurface } from '../../scene-context';
+import { FAR_RIDGE_Z, NEAR_RIDGE_Z, RIVER_FAR_Z, riverCenterX, riverYAtZ, sampleRiver } from './river-curve';
 
-function streamOutline(margin = 0) {
-  const farMargin = margin * 0.5;
-  return shapeFrom(s => {
-    // Shape y maps to -world z after rotating flat onto the meadow floor.
-    // The far tail bends nearly parallel to the near ridge (z = -3.1) and slips behind it.
-    s.moveTo(2.65 - farMargin, 3.18);
-    s.bezierCurveTo(1.85 - farMargin, 2.98, 1.05 - margin, 2.55, 0.48 - margin, 1.9);
-    s.bezierCurveTo(-0.08 - margin, 1.25, -0.42 - margin, 0.72, -0.52 - margin, 0);
-    s.bezierCurveTo(-0.74 - margin, -0.82, -1.2 - margin, -1.52, -1.18 - margin, -2.2);
-    s.lineTo(0.1 + margin, -2.2);
-    s.bezierCurveTo(0.14 + margin, -1.46, 0.36 + margin, -0.8, 0.48 + margin, 0);
-    s.bezierCurveTo(0.62 + margin, 0.78, 0.74 + margin, 1.25, 1.12 + margin, 1.85);
-    s.bezierCurveTo(1.52 + margin, 2.48, 2.12 + farMargin, 2.9, 2.82 + farMargin, 3.12);
-    s.closePath();
-  });
+const RIVER_GROUP_Y = 0.28;
+const RIBBON_STEPS = 88;
+const BANK_OFFSET_Y = -0.006;
+const VALLEY_OFFSET_Y = -0.015;
+
+/** Builds a curved surface ribbon following the river centerline and valley slope. */
+function buildRiverRibbon(margin: number, yOffset: number, steps = RIBBON_STEPS): THREE.BufferGeometry {
+  const vertexCount = (steps + 1) * 2;
+  const positions = new Float32Array(vertexCount * 3);
+  const normals = new Float32Array(vertexCount * 3);
+  const uvs = new Float32Array(vertexCount * 2);
+  const indices: number[] = [];
+
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const sample = sampleRiver(t);
+    const pad = margin * (0.4 + 0.6 * t);
+    // Keep perpendicular stream width consistent across diagonal bends.
+    const bendScale = Math.min(1.45, Math.hypot(1, sample.slope));
+    const half = (sample.halfWidth + pad) * bendScale;
+    const localY = sample.y - RIVER_GROUP_Y + yOffset;
+    const left = i * 2;
+    const right = left + 1;
+
+    positions[left * 3] = sample.x - half;
+    positions[left * 3 + 1] = localY;
+    positions[left * 3 + 2] = sample.z;
+
+    positions[right * 3] = sample.x + half;
+    positions[right * 3 + 1] = localY;
+    positions[right * 3 + 2] = sample.z;
+
+    normals[left * 3 + 1] = 1;
+    normals[right * 3 + 1] = 1;
+
+    uvs[left * 2] = 0;
+    uvs[left * 2 + 1] = t;
+    uvs[right * 2] = 1;
+    uvs[right * 2 + 1] = t;
+
+    if (i < steps) {
+      const nextLeft = left + 2;
+      const nextRight = nextLeft + 1;
+      indices.push(left, nextLeft, right, right, nextLeft, nextRight);
+    }
+  }
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geometry.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+  geometry.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+  geometry.setIndex(indices);
+  geometry.computeBoundingSphere();
+  return geometry;
 }
 
-/** A winding summer stream flows from behind the near ridge under the open bridge arch. */
-export function addDistantRiver(ctx: PaperCanvas): void {
-  const river = ctx.detail('summer-distant-river', { x: SUMMER_BRIDGE_X, z: 0, y: 0.28 });
-  river.shape(streamOutline(0.09), '#b7ba7d', 0, -0.01, 0, [-Math.PI / 2, 0, 0], 0.005);
-  river.shape(streamOutline(), '#87adb3', 0, -0.003, 0, [-Math.PI / 2, 0, 0], 0.006);
+/**
+ * Builds a contoured valley floor strip between two Z depths. Its centre hugs
+ * the stream and its outer flanks tuck beneath the flanking hills so no flat
+ * horizon rectangle ever peeks above the ridge silhouettes.
+ */
+function buildValleyStrip(zStart: number, zEnd: number, halfWidth: number, steps = 16, cols = 6): THREE.BufferGeometry {
+  const rowWidth = cols + 1;
+  const vertexCount = (steps + 1) * rowWidth;
+  const positions = new Float32Array(vertexCount * 3);
+  const normals = new Float32Array(vertexCount * 3);
+  const indices: number[] = [];
 
-  // Flat pale glints shrink with distance along the stream.
-  river.oval(0.32, 0.062, '#cde0da', -0.18, 0.004, 0.65, [-Math.PI / 2, 0, 0], 0.003);
-  river.oval(0.22, 0.048, '#c5dbd4', 0.78, 0.004, -1.8, [-Math.PI / 2, 0, 0], 0.003);
-  river.oval(0.15, 0.034, '#c5dbd4', 1.48, 0.004, -2.45, [-Math.PI / 2, 0, 0], 0.003);
+  for (let i = 0; i <= steps; i++) {
+    const tz = i / steps;
+    const z = zStart + (zEnd - zStart) * tz;
+    const centerX = riverCenterX(z);
+    const baseY = riverYAtZ(z) - RIVER_GROUP_Y + VALLEY_OFFSET_Y;
+
+    for (let j = 0; j <= cols; j++) {
+      const u = (j / cols) * 2 - 1;
+      const idx = i * rowWidth + j;
+      positions[idx * 3] = centerX + u * halfWidth;
+      positions[idx * 3 + 1] = baseY - 0.14 * u * u;
+      positions[idx * 3 + 2] = z;
+      normals[idx * 3 + 1] = 1;
+
+      if (i < steps && j < cols) {
+        const next = idx + rowWidth;
+        indices.push(idx, next, idx + 1, idx + 1, next, next + 1);
+      }
+    }
+  }
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geometry.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+  geometry.setIndex(indices);
+  geometry.computeBoundingSphere();
+  return geometry;
+}
+
+/**
+ * A winding summer river that flows from the horizon behind the distant peaks
+ * through a smooth valley in the near and far ridges and under the wooden bridge arch.
+ */
+export function addDistantRiver(ctx: PaperCanvas & Pick<PaperSurface, 'assets'>): void {
+  const river = ctx.detail('summer-distant-river', { x: SUMMER_BRIDGE_X, z: 0, y: RIVER_GROUP_Y });
+
+  // Contoured valley strips match the summer ridge tones and tuck cleanly under the flanking hills.
+  river.raw(buildValleyStrip(RIVER_FAR_Z, FAR_RIDGE_Z, 3.6), '#8bb091');
+  river.raw(buildValleyStrip(FAR_RIDGE_Z, NEAR_RIDGE_Z, 3.8), '#c4c788');
+
+  // Curved bank ribbon hugs the water surface cleanly at every depth without z-fighting.
+  river.raw(buildRiverRibbon(0.09, BANK_OFFSET_Y), '#b7ba7d');
+
+  // Still paper layers share the grain texture and need one water draw call.
+  const water = new THREE.Mesh(buildRiverRibbon(0, 0), ctx.assets.riverWater());
+  water.name = 'summer-river-water-mesh';
+  water.matrixAutoUpdate = false;
+  water.updateMatrix();
+  river.group.add(water);
 }

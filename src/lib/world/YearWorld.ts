@@ -228,17 +228,9 @@ export class YearWorld {
       const settledNow = this.settle.update(step, this.rig.distanceToTarget(), this.motion.moving, state.cameraSettled);
       if (settledNow) this.journey.update(s => ({ ...s, cameraSettled: true }));
 
-      const departureOffset = this.finale.update(
-        step,
-        this.motion,
-        state.cameraSettled || settledNow,
-        this.rig.portrait,
-      );
+      const departure = this.finale.update(step, this.motion, state.cameraSettled || settledNow, this.rig.portrait);
       if (this.paper) {
-        // The finale portraits start once the route comes near them, so the
-        // first frame never holds the pictures of the end of the route.
         this.paper.portraits.load(this.motion.distance);
-        // The sky birds leave the frame with the van, so the offset reaches them too.
         this.partFrames.update(
           this.paper.scene.animated,
           this.time,
@@ -246,14 +238,12 @@ export class YearWorld {
           this.reduced,
           this.motion.distance,
           this.motion.speed,
-          departureOffset,
+          departure,
         );
       }
-      this.fleet?.update(this.motion.distance, step, this.time, this.reduced, departureOffset);
+      this.fleet?.update(this.motion.distance, step, this.time, this.reduced, departure);
       layersChanged = this.updateLayers();
     }
-    // The CSS layer only changes with the camera or a spark, so a still frame
-    // leaves the DOM transforms alone.
     this.css.render(this.camera, layersChanged);
   };
 

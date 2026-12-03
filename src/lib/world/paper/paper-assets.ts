@@ -11,7 +11,8 @@ import {
   type Texture,
 } from 'three';
 import { MeshBasicNodeMaterial } from 'three/webgpu';
-import { attribute, color, float, mix, positionWorld, smoothstep, texture, vec2 } from 'three/tsl';
+import { attribute, color, float, mix, positionWorld, sin, smoothstep, texture, uv, vec2 } from 'three/tsl';
+import { RIVER_BLUE, RIVER_DEEP, RIVER_HAZE, RIVER_SHALLOWS } from './paper-colors';
 import {
   CURVE_SEGMENTS,
   FACE_DEPTH,
@@ -126,6 +127,33 @@ export class PaperAssets {
     );
     const grain = texture(this.grain(), paperUV.mul(grainScale)).r.sub(0.5).mul(grainStrength);
     material.colorNode = blended.add(grain);
+    return material;
+  }
+
+  /** A new still water sheet with unequal paper layers. The caller owns it. */
+  riverWater(): MeshBasicNodeMaterial {
+    const material = new MeshBasicNodeMaterial({ side: DoubleSide, toneMapped: false });
+    const coord = uv();
+    const u = coord.x;
+    const v = coord.y;
+
+    // Unequal banks keep the depth layers from outlining the whole channel.
+    const bend = sin(v.mul(9).add(0.6))
+      .mul(0.055)
+      .add(sin(v.mul(17)).mul(0.016));
+    const deep = float(1).sub(smoothstep(float(0.28), float(0.31), u.add(bend)));
+    const light = smoothstep(float(0.7), float(0.73), u.add(bend.mul(0.7)));
+    let layered = mix(color(new Color(RIVER_BLUE)), color(new Color(RIVER_DEEP)), deep.mul(0.6));
+    layered = mix(layered, color(new Color(RIVER_SHALLOWS)), light.mul(0.7));
+
+    // Gentle aerial perspective blends the far horizon tip softly into the valley.
+    const tinted = mix(color(new Color(RIVER_HAZE)), layered, smoothstep(float(0.04), float(0.42), v));
+    const paperUV = vec2(
+      positionWorld.x.add(positionWorld.z.mul(0.37)),
+      positionWorld.y.add(positionWorld.z.mul(0.61)),
+    );
+    const grain = texture(this.grain(), paperUV.mul(0.55)).r.sub(0.5).mul(0.06);
+    material.colorNode = tinted.add(grain);
     return material;
   }
 
