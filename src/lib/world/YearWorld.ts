@@ -10,7 +10,7 @@ import { createPaperScenery, type PaperScenery } from './scenery';
 import { createFloor } from './scenery/ground/floor';
 import { createSkyWall } from './scenery/sky/sky-wall';
 import { SeasonalFleet } from './vehicles';
-import { JourneyMotion, stopIndexAt } from './route/route';
+import { JOURNEY_END, JourneyMotion, STOP_COUNT, stopIndexAt } from './route/route';
 import { runBuildSteps } from './year/build-steps';
 import { clampDelta } from './year/frame-delta';
 import { CameraRig } from './year/camera/camera';
@@ -120,7 +120,7 @@ export class YearWorld {
 
   /** One decision for every input path: the route is live and no overlay covers it. */
   private canScroll(): boolean {
-    return this.phase.live && !this.motion.committedToFinale && !this.overlay.open;
+    return this.phase.live && !this.motion.rushingToFinale && !this.motion.committedToFinale && !this.overlay.open;
   }
 
   private async load(): Promise<boolean> {
@@ -138,29 +138,24 @@ export class YearWorld {
           if (this.paper) this.scene.add(this.paper.scene.group);
         },
         () => {
-          const fleet = new SeasonalFleet(this.assets, this.scene);
-          this.fleet = fleet;
-          fleet.update(0, 1 / 60, 0, this.reduced);
+          this.fleet = new SeasonalFleet(this.assets, this.scene);
+          this.fleet.update(0, 1 / 60, 0, this.reduced);
         },
         () => this.stories.create(),
         () => {
           const paper = this.paper;
           if (!paper) return;
-          this.sparks.create(paper.anchors, key => {
-            this.discover(key);
-            this.wake(key);
+          this.sparks.create(paper.anchors, (key: Interaction) => {
+            this.journey.update(s => ({ ...s, discoveries: this.discoveries.add(key) }));
+            for (const part of paper.scene.animated) {
+              if (part.key === key) part.startedAt = this.time;
+            }
             this.sparks.toggle(key);
           });
         },
-        async () => {
-          await this.renderer.init();
-        },
-        async () => {
-          await fonts;
-        },
-        async () => {
-          await precompileRoute(this.renderer, this.scene, this.camera);
-        },
+        () => this.renderer.init(),
+        () => fonts.then(() => undefined),
+        () => precompileRoute(this.renderer, this.scene, this.camera),
       ],
       () => this.phase.stopped,
     );
@@ -174,18 +169,6 @@ export class YearWorld {
     this.renderer.render(this.scene, this.camera);
     this.journey.update(s => ({ ...s, ready: true, cameraSettled: true }));
     return this.phase.markLive();
-  }
-
-  private discover(id: Interaction): void {
-    this.journey.update(s => ({ ...s, discoveries: this.discoveries.add(id) }));
-  }
-
-  /** Stamps the click time on every part that reacts to this figure. */
-  private wake(key: Interaction): void {
-    if (!this.paper) return;
-    for (const part of this.paper.scene.animated) {
-      if (part.key === key) part.startedAt = this.time;
-    }
   }
 
   /**
@@ -211,6 +194,22 @@ export class YearWorld {
     if (needsMotionStart(get(this.journey))) {
       this.journey.update(s => ({ ...s, moving: true, cameraSettled: false }));
     }
+  }
+
+  /** Fast-forwards the route to the New Year finale and locks manual scroll. */
+  skipToFinale(): boolean {
+    if (!this.canScroll()) return false;
+    this.paper?.portraits.load(JOURNEY_END);
+    this.sparks.closeFact();
+    this.settle.reset();
+    if (this.reduced) {
+      this.motion.seek(JOURNEY_END);
+      this.journey.update(s => ({ ...s, stop: STOP_COUNT, moving: false, cameraSettled: false }));
+      return true;
+    }
+    if (!this.motion.rushToFinale()) return false;
+    this.journey.update(s => ({ ...s, moving: true, cameraSettled: false }));
+    return true;
   }
 
   private updateLayers(): boolean {
@@ -239,7 +238,7 @@ export class YearWorld {
         this.journey.update(s => ({ ...s, stop: liveStop }));
       }
 
-      this.rig.update(step, false, this.motion.distance, this.motion.speed);
+      this.rig.update(step, false, this.motion.distance, this.motion.speed, this.motion.rushingToFinale);
       this.weather.update(this.camera);
 
       const settledNow = this.settle.update(step, this.rig.distanceToTarget(), this.motion.moving, state.cameraSettled);

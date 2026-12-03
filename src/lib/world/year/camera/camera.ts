@@ -83,7 +83,7 @@ export class CameraRig {
     return this.camera.position.distanceTo(this.desiredPosition);
   }
 
-  update(delta: number, immediate: boolean, distance: number, speed: number): void {
+  update(delta: number, immediate: boolean, distance: number, speed: number, tight = false): void {
     // The story copy stays in screen space, so it does not move with the camera.
     this.pointerSmooth.lerp(this.pointer, 1 - Math.exp(-delta * 3.8));
     if (this.pointerSmooth.distanceToSquared(this.pointer) < SNAP_SQUARED) {
@@ -111,7 +111,7 @@ export class CameraRig {
       STORY_Z + LOOK_Z + peek * 0.45,
     );
 
-    const factor = immediate || this.reduced ? 1 : 1 - Math.exp(-delta * 4.5);
+    const factor = immediate || this.reduced ? 1 : 1 - Math.exp(-delta * (tight ? 20 : 4.5));
     this.camera.position.lerp(this.desiredPosition, factor);
     this.look.lerp(this.desiredLook, factor);
     // The CSS3D layer compares the camera position exactly. An asymptotic

@@ -19,6 +19,10 @@
   let host: HTMLDivElement;
   let runtime: StageRuntime | null = null;
 
+  export function skipToFinale(): boolean {
+    return runtime?.skipToFinale() ?? false;
+  }
+
   onMount(() => {
     runtime = createStageRuntime({ host, layer, journey, overlay, onerror });
   });
