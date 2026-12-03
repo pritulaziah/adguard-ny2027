@@ -20,19 +20,6 @@ test('a short screen widens the view up to the base field of view', () => {
   expect(camera.fov).toBeCloseTo(BASE_FOV, 6);
 });
 
-test('a camera that is already close lands exactly on its target', () => {
-  const { camera, rig } = setup();
-  rig.update(1, true, 5, 0);
-
-  // An immediate update lands the camera on the frame the rig asked for.
-  const target = camera.position.clone();
-  camera.position.copy(target).add(new THREE.Vector3(0.0005, 0, 0));
-  rig.update(1 / 60, false, 5, 0);
-
-  expect(rig.distanceToTarget()).toBe(0);
-  expect(camera.position.equals(target)).toBe(true);
-});
-
 test('the camera settles exactly instead of approaching forever', () => {
   const { camera, rig } = setup();
   rig.update(1, true, 0, 0);

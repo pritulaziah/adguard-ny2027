@@ -18,7 +18,7 @@ export interface StoryTimeline {
   to: string;
   toLabel: string;
 }
-export interface StoryDeepDive {
+interface StoryDeepDive {
   lead: string;
   timeline: StoryTimeline;
   passages: StoryPassage[];

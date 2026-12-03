@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { PaperBatch } from '../paper/paper-batch';
 import { shapeGeometry } from '../paper/paper-geometry';
 
-export const CUT_SIDE = '#e5d6ba';
+const CUT_SIDE = '#e5d6ba';
 
 /**
  * All still parts of one vehicle go into a shared batch. A cutout keeps the

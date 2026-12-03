@@ -46,7 +46,7 @@ const FINALE_HANDOFF = 0.6;
 const RUSH_FULL_DURATION = 2.6;
 const RUSH_MIN_DURATION = 0.65;
 
-export function clampDistance(distance: number): number {
+function clampDistance(distance: number): number {
   return Math.max(0, Math.min(JOURNEY_END, distance));
 }
 

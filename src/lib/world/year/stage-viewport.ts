@@ -1,13 +1,13 @@
 import { PixelRatioGovernor } from './pixel-ratio-governor';
 
 /** The stage box that the viewport measured and passed to the world. */
-export interface StageBox {
+interface StageBox {
   width: number;
   height: number;
 }
 
 /** The drawing buffer commands that the viewport applies. */
-export interface StageBuffer {
+interface StageBuffer {
   setPixelRatio(ratio: number): void;
   setSize(width: number, height: number, updateStyle?: boolean): void;
 }

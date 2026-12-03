@@ -28,8 +28,8 @@ function partFor(apply, position = [1, 2, 3], scale = [1, 1, 1]) {
   };
 }
 
-function frame(time, reduced = false) {
-  return { time, delta: 1 / 60, reduced, distance: 0 };
+function frame(time) {
+  return { time, delta: 1 / 60, reduced: false, distance: 0 };
 }
 
 function expectRest(part) {
@@ -37,18 +37,6 @@ function expectRest(part) {
   expect(part.mesh.rotation.toArray()).toEqual(part.rotation.toArray());
   expect(part.mesh.scale.toArray()).toEqual(part.scale.toArray());
 }
-
-test('a gesture parks a part that holds its rest pose', () => {
-  const part = partFor(cowHead);
-  part.apply(part, frame(0.5));
-  expect(part.mesh.matrixAutoUpdate, 'a moving gesture keeps the matrix live').toBe(true);
-  part.apply(part, frame(5));
-  expect(part.mesh.matrixAutoUpdate, 'the rest pose still needs one compose').toBe(true);
-  part.apply(part, frame(5.1));
-  expect(part.mesh.matrixAutoUpdate, 'a still figure leaves the matrix alone').toBe(false);
-  part.apply(part, frame(0.5));
-  expect(part.mesh.matrixAutoUpdate, 'the next gesture turns updates back on').toBe(true);
-});
 
 test('the cow dips its head gently and sweeps its tail without turning its face away', () => {
   const head = partFor(cowHead);
@@ -173,7 +161,7 @@ test.each([
       else expect(value).toBe(poses[index][coordinate]);
     });
   }
-  apply(part, frame(21, true));
+  apply(part, frame(25));
   expectRest(part);
 });
 

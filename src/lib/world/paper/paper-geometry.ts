@@ -5,7 +5,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 export type Outline = Array<[number, number]>;
 
 export const FACE_DEPTH = 0.045;
-export const STROKE_DEPTH = 0.012;
+const STROKE_DEPTH = 0.012;
 
 /** Shade of the folded side walls, relative to the lid colour. */
 const FOLD = 0.72;

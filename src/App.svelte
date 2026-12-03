@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onDestroy, onMount, type Component } from 'svelte';
+  import { onDestroy, type Component } from 'svelte';
   import Stage from './lib/world/Stage.svelte';
   import { createJourneyState } from './lib/world/journey-state';
   import { STOP_COUNT } from './lib/world/route/route';
@@ -26,11 +26,6 @@
     void import('./lib/ui/StoryModal.svelte').then(module => {
       StoryModal = module.default;
     });
-  });
-
-  onMount(() => {
-    document.title = copy.title;
-    document.querySelector('meta[name="description"]')?.setAttribute('content', copy.description);
   });
 </script>
 

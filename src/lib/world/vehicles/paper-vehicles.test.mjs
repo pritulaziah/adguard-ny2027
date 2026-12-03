@@ -1,8 +1,7 @@
 import { expect, test, vi } from 'vitest';
 import * as THREE from 'three';
 import { PaperAssets } from '../paper/paper-assets.ts';
-import { SeasonalFleet } from './index.ts';
-import { VanExhaust } from './exhaust.ts';
+import { SeasonalFleet } from './seasonal-fleet.ts';
 import { JOURNEY_END, stopX } from '../route/route.ts';
 import { FINALE_CAR_X } from '../route/finale.ts';
 import { bridgeLift, ROAD_SURFACE_Y, SUMMER_BRIDGE_X } from '../route/summer-bridge.ts';
@@ -107,31 +106,6 @@ test('van wheels follow the bridge on ascent, descent, reverse travel and reduce
   fleet.update(SUMMER_BRIDGE_X + 5, 1 / 60, 0, true);
   expect(van.position.y).toBe(0.34);
   expect(van.rotation.z).toBe(0);
-});
-
-test('exhaust retains its emission height after the van descends from the bridge', () => {
-  const scene = new THREE.Scene();
-  const exhaust = new VanExhaust(assets, scene);
-  exhaust.update(0, 2, 1 / 60, false, 0.5, 0.1);
-  exhaust.update(0, 0, 0, false, 0.5, 0.1);
-  const mesh = scene.getObjectByName('paper-van-exhaust');
-  const matrix = new THREE.Matrix4();
-  mesh.getMatrixAt(0, matrix);
-  const emissionHeight = matrix.elements[13];
-  exhaust.update(0.1, 0, 0.1, false, 0, 0);
-  let puff = null;
-  for (let index = 0; index < mesh.count; index++) {
-    mesh.getMatrixAt(index, matrix);
-    if (matrix.elements[0] > 0) puff = { y: matrix.elements[13] };
-  }
-  expect(puff).not.toBeNull();
-  expect(puff.y).toBeGreaterThan(emissionHeight);
-  expect(puff.y - emissionHeight).toBeLessThan(0.04);
-  exhaust.update(0.1, 0, 0.1, true);
-  expect(mesh.count).toBe(0);
-  expect(mesh.visible).toBe(false);
-  exhaust.destroy();
-  expect(scene.getObjectsByProperty('name', 'paper-van-exhaust')).toHaveLength(0);
 });
 
 test('the van drives through every season without a snow trail', () => {

@@ -1,8 +1,6 @@
 import { expect, test, vi } from 'vitest';
-import * as THREE from 'three';
 import { PaperAssets } from './paper-assets.ts';
 import { retroCarWheel } from '../vehicles/wheels.ts';
-import { disposeSceneResources } from '../year/dispose-scene.ts';
 
 test('one owner disposes every paper shape template', () => {
   const assets = new PaperAssets();
@@ -36,8 +34,8 @@ test('dispose releases the shared sheet and gives a remount fresh materials', ()
 
   assets.dispose();
 
-  expect(sheetDispose).toHaveBeenCalled();
-  expect(transparentDispose).toHaveBeenCalled();
+  expect(sheetDispose).toHaveBeenCalledTimes(1);
+  expect(transparentDispose).toHaveBeenCalledTimes(1);
   expect(assets.sheet()).not.toBe(sheet);
   expect(assets.transparentSheet()).not.toBe(transparent);
 });
@@ -65,19 +63,4 @@ test('two worlds hold separate paper resources', () => {
   first.dispose();
   second.dispose();
   expect(first.owns(wheel.geometry)).toBe(false);
-});
-
-test('the scene sweep leaves the shared sheet to its owner', () => {
-  const assets = new PaperAssets();
-  const sheet = assets.sheet();
-  const scene = new THREE.Scene();
-  scene.add(new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), sheet));
-
-  const sheetDispose = vi.spyOn(sheet, 'dispose');
-  disposeSceneResources(scene, resource => assets.owns(resource));
-  expect(sheetDispose).not.toHaveBeenCalled();
-
-  // The owner releases the sheet once, and no second call reaches it.
-  assets.dispose();
-  expect(sheetDispose).toHaveBeenCalledTimes(1);
 });

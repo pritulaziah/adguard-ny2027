@@ -17,9 +17,9 @@ function publicFiles(dir) {
 const files = publicFiles(publicDir);
 const raster = files.filter(file => /\.(png|jpe?g|webp|avif|gif)$/i.test(file));
 
-test('raster art is WebP or JPEG, not PNG', () => {
-  for (const file of files) {
-    expect(file.endsWith('.png'), `${file.slice(publicDir.length)} is PNG`).toBe(false);
+test('raster art is WebP, not PNG or JPEG', () => {
+  for (const file of raster) {
+    expect(file.endsWith('.webp'), `${file.slice(publicDir.length)} is not WebP`).toBe(true);
   }
 });
 

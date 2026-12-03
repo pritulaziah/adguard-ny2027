@@ -20,11 +20,6 @@ export class OverlayState {
     });
   }
 
-  /** True while the story dialog is open. The frame loop pauses for it. */
-  get story(): boolean {
-    return this.storyOpen;
-  }
-
   /** True while an overlay covers the canvas and takes the input. */
   get open(): boolean {
     return this.storyOpen;

@@ -1,6 +1,6 @@
 import { writable } from 'svelte/store';
 
-export interface JourneyState {
+interface JourneyState {
   ready: boolean;
   moving: boolean;
   stop: number;

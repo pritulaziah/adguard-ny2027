@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import * as THREE from 'three';
 import { PaperAssets } from '../../paper/paper-assets.ts';
 import { JourneyMotion, JOURNEY_END } from '../../route/route.ts';
-import { SeasonalFleet } from '../../vehicles/index.ts';
+import { SeasonalFleet } from '../../vehicles/seasonal-fleet.ts';
 import { FinaleDeparture } from './finale-departure.ts';
 
 test.each([30, 60, 120])('the retro van continues through the finale handoff at %ifps', hz => {

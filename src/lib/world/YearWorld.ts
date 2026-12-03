@@ -9,7 +9,7 @@ import { seeded } from './random';
 import { createPaperScenery, type PaperScenery } from './scenery';
 import { createFloor } from './scenery/ground/floor';
 import { createSkyWall } from './scenery/sky/sky-wall';
-import { SeasonalFleet } from './vehicles';
+import { SeasonalFleet } from './vehicles/seasonal-fleet';
 import { JOURNEY_END, JourneyMotion, STOP_COUNT, stopIndexAt } from './route/route';
 import { runBuildSteps } from './year/build-steps';
 import { clampDelta } from './year/frame-delta';
@@ -23,7 +23,7 @@ import { OverlayState } from './year/overlay-state';
 import { precompileRoute } from './year/precompile';
 import { SparkLayer } from './year/sparks';
 import { StoryLayer } from './year/story/stories';
-import { WeatherLayer } from './year/weather';
+import { WeatherLayer } from './year/weather/weather-layer';
 import { disposeSceneResources } from './year/dispose-scene';
 import { PartFrames } from './year/part-frames';
 import { WorldPhase } from './year/world-phase';
@@ -31,7 +31,7 @@ import { WorldPhase } from './year/world-phase';
 /** Build-time seed of the weather particles, so a screenshot compares across loads. */
 const WEATHER_SEED = 20261129;
 
-export interface WorldHost {
+interface WorldHost {
   renderer: WebGPURenderer;
   scene: THREE.Scene;
   camera: THREE.PerspectiveCamera;
@@ -221,7 +221,6 @@ export class YearWorld {
   // Stage calls this task every frame, before it renders the scene.
   tick = (delta: number): void => {
     if (this.phase.stopped) return;
-    if (this.overlay.story) return;
     const step = clampDelta(delta);
     this.time += step;
     let layersChanged = false;

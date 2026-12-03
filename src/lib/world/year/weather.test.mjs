@@ -3,7 +3,8 @@ import * as THREE from 'three';
 import { seeded } from '../random.ts';
 import { TRACK_LENGTH } from '../route/route.ts';
 import { SEASON_BORDERS } from '../route/seasons.ts';
-import { SEASONS, WeatherLayer, sampleSeasonX, seasonBands } from './weather/index.ts';
+import { WeatherLayer } from './weather/weather-layer.ts';
+import { SEASONS, sampleSeasonX, seasonBands } from './weather/weather-season.ts';
 
 /** The camera poses in the tests match the route framing: z = STORY_Z + 8.35. */
 function cameraAt(x) {

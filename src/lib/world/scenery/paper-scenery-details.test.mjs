@@ -85,7 +85,7 @@ test('static groups bake into the owner mesh and parts build their own', async (
   expect('buildGeometry' in group).toBe(false);
 });
 
-test('summer butterflies stay left of the beehive and its bees', async () => {
+test('summer butterflies stay left of the beehive, clear of the story and road', async () => {
   const set = await createPaperScenery(new PaperAssets(), createScalarUniform(0));
   const hive = set.scene.group.getObjectByName('paper-beehive');
   if (!hive) throw new Error('the beehive is missing');
@@ -94,6 +94,12 @@ test('summer butterflies stay left of the beehive and its bees', async () => {
   for (const butterfly of butterflies) {
     // The bees hover at the hive, so the butterflies must keep clear of it.
     expect(butterfly.worldX, 'butterfly stays left of the hive').toBeLessThan(hive.position.x - 2);
+    // The flight path stays outside the central story corridor and the road lane.
+    for (let t = 0; t < 36; t += 0.15) {
+      butterfly.apply(butterfly, { time: t, delta: 1 / 60, reduced: false, distance: stopX(4) });
+      expect(Math.abs(butterfly.mesh.position.x - stopX(4))).toBeGreaterThan(2);
+      expect(butterfly.mesh.position.z < -0.25 || butterfly.mesh.position.z > 0.3).toBe(true);
+    }
   }
 });
 

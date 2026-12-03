@@ -3,7 +3,7 @@ const base = import.meta.env ? import.meta.env.BASE_URL : '';
 /** The six story ids in route order. A misspelled lookup key fails at build time. */
 export type ArticleId = 'ios-pqc' | 'quest' | 'extension' | 'windows' | 'mini-android' | 'home';
 
-export interface Article {
+interface Article {
   id: ArticleId;
   title: string;
   summary: string;
@@ -78,7 +78,7 @@ const stories: Story[] = [
     slug: 'adguard-browser-extension-v5-4',
     color: '#56744e',
     stat: '5.4',
-    image: `${base}blog/extension.jpg`,
+    image: `${base}blog/extension.webp`,
     copy: {
       station: 'Browser',
       title: 'Browser Extension v5.4',
@@ -129,7 +129,7 @@ const stories: Story[] = [
     slug: 'adguard-home-v-1-0',
     color: '#43745b',
     stat: '1.0',
-    image: `${base}blog/home.jpg`,
+    image: `${base}blog/home.webp`,
     copy: {
       station: 'Home',
       title: 'AdGuard Home 1.0',

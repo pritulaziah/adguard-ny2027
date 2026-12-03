@@ -12,10 +12,8 @@ test('the story dialog closes the route until it is dismissed', () => {
 
   openStoryId.set('home');
   expect(overlay.open).toBe(true);
-  expect(overlay.story).toBe(true);
   openStoryId.set(null);
 
-  expect(overlay.story).toBe(false);
   expect(overlay.open).toBe(false);
 
   overlay.destroy();

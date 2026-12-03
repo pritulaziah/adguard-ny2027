@@ -8,10 +8,11 @@ import { SEASON_BORDERS } from './route/seasons.ts';
 import { createFloor } from './scenery/ground/floor.ts';
 import { createPaperScenery } from './scenery/index.ts';
 import { createSkyWall } from './scenery/sky/sky-wall.ts';
-import { SeasonalFleet } from './vehicles/index.ts';
+import { SeasonalFleet } from './vehicles/seasonal-fleet.ts';
 import { CameraRig } from './year/camera/camera.ts';
 import { FinaleFireworks } from './year/finale/fireworks.ts';
-import { SEASONS, WeatherLayer, seasonBands } from './year/weather/index.ts';
+import { WeatherLayer } from './year/weather/weather-layer.ts';
+import { SEASONS, seasonBands } from './year/weather/weather-season.ts';
 
 /**
  * A browser run of the shipped scene measured 37–75 draw calls, 22 000–41 000

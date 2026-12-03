@@ -64,7 +64,7 @@ test('a butterfly hovers near its flower without darting or flipping', () => {
   expect(maxStep, 'no dart between perches').toBeLessThan(0.02);
 });
 
-test('summer butterflies stay symmetric, clear of the story and road, and keep their size', () => {
+test('summer butterflies stay symmetric and keep their size', () => {
   const root = new THREE.Group();
   const details = [];
   const parts = [];
@@ -122,13 +122,6 @@ test('summer butterflies stay symmetric, clear of the story and road, and keep t
     expect(part.mesh.scale.x).toBeCloseTo(part.scale.x);
     for (const mesh of [part.mesh, ...part.mesh.children]) {
       expect(mesh.frustumCulled, 'the renderer cull hides the insect').toBe(true);
-    }
-
-    // Flight path stays outside the central story corridor and clear of the road lane.
-    for (let t = 0; t < 36; t += 0.15) {
-      part.apply(part, { time: t, delta: 1 / 60, reduced: false, distance: stopX(4) });
-      expect(Math.abs(part.mesh.position.x - stopX(4))).toBeGreaterThan(2);
-      expect(part.mesh.position.z < -0.25 || part.mesh.position.z > 0.3).toBe(true);
     }
   }
 

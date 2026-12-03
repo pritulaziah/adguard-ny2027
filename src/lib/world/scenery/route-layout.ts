@@ -31,7 +31,7 @@ interface PlacedAt {
  * variant, and a depth. A season builder and the finale decor name only their
  * stop, because they build a whole section at once.
  */
-export type RouteLayoutItem =
+type RouteLayoutItem =
   | (PlacedAt & { variant: 'fir'; height: number; silhouette: FirSilhouette })
   | (PlacedAt & { variant: 'tree'; tree: TreeVariant; shape: TreeShape; scale: number })
   | (PlacedAt & { variant: 'animal'; animal: AnimalName })

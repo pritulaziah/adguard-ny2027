@@ -62,7 +62,7 @@ year without a long list of release notes.
 │           ├── scenery/        # Route layout and builders grouped by object: ground/, trees/, sky/, birds/, stations/, mascots/, summer/
 │           ├── animals/        # PaperAnimal base and gesture timing; figures/ and motions/
 │           └── vehicles/       # Retro van, roof cargo, wheels, exhaust
-├── public/                     # Fonts, logo, mascot images, story covers, screenshots
+├── public/                     # Fonts, mascot images, story covers, screenshots
 ├── docs/                       # Art direction and other reference for contributors
 ├── .github/workflows/          # ci.yml for pull requests, deploy.yml for main
 └── design/                     # Source art (gitignored)
@@ -448,9 +448,9 @@ only pair in both directions. Do not add a second one.
   start a public asset path with `/`, because the site deploys under a
   repository subpath. Save raster art as WebP at quality 90 with
   `alphaQuality: 100`, and keep the source resolution. Do not commit a
-  PNG to `public/`. `src/lib/content/assets.test.mjs` fails on a PNG and
-  on an image above 300 KB. Keep `src/styles/fonts.css` in sync with the
-  files in `public/fonts/`.
+  PNG or a JPEG to `public/`. `src/lib/content/assets.test.mjs` fails on
+  a PNG, a JPEG, and an image above 300 KB. Keep `src/styles/fonts.css`
+  in sync with the files in `public/fonts/`.
 
 ### Testing
 
@@ -509,6 +509,8 @@ only pair in both directions. Do not add a second one.
   copy, not secrets.
 - **Content locations**: Put interface and story copy in
   `src/lib/content/`. Do not hardcode user-visible text in a component.
+  The page title and meta description stay in `index.html`, so a crawler
+  reads the same text before the script runs.
   The content-to-file table is in `DEVELOPMENT.md`.
 - **Documents to update**: Update `README.md` for a user-visible feature,
   `DEVELOPMENT.md` for a command, layout, or content location change,

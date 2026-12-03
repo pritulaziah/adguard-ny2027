@@ -37,8 +37,8 @@ function partFor(apply) {
   };
 }
 
-function frameAt(time, reduced = false) {
-  return { time, delta: 1 / 60, reduced, distance: 1 };
+function frameAt(time) {
+  return { time, delta: 1 / 60, reduced: false, distance: 1 };
 }
 
 test.each(GESTURES)('$name stays in its paper plane and rests between gestures', ({ apply, period, peak, angle }) => {
@@ -60,15 +60,13 @@ test.each(GESTURES)('$name stays in its paper plane and rests between gestures',
   }
 });
 
-test.each(GESTURES)('$name restarts on click and returns to rest with reduced motion', ({ apply, peak }) => {
+test.each(GESTURES)('$name restarts on click', ({ apply, peak }) => {
   const part = partFor(apply);
   apply(part, frameAt(peak));
   const first = part.mesh.rotation.z;
   part.startedAt = 40;
   apply(part, frameAt(40 + peak));
   expect(part.mesh.rotation.z).toBeCloseTo(first);
-  apply(part, frameAt(40 + peak, true));
-  expect(part.mesh.rotation.z).toBe(part.rotation.z);
 });
 
 test('the snowman gives two separate waves before the pause', () => {

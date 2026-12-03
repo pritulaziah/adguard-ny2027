@@ -85,7 +85,7 @@ particle budget when rotated. The fields keep their buffers and animation.
 | `src/lib/world/vehicles/` | Retro van, separate roof cargo builder, wheels, exhaust                                                                                         |
 | `src/lib/world/animals/`  | PaperAnimal base and gesture timing; `figures/` and `motions/`                                                                                  |
 | `src/App.svelte`          | Page frame, loading and error states                                                                                                            |
-| `public/`                 | Fonts, logo, WebP story covers and screenshots                                                                                                  |
+| `public/`                 | Fonts, WebP story covers and screenshots                                                                                                        |
 | `docs/`                   | Art direction and other long-form reference for contributors                                                                                    |
 | `.github/workflows/`      | GitHub Actions: deploy and CI                                                                                                                   |
 
@@ -121,6 +121,7 @@ an object before you change it.
 | Note for one figure                                    | `src/lib/content/figure-facts.ts`       |
 | Interface text                                         | `src/lib/content/i18n.ts`               |
 | Welcome and finale copy                                | `src/lib/content/i18n.ts`               |
+| Page title and meta description                        | `index.html`                            |
 | Route length and stop positions                        | `src/lib/world/route/route.ts`          |
 | Season borders and colour ramps                        | `src/lib/world/route/seasons.ts`        |
 | Object, tree, and animal placement along the route     | `src/lib/world/scenery/route-layout.ts` |
@@ -149,9 +150,8 @@ Some test files are:
 
 Put raster art in `public/` as WebP. Use quality 90 and
 `alphaQuality: 100`, so a transparent edge keeps its colour. Keep the
-source resolution and delete the PNG. Two covers stay JPEG, because
-WebP makes them larger. `src/lib/content/assets.test.mjs` rejects a PNG
-and an image above 300 KB.
+source resolution. `src/lib/content/assets.test.mjs` rejects a PNG, a
+JPEG, and an image above 300 KB.
 
 ## Deployment
 

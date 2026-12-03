@@ -4,8 +4,6 @@ export type MascotInteraction = 'agnar' | 'tengu' | 'diana';
 export type Interaction = FactInteraction | MascotInteraction;
 
 export interface Copy {
-  title: string;
-  description: string;
   scene: string;
   loading: string;
   loadError: string;
@@ -25,8 +23,6 @@ export interface Copy {
 
 /** The interface text of the page. */
 export const copy: Copy = {
-  title: 'AdGuard · 2026 in Review',
-  description: 'A paper journey through the AdGuard 2026 highlights.',
   scene: 'AdGuard 2026 journey through a paper world',
   loading: 'Unfolding a paper world…',
   loadError: 'The paper world could not load. Refresh the page to try again.',

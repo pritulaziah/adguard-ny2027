@@ -19,7 +19,7 @@ import {
 type FloatNode = ReturnType<typeof float>;
 type Vec3Node = ReturnType<typeof vec3>;
 
-export type WeatherShape = 'disc' | 'soft' | 'leaf';
+type WeatherShape = 'disc' | 'soft' | 'leaf';
 
 export interface WeatherField {
   points: Sprite;
