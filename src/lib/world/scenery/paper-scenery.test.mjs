@@ -73,9 +73,8 @@ test('every scenery object has its own mesh and keeps colors', async () => {
     ['bunny', 'squirrel'],
     ['cat', 'owl'],
   ];
-  expect([...set.anchors.keys()].sort()).toEqual(
-    ['deer', 'snowman', ...pairs.flat(), 'agnar', 'tengu', 'diana'].sort(),
-  );
+  // The mascots are still figures: they hold no mark, so no anchor.
+  expect([...set.anchors.keys()].sort()).toEqual(['deer', 'snowman', ...pairs.flat()].sort());
   expect(set.scene.group.getObjectsByProperty('name', 'paper-snowman')).toHaveLength(1);
   set.scene.group.updateMatrixWorld(true);
   for (const [index, pair] of pairs.entries()) {

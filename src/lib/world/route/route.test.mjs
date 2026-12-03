@@ -167,30 +167,6 @@ test('an explicit reset starts a new journey after the final destination', () =>
   expect(motion.distance).toBeGreaterThan(0);
 });
 
-test('rushing to the finale accelerates smoothly, keeps the van visible, and locks manual input', () => {
-  const rush = new JourneyMotion();
-  expect(rush.rushToFinale()).toBe(true);
-  expect(rush.rushingToFinale).toBe(true);
-  expect(rush.rushToFinale(), 'cannot start a second rush while rushing').toBe(false);
-  expect(rush.scroll(-5), 'cannot reverse during a finale rush').toBe(false);
-
-  // Early frames accelerate smoothly instead of teleporting past the first scene.
-  rush.step(0.1);
-  expect(rush.distance).toBeGreaterThan(0);
-  expect(rush.distance).toBeLessThan(2);
-
-  // Mid-ride crosses the route briskly, then settles at the finale in ~2.6 seconds.
-  for (let frame = 0; frame < 72; frame++) rush.step(1 / 60);
-  expect(rush.distance).toBeGreaterThan(JOURNEY_END * 0.4);
-  expect(rush.distance).toBeLessThan(JOURNEY_END * 0.7);
-
-  settle(rush);
-  expect(rush.finished).toBe(true);
-  expect(rush.rushingToFinale).toBe(false);
-  rush.reset();
-  expect(rush.rushingToFinale).toBe(false);
-});
-
 test('the vehicle eases toward the scroll target and rests where the reader stopped', () => {
   const motion = new JourneyMotion();
   motion.scroll(7.3);

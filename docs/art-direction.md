@@ -56,8 +56,7 @@ darker far legs and hooves seated inside the ground shadow.
 
 ## Marks
 
-Show one question glyph over every interactive figure, a mascot who
-gives a promo code too. Draw the mark to the Base Components Library
+Show one question glyph over every interactive figure. Draw the mark to the Base Components Library
 rule: a 24 grid, a 1.5 stroke, and round caps and joins. Keep the glyph
 in the dashed cream circle, which is the ring of the mark. Do not use a
 four-pointed star: the reader took it for the Gemini logo.

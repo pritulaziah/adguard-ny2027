@@ -120,7 +120,7 @@ export class YearWorld {
 
   /** One decision for every input path: the route is live and no overlay covers it. */
   private canScroll(): boolean {
-    return this.phase.live && !this.motion.rushingToFinale && !this.motion.committedToFinale && !this.overlay.open;
+    return this.phase.live && !this.motion.committedToFinale && !this.overlay.open;
   }
 
   private async load(): Promise<boolean> {
@@ -197,22 +197,6 @@ export class YearWorld {
     }
   }
 
-  /** Fast-forwards the route to the New Year finale and locks manual scroll. */
-  skipToFinale(): boolean {
-    if (!this.canScroll()) return false;
-    this.paper?.portraits.load(JOURNEY_END);
-    this.sparks.closeFact();
-    this.settle.reset();
-    if (this.reduced) {
-      this.motion.seek(JOURNEY_END);
-      this.journey.update(s => ({ ...s, stop: STOP_COUNT, moving: false, cameraSettled: false }));
-      return true;
-    }
-    if (!this.motion.rushToFinale()) return false;
-    this.journey.update(s => ({ ...s, moving: true, cameraSettled: false }));
-    return true;
-  }
-
   private updateLayers(): boolean {
     this.stories.update(this.motion.distance);
     return this.sparks.update(this.motion.distance, this.rig.portrait);
@@ -238,7 +222,7 @@ export class YearWorld {
         this.journey.update(s => ({ ...s, stop: liveStop }));
       }
 
-      this.rig.update(step, false, this.motion.distance, this.motion.speed, this.motion.rushingToFinale);
+      this.rig.update(step, false, this.motion.distance, this.motion.speed);
       this.weather.update(this.camera);
 
       const settledNow = this.settle.update(step, this.rig.distanceToTarget(), this.motion.moving, state.cameraSettled);

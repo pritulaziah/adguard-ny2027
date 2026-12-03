@@ -41,7 +41,13 @@ commands, and the project layout.
 
 4. Check the change in a browser with Playwright, not by hand. Run
    `npm run build` and `npm run preview`, then load the preview URL. Walk
-   every story stop and the finale. For the metrics, run `npm run dev` and
+   every story stop and the finale. Launch Chromium on the real GPU
+   (`--use-gl=angle --use-angle=d3d11 --ignore-gpu-blocklist
+--enable-unsafe-webgpu`): headless otherwise measures SwiftShader, not
+   the machine. Use one browser launch for the whole matrix — reduced
+   motion and `?webgl` are contexts of the same run. Reuse a preview server
+   that already runs, and do not attach to a dev server you did not start:
+   its module cache can be stale. For the metrics, run `npm run dev` and
    open that URL: read `window.renderer.info.render.drawCalls` and
    `window.renderer.info.render.triangles`, and measure the frame time as
    the elapsed time of 120 frames divided by 120.

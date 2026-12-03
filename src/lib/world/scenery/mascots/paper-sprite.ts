@@ -1,10 +1,9 @@
 import * as THREE from 'three';
 import { MeshBasicNodeMaterial } from 'three/webgpu';
-import type { Animator, PaperCanvas, PaperMount } from '../../scene-context';
-import { still } from '../../part-motion';
+import type { PaperCanvas, PaperMount } from '../../scene-context';
 import { addGroundShadow } from '../../animals/shared';
 import source from './portraits.json?raw';
-import type { MascotInteraction } from '../../../content/i18n';
+import type { MascotName } from '../../../content/i18n';
 
 export interface PaperPortrait {
   width: number;
@@ -15,7 +14,7 @@ export interface PaperPortrait {
 export const paperPortraits = JSON.parse(source) as Record<'agnar' | 'tengu' | 'diana', PaperPortrait>;
 
 /** Starts one portrait download. `PortraitLoad` decides when this call happens. */
-export function requestPortrait(name: MascotInteraction): Promise<THREE.Texture> {
+export function requestPortrait(name: MascotName): Promise<THREE.Texture> {
   // Geometry checks run without the browser's image loader.
   if (typeof document === 'undefined') return Promise.resolve(new THREE.Texture());
   return new THREE.TextureLoader().loadAsync(`${import.meta.env.BASE_URL}mascots/${name}-paper.webp`);
@@ -24,11 +23,12 @@ export function requestPortrait(name: MascotInteraction): Promise<THREE.Texture>
 /**
  * A paper illustration keeps its transparent edge and sits on the scene's ground.
  * The sprite stays hidden until its texture arrives, so a failed download shows
- * no bare rectangle at the finale.
+ * no bare rectangle at the finale. The mascot holds no spark mark and no part:
+ * it is a still figure, so the frame loop never touches it.
  */
 export function addPaperSprite(
-  ctx: PaperCanvas & PaperMount & Animator,
-  name: MascotInteraction,
+  ctx: PaperCanvas & PaperMount,
+  name: MascotName,
   portrait: PaperPortrait,
   x: number,
   z: number,
@@ -64,7 +64,6 @@ export function addPaperSprite(
   mesh.position.y = height / 2 + 0.02;
   mesh.visible = false;
   group.add(mesh);
-  ctx.animate(mesh, still, name, 0.16);
 
   const shadow = ctx.detail(`paper-mascot-${name}-shadow`, { x, z, scale });
   addGroundShadow(shadow, Math.min(1.05, width * 0.74), 0.25, '#92998e');

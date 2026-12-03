@@ -91,18 +91,20 @@ year without a long list of release notes.
   - `npm run check` to run `svelte-check` and the TypeScript checks
   - `npm test` to run all tests
   - `npm run build` to confirm that the site builds
-- You MUST check the change in a browser before you report it, and you
-  MUST drive that browser with Playwright, not by hand. Run
-  `npm run build` and `npm run preview`, then load the preview URL: it
-  serves the page that deploys. Walk every story stop and the finale. Keep
-  the screenshots in the gitignored `.playwright-mcp/` directory.
-- You MUST read the performance metrics in the same Playwright run, from
-  the `npm run dev` URL, because `window.renderer` exists only in a
-  development build. Read `window.renderer.info.render.drawCalls` and
-  `window.renderer.info.render.triangles` for the frame that the reader
-  sees, measure the frame time as the
-  elapsed time of 120 frames divided by 120, and open `?stats` for the
-  inspector panel. Put the measured values in the pull request.
+- You MUST check the change in a browser before you report it, and you MUST
+  drive that browser with Playwright, not by hand. Run `npm run build` and
+  `npm run preview`, then load the preview URL: it serves the page that
+  deploys. Walk every story stop and the finale. Keep the screenshots in the
+  gitignored `.playwright-mcp/` directory.
+- You MUST launch Playwright's Chromium on the real GPU, not on the
+  SwiftShader fallback: pass `--use-gl=angle --use-angle=d3d11
+--ignore-gpu-blocklist --enable-unsafe-webgpu`, and trust a frame number
+  only when `document.documentElement.dataset.renderer` is `webgpu`.
+- You MUST read the performance metrics in the same Playwright run, from the
+  `npm run dev` URL, because `window.renderer` exists only in a development
+  build. Read `window.renderer.info.render.drawCalls` and
+  `window.renderer.info.render.triangles`, measure the frame time over 120
+  frames, and open `?stats` for the inspector. Put the values in the pull request.
 - You MUST update the unit tests for changed behavior.
 - You MUST run all tests and make them pass.
 - You MUST update `src/lib/world/route/route.test.mjs` when you change the
@@ -335,9 +337,8 @@ only pair in both directions. Do not add a second one.
   mark, because it culls nothing; this band is the only rule that hides one.
 - **Spark anchor**: Place a spark from the world bounds of its anchor
   (`sparkPoint` in `year/sparks.ts`), never from the anchor origin. The
-  anchor is a mesh for a mascot and a group for an animal part, so one rule
-  must give the same point for both. The lift is in world units and sits
-  above the top of the paper.
+  anchor is a mesh or a group, so one rule must give the same point for
+  both. The lift is in world units and sits above the top of the paper.
 - **Small prop appearance**: The camera pans past a small prop such as a
   butterfly, so the prop reaches the frame edge before the season band that
   holds it starts. Keep `frustumCulled` at its default and give the prop no
@@ -463,7 +464,7 @@ only pair in both directions. Do not add a second one.
   with `vi.unstubAllGlobals()`. Prefer the real Three.js code and mock only
   browser globals and input events.
 - **Data tests**: Check the story list, the release links, the dialog
-  copy, the figure notes, and the promo codes.
+  copy, and the figure notes.
 - **Cover files**: `src/lib/content/articles.test.mjs` checks that every
   story cover path exists under `public/`.
 - **Budget tests**: Keep `module-size.test.mjs`, `src/lib/docs.test.mjs`,
@@ -476,8 +477,10 @@ only pair in both directions. Do not add a second one.
   `route/route.ts` or `route/seasons.ts`.
 - **Visual checks**: For a visual or performance change, take screenshots
   with Playwright at stops 0, 2, 4, 6, and the finale, with reduced motion,
-  and on the `?webgl` fallback. Record the draw calls, the triangle count,
-  and the frame time next to the screenshots.
+  and on the `?webgl` fallback. One browser launch does the whole matrix:
+  the variants are contexts of that run, each screenshot is taken in the
+  pass that asserts it, and a DOM or UI change needs only one plain load.
+  Record the draw calls, triangles, and frame time next to the screenshots.
 
 ### Dependency Management
 
@@ -504,9 +507,7 @@ only pair in both directions. Do not add a second one.
 - **Development flags**: `?stats` opens the Three.js inspector in a
   development build with WebGPU. `?webgl` forces the WebGL2 fallback.
   Keep both flags for testing.
-- **Secrets**: Do not commit a secret, a token, or a private key. The
-  promo codes in `src/lib/content/mascot-offers.ts` are public marketing
-  copy, not secrets.
+- **Secrets**: Do not commit a secret, a token, or a private key.
 - **Content locations**: Put interface and story copy in
   `src/lib/content/`. Do not hardcode user-visible text in a component.
   The page title and meta description stay in `index.html`, so a crawler

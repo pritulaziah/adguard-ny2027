@@ -37,13 +37,14 @@ test('story text and controls keep a readable minimum on short screens', () => {
   }
   const button = sheet.match(/\.story-open \{([^}]*)\}/)?.[1] ?? '';
   expect(declaration(button, 'min-height')).toBe('44px');
-  const gift = sheet.match(/\.gift-shortcut \{([^}]*)\}/)?.[1] ?? '';
-  expect(declaration(gift, 'width')).toContain('clamp(');
-  expect(declaration(gift, 'width')).toContain('vmin');
-  expect(declaration(gift, 'aspect-ratio')).toBe('68 / 74');
-  expect(declaration(gift, 'right')).toContain('safe-area-inset-right');
-  expect(declaration(gift, 'bottom')).toContain('safe-area-inset-bottom');
   expect(sheet).toMatch(/@media \(max-height: 600px\) and \(min-aspect-ratio: 1\/1\)/);
+});
+
+test('the interface draws no gift shortcut', () => {
+  // The only way to the finale is the route itself: the gift button that
+  // skipped there was removed, and its styles must not come back.
+  expect(sheet).not.toMatch(/gift-shortcut/);
+  expect(sheet).not.toMatch(/gift-bob/);
 });
 
 test('the landscape story keeps equal margins inside the safe areas', () => {

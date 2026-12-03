@@ -1,7 +1,8 @@
-export type FactInteraction =
+/** A figure whose paper note opens from its mark. */
+export type Interaction =
   'deer' | 'snowman' | 'fox' | 'hedgehog' | 'bird' | 'frog' | 'cow' | 'beehive' | 'bunny' | 'squirrel' | 'cat' | 'owl';
-export type MascotInteraction = 'agnar' | 'tengu' | 'diana';
-export type Interaction = FactInteraction | MascotInteraction;
+/** One of the three paper figures in front of the finale tree. */
+export type MascotName = 'agnar' | 'tengu' | 'diana';
 
 export interface Copy {
   scene: string;
@@ -36,7 +37,7 @@ export const copy: Copy = {
   welcomeNote: 'Look around — this paper world is full of life.',
   finalTitle: 'Next stop —\na new year!',
   finalSummary: 'Thank you for being with us. Here’s to more good things and fewer distractions in 2027.',
-  finalNote: 'Each character has a New Year promo code for you.',
+  finalNote: 'The road ends here.',
   interactions: {
     deer: { label: 'Say hello to the deer' },
     snowman: { label: 'Hear a fact about AdGuard for iOS' },
@@ -50,8 +51,5 @@ export const copy: Copy = {
     bunny: { label: 'Say hello to the bunny' },
     squirrel: { label: 'Call the squirrel' },
     owl: { label: 'Say hello to the owl' },
-    agnar: { label: 'Get an AdGuard promo code from Agnar' },
-    tengu: { label: 'Get an AdGuard VPN promo code from Tengu' },
-    diana: { label: 'Get an AdGuard DNS promo code from Diana' },
   },
 };

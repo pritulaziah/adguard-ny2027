@@ -43,8 +43,7 @@ export function sparkSpan(depth: number, halfViewTan: number, aspect: number): n
 
 /**
  * The world point of a spark: the top of the paper that the anchor holds, plus
- * `lift`. A mascot anchors on a mesh and an animal part on a group, so the
- * bounds cover the whole subtree of either.
+ * `lift`. An animal anchors on a group, so the bounds cover its subtree.
  */
 export function sparkPoint(anchor: THREE.Object3D, lift: number): THREE.Vector3 {
   anchor.updateWorldMatrix(true, false);

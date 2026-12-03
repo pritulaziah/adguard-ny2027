@@ -42,9 +42,6 @@ export const FOREGROUND_Z = 1.15;
 const FOLLOW_RATE = 2.6;
 const REST = 0.002;
 const FINALE_HANDOFF = 0.6;
-/** Duration of a full-route fast drive to the finale, in seconds. */
-const RUSH_FULL_DURATION = 2.6;
-const RUSH_MIN_DURATION = 0.65;
 
 function clampDistance(distance: number): number {
   return Math.max(0, Math.min(JOURNEY_END, distance));
@@ -76,10 +73,6 @@ export class JourneyMotion {
   private destination = 0;
   private currentSpeed = 0;
   private inMotion = false;
-  private rushing = false;
-  private rushStart = 0;
-  private rushElapsed = 0;
-  private rushDuration = 0;
 
   get distance(): number {
     return this.current;
@@ -97,10 +90,6 @@ export class JourneyMotion {
     return this.inMotion;
   }
 
-  get rushingToFinale(): boolean {
-    return this.rushing;
-  }
-
   get finished(): boolean {
     return this.current >= JOURNEY_END;
   }
@@ -110,31 +99,12 @@ export class JourneyMotion {
   }
 
   scroll(deltaUnits: number): boolean {
-    if (
-      this.rushing ||
-      this.committedToFinale ||
-      this.finished ||
-      !Number.isFinite(deltaUnits) ||
-      Math.abs(deltaUnits) < 1e-5
-    )
+    if (this.committedToFinale || this.finished || !Number.isFinite(deltaUnits) || Math.abs(deltaUnits) < 1e-5)
       return false;
     const next = clampDistance(this.destination + deltaUnits);
     if (Math.abs(next - this.destination) < 1e-6) return false;
     this.destination = next;
     this.inMotion = true;
-    return true;
-  }
-
-  /** Starts an accelerated, uninterrupted ride to the final destination. */
-  rushToFinale(): boolean {
-    if (this.rushing || this.committedToFinale || this.finished) return false;
-    const remaining = JOURNEY_END - this.current;
-    this.destination = JOURNEY_END;
-    this.inMotion = true;
-    this.rushing = true;
-    this.rushStart = this.current;
-    this.rushElapsed = 0;
-    this.rushDuration = Math.max(RUSH_MIN_DURATION, RUSH_FULL_DURATION * (remaining / JOURNEY_END));
     return true;
   }
 
@@ -147,23 +117,6 @@ export class JourneyMotion {
     }
 
     const previous = this.current;
-    if (this.rushing) {
-      this.rushElapsed += dt;
-      const t = Math.min(1, this.rushElapsed / this.rushDuration);
-      // Cubic ease-in-out gives a brisk, readable cruise without an initial jump.
-      const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-      this.current = this.rushStart + (this.destination - this.rushStart) * eased;
-      if (t >= 1) {
-        this.current = this.destination;
-        this.currentSpeed = 0;
-        this.inMotion = false;
-        this.rushing = false;
-        return true;
-      }
-      this.currentSpeed = (this.current - previous) / dt;
-      return false;
-    }
-
     this.current += (this.destination - this.current) * (1 - Math.exp(-dt * FOLLOW_RATE));
 
     if (Math.abs(this.destination - this.current) < REST) {
@@ -184,9 +137,6 @@ export class JourneyMotion {
     this.destination = at;
     this.currentSpeed = 0;
     this.inMotion = false;
-    this.rushing = false;
-    this.rushElapsed = 0;
-    this.rushDuration = 0;
   }
 
   reset(): void {

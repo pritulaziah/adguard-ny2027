@@ -6,29 +6,6 @@
       ? Math.max(12, Math.min($objectFact.width - Math.min(320, $objectFact.width - 24) - 12, $objectFact.x - 160))
       : 0,
   );
-  const factKey = $derived($objectFact?.key);
-  const promoCode = $derived($objectFactCopy?.promo?.code ?? '');
-  let copyState = $state<'idle' | 'copying' | 'copied' | 'error'>('idle');
-
-  $effect(() => {
-    // Position updates keep the feedback. Another character or code clears it.
-    void factKey;
-    void promoCode;
-    copyState = 'idle';
-  });
-
-  async function copyPromo(): Promise<void> {
-    if (!promoCode || copyState === 'copying') return;
-    const code = promoCode;
-    const key = factKey;
-    copyState = 'copying';
-    try {
-      await navigator.clipboard.writeText(code);
-      if (promoCode === code && factKey === key) copyState = 'copied';
-    } catch {
-      if (promoCode === code && factKey === key) copyState = 'error';
-    }
-  }
 
   function outside(event: PointerEvent): void {
     if (event.target instanceof Element && !event.target.closest('.object-fact, [data-interaction]'))
@@ -61,15 +38,6 @@
       </button>
     </header>
     <p>{$objectFactCopy.text}</p>
-    {#if $objectFactCopy.promo}
-      <div class="promo-code">
-        <code>{promoCode}</code>
-        <button class="promo-copy" type="button" onclick={copyPromo} disabled={copyState === 'copying'}>
-          {copyState === 'copied' ? $objectFactCopy.promo.copied : $objectFactCopy.promo.copy}
-        </button>
-      </div>
-      <p class="copy-status" role="status">{copyState === 'error' ? $objectFactCopy.promo.error : ''}</p>
-    {/if}
   </aside>
 {/if}
 
@@ -127,50 +95,5 @@
   }
   button:focus-visible {
     outline-color: #5d7b59;
-  }
-  .promo-code {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 9px 10px;
-    border: 1px dashed #b4b993;
-    border-radius: 4px;
-    background: #fff9e9;
-  }
-  code {
-    color: #405b47;
-    font-size: 16px;
-    font-weight: 600;
-    letter-spacing: 0.025em;
-    user-select: all;
-  }
-  .promo-copy {
-    flex-shrink: 0;
-    width: auto;
-    min-height: 36px;
-    height: auto;
-    padding: 7px 10px;
-    border-radius: 3px 5px 3px 4px;
-    background: #647f60;
-    color: #fff9e9;
-    font-family: inherit;
-    font-size: 13px;
-    line-height: 1.4;
-  }
-  .promo-copy:hover {
-    background: #526e50;
-  }
-  .promo-copy:disabled {
-    opacity: 0.7;
-    cursor: wait;
-  }
-  .copy-status {
-    margin: 8px 0 0;
-    font-size: 12px;
-    line-height: 1.4;
-  }
-  .copy-status:empty {
-    display: none;
   }
 </style>

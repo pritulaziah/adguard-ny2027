@@ -1,6 +1,6 @@
-import type { FactInteraction } from './i18n';
+import type { Interaction } from './i18n';
 
-export const figureFacts: Record<FactInteraction, string> = {
+export const figureFacts: Record<Interaction, string> = {
   deer: 'Click the glowing marks on figures and objects to learn a fact about this year.',
   snowman:
     'SafariConverterLib in iOS 4.5.15 handles complex filtering rules faster, so tricky ads are easier to catch.',

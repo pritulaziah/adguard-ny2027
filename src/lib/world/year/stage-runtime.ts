@@ -19,8 +19,6 @@ export interface StageRuntimeOptions {
 }
 
 export interface StageRuntime {
-  /** Fast-forwards the route to the New Year finale. */
-  skipToFinale(): boolean;
   /** Stops the frame loop and releases the renderer and the world. */
   destroy(): void;
 }
@@ -171,9 +169,6 @@ export function createStageRuntime({ host, layer, journey, overlay, onerror }: S
   })();
 
   return {
-    skipToFinale(): boolean {
-      return world?.skipToFinale() ?? false;
-    },
     destroy(): void {
       stopped = true;
       halt();

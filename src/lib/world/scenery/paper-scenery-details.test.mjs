@@ -194,7 +194,7 @@ test('the scenery build starts no portrait download', () => {
   expect(set.scene.group).toBeInstanceOf(THREE.Group);
   expect(set.portraits.started).toBe(false);
   for (const name of ['agnar', 'tengu', 'diana']) {
-    const sprite = set.anchors.get(name);
+    const sprite = set.scene.group.getObjectByName(`paper-mascot-${name}-sprite`);
     expect(sprite?.visible, `${name} waits for its picture`).toBe(false);
   }
 }, 60000);
@@ -204,8 +204,8 @@ test('the finale sprites show their picture when the portraits arrive', async ()
   set.portraits.load(STORY_END);
   await new Promise(resolve => setTimeout(resolve, 0));
   for (const name of ['agnar', 'tengu', 'diana']) {
-    const sprite = set.anchors.get(name);
+    const sprite = set.scene.group.getObjectByName(`paper-mascot-${name}-sprite`);
     expect(sprite?.visible, `${name} shows its picture`).toBe(true);
-    expect(sprite.material.map).toBeInstanceOf(THREE.Texture);
+    expect(sprite?.material.map).toBeInstanceOf(THREE.Texture);
   }
 }, 60000);

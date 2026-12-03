@@ -94,23 +94,16 @@ test('a mark takes its label once, and a still frame writes none', () => {
   vi.unstubAllGlobals();
 });
 
-test('every mark shows the question glyph, a mascot mark too', () => {
+test('every figure mark shows the question glyph', () => {
   const { elements } = stubDocument();
   const camera = new THREE.PerspectiveCamera(55, 1.6, 0.1, 100);
   camera.updateMatrixWorld();
   const layer = new SparkLayer(new THREE.Scene(), camera);
   layer.resize(1440, 900);
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), paper());
-  layer.create(
-    new Map([
-      ['deer', mesh],
-      ['agnar', mesh],
-    ]),
-    () => {},
-  );
+  layer.create(new Map([['deer', mesh]]), () => {});
 
-  // A four-pointed star read as the Gemini logo, so no mark draws one, and a
-  // figure fact and a promo code share one mark.
+  // A four-pointed star read as the Gemini logo, so no mark draws one.
   for (const element of elements) {
     expect(element.innerHTML).toContain('M9.4 9.4');
     expect(element.innerHTML).toContain('stroke-width="1.5"');
