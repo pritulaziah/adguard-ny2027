@@ -112,3 +112,11 @@ blue tones. The darker and lighter banks have separate curved edges,
 without mirrored stripes, moving boundaries, or wave crests. Keep the
 paper grain subtle and fade the far tip into the valley colours. Keep
 the arch and stream clear of the flat road, verges, and foreground tufts.
+
+**Beehive**: Build the beehive in `animals/figures/beehive.ts` as a
+2.5D wooden structure with four stand legs, a deep shelf, stacked honey
+boxes, wrap-around seams, and a dark timber gable roof that overhangs
+the cream (`CREAM`) gable front and back. Match the timber tone to the
+summer bridge and fence so the roof stays clear against the birch canopy
+behind it. Keep every front detail clear of the box face by at least
+0.002 so the hive reads cleanly from side angles as well as straight on.
