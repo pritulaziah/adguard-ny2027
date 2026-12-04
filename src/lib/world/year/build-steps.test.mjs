@@ -75,3 +75,37 @@ test('a step error stops the build and reaches the caller', async () => {
   ).rejects.toThrow('paint failed');
   expect(ran).toEqual(['scenery']);
 });
+
+test('onStep reports progress after each completed step', async () => {
+  const updates = [];
+  const finished = await runBuildSteps(
+    [() => undefined, async () => Promise.resolve(), () => undefined],
+    () => false,
+    (done, total) => updates.push([done, total]),
+  );
+  expect(finished).toBe(true);
+  expect(updates).toEqual([
+    [1, 3],
+    [2, 3],
+    [3, 3],
+  ]);
+});
+
+test('onStep does not fire when teardown happens during a step', async () => {
+  let disposed = false;
+  const updates = [];
+  const finished = await runBuildSteps(
+    [
+      () => undefined,
+      async () => {
+        await Promise.resolve();
+        disposed = true;
+      },
+      () => undefined,
+    ],
+    () => disposed,
+    (done, total) => updates.push([done, total]),
+  );
+  expect(finished).toBe(false);
+  expect(updates).toEqual([[1, 3]]);
+});

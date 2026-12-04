@@ -2,6 +2,7 @@ import { writable } from 'svelte/store';
 
 interface JourneyState {
   ready: boolean;
+  loadProgress: number;
   moving: boolean;
   stop: number;
   cameraSettled: boolean;
@@ -11,6 +12,7 @@ interface JourneyState {
 export function createJourneyState() {
   return writable<JourneyState>({
     ready: false,
+    loadProgress: 0,
     moving: false,
     stop: 0,
     cameraSettled: false,

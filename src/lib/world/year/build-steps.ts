@@ -11,10 +11,17 @@ export type BuildStep = () => void | Promise<void>;
  * unmounted world keeps building into a scene that nobody renders. Returns true
  * only when every step ran to the end.
  */
-export async function runBuildSteps(steps: readonly BuildStep[], isDestroyed: () => boolean): Promise<boolean> {
-  for (const step of steps) {
+export async function runBuildSteps(
+  steps: readonly BuildStep[],
+  isDestroyed: () => boolean,
+  onStep?: (done: number, total: number) => void,
+): Promise<boolean> {
+  const total = steps.length;
+  for (let i = 0; i < total; i++) {
     if (isDestroyed()) return false;
-    await step();
+    await steps[i]();
+    if (isDestroyed()) return false;
+    onStep?.(i + 1, total);
   }
   return !isDestroyed();
 }

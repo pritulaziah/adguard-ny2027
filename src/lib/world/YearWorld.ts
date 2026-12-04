@@ -158,6 +158,9 @@ export class YearWorld {
         () => precompileRoute(this.renderer, this.scene, this.camera),
       ],
       () => this.phase.stopped,
+      (done, total) => {
+        this.journey.update(s => ({ ...s, loadProgress: done / total }));
+      },
     );
     if (!finished) return false;
 
@@ -167,7 +170,7 @@ export class YearWorld {
     // Draw the first frame behind the loading screen. Pipeline and buffer setup
     // happens here, so the reveal shows a finished frame instead of a stall.
     this.renderer.render(this.scene, this.camera);
-    this.journey.update(s => ({ ...s, ready: true, cameraSettled: true }));
+    this.journey.update(s => ({ ...s, ready: true, loadProgress: 1, cameraSettled: true }));
     return this.phase.markLive();
   }
 
