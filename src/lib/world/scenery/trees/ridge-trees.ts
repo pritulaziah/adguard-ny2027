@@ -85,18 +85,18 @@ export function addDistantRidgeTrees(ctx: PaperSurface): void {
     { x: stopX(3) - 3.2, kind: 'round', color: '#8aa47d', scale: 0.66 },
     { x: stopX(3) + 3.7, kind: 'round', color: '#7a9671', scale: 0.72 },
     // Summer broadleaf silhouettes beyond the distant stream.
-    { x: stopX(4) - 2.45, kind: 'round', color: '#73988c', scale: 0.82 },
+    { x: stopX(4) - 6.0, kind: 'round', color: '#73988c', scale: 0.82 },
     { x: stopX(4) + 4.45, kind: 'round', color: '#7e9f91', scale: 0.9 },
     // Autumn
-    { x: stopX(5) - 2.6, kind: 'round', color: '#ad7d58', scale: 0.84 },
-    { x: stopX(5) - 0.9, kind: 'round', color: '#bf9160', scale: 0.68 },
-    { x: stopX(5) + 5.9, kind: 'round', color: '#a86f5f', scale: 0.78 },
-    { x: stopX(6) + 0.95, kind: 'round', color: '#b77d69', scale: 0.82 },
-    { x: stopX(6) + 2.55, kind: 'round', color: '#c48f68', scale: 0.66 },
+    { x: stopX(7) - 2.6, kind: 'round', color: '#ad7d58', scale: 0.84 },
+    { x: stopX(7) - 0.9, kind: 'round', color: '#bf9160', scale: 0.68 },
+    { x: stopX(7) + 5.9, kind: 'round', color: '#a86f5f', scale: 0.78 },
+    { x: stopX(8) + 0.95, kind: 'round', color: '#b77d69', scale: 0.82 },
+    { x: stopX(8) + 2.55, kind: 'round', color: '#c48f68', scale: 0.66 },
     // Winter finale
-    { x: stopX(7) - 3.4, kind: 'fir', color: '#6a7f90', scale: 0.88 },
-    { x: stopX(7) - 1.7, kind: 'fir', color: '#798e9e', scale: 0.72 },
-    { x: stopX(7) + 6.1, kind: 'fir', color: '#697f90', scale: 0.82 },
+    { x: stopX(10) - 3.4, kind: 'fir', color: '#6a7f90', scale: 0.88 },
+    { x: stopX(10) - 1.7, kind: 'fir', color: '#798e9e', scale: 0.72 },
+    { x: stopX(10) + 6.1, kind: 'fir', color: '#697f90', scale: 0.82 },
   ];
 
   for (const item of distantTreeStops) {

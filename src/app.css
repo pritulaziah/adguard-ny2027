@@ -67,11 +67,13 @@ a:focus-visible {
 }
 .wall-copy {
   position: absolute;
-  top: 34%;
+  bottom: 47%;
   left: 50%;
   width: min(44.5em, 90vw);
   font-size: clamp(9px, 1.27vh, 13px);
-  transform: translate(-50%, -50%);
+  opacity: 0;
+  transform: translate(-50%, 0);
+  transition: opacity 140ms ease-out;
   will-change: opacity;
 }
 .wall-copy.is-portrait {
@@ -83,13 +85,6 @@ a:focus-visible {
   padding: 0.56em 0.89em;
   color: #fff6e4;
   text-shadow: 1px 2px 0 #2b254219;
-}
-.wall-eyebrow {
-  margin: 0 0 1.07em;
-  font-size: clamp(10px, 0.78em, 12px);
-  font-weight: 600;
-  letter-spacing: 0.23em;
-  opacity: 0.9;
 }
 .wall-story h1 {
   margin: 0 0 0.18em;
@@ -167,10 +162,6 @@ a:focus-visible {
   font-size: clamp(16px, 1.83em, 24px);
   margin-top: 0.67em;
 }
-.is-portrait .wall-eyebrow {
-  font-size: clamp(10px, 0.89em, 12px);
-  margin-bottom: 1.31em;
-}
 .is-portrait .wall-story a {
   font-size: 1.72em;
   margin-top: 1.11em;
@@ -180,6 +171,8 @@ a:focus-visible {
 }
 .wall-copy.is-finale {
   top: 21%;
+  bottom: auto;
+  transform: translate(-50%, -50%);
 }
 .is-finale .wall-story {
   text-align: center;
@@ -348,17 +341,22 @@ a:focus-visible {
   }
 }
 @media (max-width: 900px) {
-  /* Anchor a narrow card at its top edge. Bound the type at both ends, so
-     phones stay readable and a portrait tablet does not enlarge the copy. */
-  .wall-copy,
+  /* Anchor a narrow story card at its bottom edge, so the space under it stays
+     equal on every story. The finale keeps its top anchor. Bound the type at
+     both ends, so phones stay readable and a portrait tablet does not enlarge
+     the copy. */
+  .wall-copy {
+    top: auto;
+    bottom: max(84px, 14vh);
+    transform: translateX(-50%);
+    width: min(44.5em, 90vw);
+    font-size: clamp(9px, min(1.75vw, 1.27vh), 13px);
+  }
   .wall-copy.is-finale,
   .wall-copy.is-finale.is-portrait {
     top: max(84px, 14vh);
+    bottom: auto;
     transform: translateX(-50%);
-  }
-  .wall-copy {
-    width: min(44.5em, 90vw);
-    font-size: clamp(9px, min(1.75vw, 1.27vh), 13px);
   }
   .wall-copy.is-portrait {
     width: min(36em, 88vw);
@@ -370,6 +368,7 @@ a:focus-visible {
   .wall-copy,
   .wall-copy.is-finale {
     top: max(20px, env(safe-area-inset-top));
+    bottom: auto;
     left: max(32px, env(safe-area-inset-left));
     right: max(32px, env(safe-area-inset-right));
     width: auto;
@@ -381,13 +380,9 @@ a:focus-visible {
   .wall-story {
     display: grid;
     grid-template-columns: 1fr 1.3fr;
-    grid-template-areas: 'eyebrow eyebrow' 'title summary' 'action note';
+    grid-template-areas: 'title summary' 'action note';
     gap: 8px clamp(16px, 3vw, 32px);
     padding: 0;
-  }
-  .wall-eyebrow {
-    grid-area: eyebrow;
-    margin: 0;
   }
   .wall-copy .wall-story h1,
   .wall-copy.is-finale .wall-story.welcome h1 {

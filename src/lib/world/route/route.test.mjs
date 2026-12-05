@@ -3,7 +3,6 @@ import {
   JourneyMotion,
   STOP_COUNT,
   SUMMER_END,
-  SUMMER_EXTENSION,
   SUMMER_START,
   routeDistance,
   routeProgress,
@@ -209,17 +208,29 @@ test('reset returns the vehicle to the start', () => {
 });
 
 test('the route continues through the finale after the stories', () => {
-  expect(STOP_COUNT).toBe(7);
+  expect(STOP_COUNT).toBe(10);
   close(stopX(0), 0);
-  close(stopX(7), STORY_END);
-  close(STORY_END, 7 * STOP_SPACING + SUMMER_EXTENSION);
+  close(stopX(10), STORY_END);
+  close(STORY_END, 10 * STOP_SPACING);
   close(JOURNEY_END, STORY_END + 6);
   expect(JOURNEY_END).toBeLessThan(TRACK_LENGTH);
   close(TRACK_LENGTH, STORY_END + 14);
 });
 
 test('each stop sits inside its named season', () => {
-  const expected = ['winter-start', 'winter-start', 'spring', 'spring', 'summer', 'autumn', 'autumn', 'winter-end'];
+  const expected = [
+    'winter-start',
+    'winter-start',
+    'spring',
+    'spring',
+    'summer',
+    'summer',
+    'summer',
+    'autumn',
+    'autumn',
+    'autumn',
+    'winter-end',
+  ];
   expected.forEach((season, index) => {
     expect(seasonAt(stopX(index)), `stop ${index}`).toBe(season);
   });
@@ -227,11 +238,11 @@ test('each stop sits inside its named season', () => {
 
 test('season borders follow the extended summer route', () => {
   close(SUMMER_START, 3.5 * STOP_SPACING);
-  close(SUMMER_END, 4.5 * STOP_SPACING);
+  close(SUMMER_END, 6.5 * STOP_SPACING);
   close(SEASON_BORDERS.spring, routeDistance(1.5 * STOP_SPACING));
   close(SEASON_BORDERS.summer, routeDistance(SUMMER_START));
   close(SEASON_BORDERS.autumn, routeDistance(SUMMER_END));
-  close(SEASON_BORDERS.winterEnd, routeDistance(6.5 * STOP_SPACING));
+  close(SEASON_BORDERS.winterEnd, routeDistance(9.5 * STOP_SPACING));
 });
 
 test('the midpoint between two stops shows no story', () => {
@@ -248,15 +259,13 @@ test('season centers land inside their own season', () => {
   }
 });
 
-test('summer gains distance while the other seasons retain their length', () => {
-  close(SEASON_BORDERS.autumn - SEASON_BORDERS.summer, STOP_SPACING + SUMMER_EXTENSION);
-  close(SEASON_BORDERS.winterEnd - SEASON_BORDERS.autumn, 2 * STOP_SPACING);
-  close(stopX(3), 3 * STOP_SPACING);
-  close(stopX(4), 4 * STOP_SPACING + SUMMER_EXTENSION / 2);
-  for (let i = 5; i <= STOP_COUNT; i++) close(stopX(i), i * STOP_SPACING + SUMMER_EXTENSION);
+test('every story stop keeps the same spacing', () => {
+  for (let i = 1; i <= STOP_COUNT; i++) close(stopX(i) - stopX(i - 1), STOP_SPACING);
+  close(SEASON_BORDERS.autumn - SEASON_BORDERS.summer, 3 * STOP_SPACING);
+  close(SEASON_BORDERS.winterEnd - SEASON_BORDERS.autumn, 3 * STOP_SPACING);
 });
 
-test('navigation and nearest stops follow the longer river section', () => {
+test('navigation and nearest stops follow the stop spacing', () => {
   for (let index = 0; index <= STOP_COUNT; index += 0.25) {
     close(routeProgress(stopX(index)), index);
   }

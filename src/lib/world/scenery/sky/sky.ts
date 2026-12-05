@@ -62,7 +62,7 @@ function addSun(assets: PaperAssets, parent: THREE.Object3D, x: number): void {
 /** Soft sky clouds, winter moons & stars, the summer sun, and distant birds. */
 export function addSkyDetails(ctx: PaperSurface & CanvasAndAnimator): void {
   const firstMoon = { x: -6.8, y: 8.9 };
-  const lastMoon = { x: stopX(7) + 10.8, y: 8.8 };
+  const lastMoon = { x: stopX(10) + 10.8, y: 8.8 };
   const sunX = seasonCenter('summer') - 0.1;
   addSkyClouds(ctx, [
     { index: 0, ...firstMoon, z: MOON_Z, period: 72, phase: 0 },
@@ -78,9 +78,9 @@ export function addSkyDetails(ctx: PaperSurface & CanvasAndAnimator): void {
     [-1.8, 9.5, 0.12],
     [7.8, 9.2, 0.15],
     [12.5, 9.4, 0.11],
-    [stopX(7) - 5.5, 9.1, 0.15],
-    [stopX(7) + 1.8, 9.5, 0.13],
-    [stopX(7) + 9.2, 8.9, 0.14],
+    [stopX(10) - 5.5, 9.1, 0.15],
+    [stopX(10) + 1.8, 9.5, 0.13],
+    [stopX(10) + 9.2, 8.9, 0.14],
   ];
   for (const [sx, sy, sr] of starSpots) addStar(ctx.assets, ctx.group, sx, sy, sr);
 

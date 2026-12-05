@@ -1,17 +1,24 @@
 import type { Interaction } from './i18n';
 
+/** Short notes under the "Did you know?" title of a figure. */
 export const figureFacts: Record<Interaction, string> = {
-  deer: 'Click the glowing marks on figures and objects to learn a fact about this year.',
-  snowman:
-    'SafariConverterLib in iOS 4.5.15 handles complex filtering rules faster, so tricky ads are easier to catch.',
-  bird: 'Version 5.4 can share all extension settings as a link, handy after a browser reinstall.',
-  fox: 'Meta Quest Browser supports around 10 extensions, and AdGuard is one of the first ad blockers there.',
-  hedgehog: 'AdGuard works in Meta Quest Browser on Quest 2, Quest Pro, Quest 3, and Quest 3S.',
-  frog: 'In version 5.4, custom filters in MV3 can update separately from the extension again.',
-  beehive: 'Statistics in Windows 8.0 breaks requests down by company, app, and domain.',
-  cow: 'Version 8.0 filters HTTPS at the level of a path, so one part of a site can load and another can be blocked.',
-  squirrel: 'AdGuard Mini 3.0 blocks ads in Samsung Browser and Yandex Browser through the Content Blocking API.',
-  bunny: 'Video browser in AdGuard Mini 3.0 plays YouTube videos without ads.',
-  cat: 'AdGuard Home v1.0 brought 22 stability improvements and one behavioral change over v0.107.80.',
-  owl: 'AdGuard Home began as a prototype in 2018 and reached its first stable release with version 1.0.',
+  deer: 'Every glowing mark on the route hides a fact about 2026.',
+  penguin: 'TrustTunnel runs open clients on Windows, macOS, Linux, iOS, and Android.',
+  snowman: 'TrustTunnel hides inside regular HTTPS traffic.',
+  bird: 'Extension 5.4 can share all settings as one link.',
+  fox: 'Meta Quest Browser supports only about 10 extensions.',
+  hedgehog: 'AdGuard works on Quest 2, Pro, 3, and 3S.',
+  frog: 'Custom filters in MV3 update on their own again.',
+  sheep: 'Android TV v2.16.2 lets you pick which TV apps use the VPN.',
+  stork: 'The local SOCKS5 proxy in v2.16.2 asks for a login and password.',
+  bear: 'AdGuard VPN v2.10 supports full keyboard navigation on desktop.',
+  rooster: 'VoiceOver on Mac reads VPN controls, exclusions, and stats.',
+  beehive: 'Windows 8.0 sorts requests by company, app, and domain.',
+  cow: 'Windows 8.0 filters traffic from every app.',
+  squirrel: 'Mini 3.0 blocks ads in Samsung and Yandex browsers.',
+  bunny: 'Mini 3.0 plays YouTube videos without ads.',
+  cat: 'ABDS 2026 brought the ad blocking community to Copenhagen.',
+  mouse: 'The ninth summit ran across two stages for the first time.',
+  wolf: 'Home 1.0 brought 22 stability fixes.',
+  owl: 'AdGuard Home began as a prototype in 2018.',
 };

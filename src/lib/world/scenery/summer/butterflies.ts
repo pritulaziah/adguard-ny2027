@@ -1,4 +1,3 @@
-import { stopX } from '../../route/route';
 import type { CanvasAndAnimator } from '../../scene-context';
 import { butterfly, butterflyWing } from './butterfly-motion';
 import { shapeFrom } from '../../paper/paper-geometry';
@@ -44,10 +43,10 @@ const SPECS: ButterflySpec[] = [
 ];
 
 /** Warm paper butterflies fluttering above the summer sunflowers, clear of the road and story. */
-export function addSummerButterflies(ctx: CanvasAndAnimator): void {
+export function addSummerButterflies(ctx: CanvasAndAnimator, centerX: number): void {
   for (const [index, spec] of SPECS.entries()) {
     const insect = ctx.detail('summer-butterfly', {
-      x: stopX(4) + spec.dx,
+      x: centerX + spec.dx,
       z: spec.z,
       scale: spec.size,
       y: spec.y,

@@ -4,7 +4,7 @@ import { createPaperScenery } from './index.ts';
 import { PaperAssets } from '../paper/paper-assets.ts';
 import { still } from '../part-motion.ts';
 import { createScalarUniform } from '../paper/paper-materials.ts';
-import { STORY_END, stopX } from '../route/route.ts';
+import { STORY_END, TRACK_LENGTH, stopX } from '../route/route.ts';
 import { CameraRig } from '../year/camera/camera.ts';
 
 test('every scenery object has its own mesh and keeps colors', async () => {
@@ -24,7 +24,7 @@ test('every scenery object has its own mesh and keeps colors', async () => {
   for (const part of set.scene.animated) {
     expect(Number.isFinite(part.worldX), part.mesh.name).toBe(true);
     expect(part.worldX).toBeGreaterThan(-20);
-    expect(part.worldX).toBeLessThan(120);
+    expect(part.worldX).toBeLessThan(TRACK_LENGTH);
   }
 
   // A figure's head, eyes, and accessories must act as one paper puppet.
@@ -65,24 +65,28 @@ test('every scenery object has its own mesh and keeps colors', async () => {
   expect(meshes).toBeLessThan(260);
   expect(unnamed).toBe(0);
 
-  // Each story after winter has one fact on either side of its centre.
+  // Every story stop keeps two figures on opposite sides of its centre.
   const pairs = [
-    ['fox', 'hedgehog'],
-    ['bird', 'frog'],
-    ['cow', 'beehive'],
-    ['bunny', 'squirrel'],
-    ['cat', 'owl'],
+    { animals: ['penguin', 'snowman'], stop: 1 },
+    { animals: ['fox', 'hedgehog'], stop: 2 },
+    { animals: ['bird', 'frog'], stop: 3 },
+    { animals: ['sheep', 'stork'], stop: 4 },
+    { animals: ['bear', 'rooster'], stop: 5 },
+    { animals: ['cow', 'beehive'], stop: 6 },
+    { animals: ['bunny', 'squirrel'], stop: 7 },
+    { animals: ['cat', 'mouse'], stop: 8 },
+    { animals: ['owl', 'wolf'], stop: 9 },
   ];
   // The mascots are still figures: they hold no mark, so no anchor.
-  expect([...set.anchors.keys()].sort()).toEqual(['deer', 'snowman', ...pairs.flat()].sort());
+  expect([...set.anchors.keys()].sort()).toEqual(['deer', ...pairs.flatMap(pair => pair.animals)].sort());
   expect(set.scene.group.getObjectsByProperty('name', 'paper-snowman')).toHaveLength(1);
   set.scene.group.updateMatrixWorld(true);
-  for (const [index, pair] of pairs.entries()) {
-    const centre = stopX(index + 2);
-    const left = set.anchors.get(pair[0]).getWorldPosition(new THREE.Vector3());
-    const right = set.anchors.get(pair[1]).getWorldPosition(new THREE.Vector3());
-    expect(left.x, `${pair[0]} is left of its story`).toBeLessThan(centre - 2);
-    expect(right.x, `${pair[1]} is right of its story`).toBeGreaterThan(centre + 2);
+  for (const { animals, stop } of pairs) {
+    const centre = stopX(stop);
+    const left = set.anchors.get(animals[0]).getWorldPosition(new THREE.Vector3());
+    const right = set.anchors.get(animals[1]).getWorldPosition(new THREE.Vector3());
+    expect(left.x, `${animals[0]} is left of its story`).toBeLessThan(centre - 2);
+    expect(right.x, `${animals[1]} is right of its story`).toBeGreaterThan(centre + 2);
     expect(centre - left.x).toBeLessThan(4.5);
     expect(right.x - centre).toBeLessThan(4.5);
   }
@@ -132,7 +136,7 @@ test('main trees keep a similar apparent height across seasons while distant tre
     const bottom = new THREE.Vector3(tree.position.x, bounds.min.y, tree.position.z).project(camera);
     heights.push(top.y - bottom.y);
   }
-  expect(mainTrees).toHaveLength(19);
+  expect(mainTrees).toHaveLength(25);
   expect(Math.max(...heights) / Math.min(...heights), 'near-tree heights vary by at most 20%').toBeLessThanOrEqual(1.2);
   const distant = set.scene.group.getObjectsByProperty('name', 'distant-ridge-tree');
   expect(distant.length).toBeGreaterThan(10);

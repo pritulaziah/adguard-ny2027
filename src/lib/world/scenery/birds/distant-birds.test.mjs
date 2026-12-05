@@ -69,9 +69,12 @@ test('each season has exactly one bird species with no empty route interval', ()
     [stopX(2), 'swallow'],
     [stopX(3), 'swallow'],
     [stopX(4), 'stork'],
-    [stopX(5), 'goose'],
-    [stopX(6), 'goose'],
-    [stopX(7), 'bullfinch'],
+    [stopX(5), 'stork'],
+    [stopX(6), 'stork'],
+    [stopX(7), 'goose'],
+    [stopX(8), 'goose'],
+    [stopX(9), 'goose'],
+    [stopX(10), 'bullfinch'],
   ];
   for (const [distance, species] of stopExpectations) {
     const visible = [];
@@ -127,10 +130,10 @@ test('all four seasonal species have distinct 3D paper silhouettes inside the ca
         : data.season === 'spring'
           ? [stopX(2), stopX(3)]
           : data.season === 'summer'
-            ? [stopX(4)]
+            ? [stopX(4), stopX(6)]
             : data.season === 'autumn'
-              ? [stopX(5), stopX(6)]
-              : [stopX(7), stopX(7) + 6];
+              ? [stopX(7), stopX(9)]
+              : [stopX(10), stopX(10) + 6];
 
     for (const distance of testDistances) {
       rig.update(1, true, distance, 0);

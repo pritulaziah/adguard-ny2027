@@ -96,8 +96,8 @@ test('summer butterflies stay left of the beehive, clear of the story and road',
     expect(butterfly.worldX, 'butterfly stays left of the hive').toBeLessThan(hive.position.x - 2);
     // The flight path stays outside the central story corridor and the road lane.
     for (let t = 0; t < 36; t += 0.15) {
-      butterfly.apply(butterfly, { time: t, delta: 1 / 60, reduced: false, distance: stopX(4) });
-      expect(Math.abs(butterfly.mesh.position.x - stopX(4))).toBeGreaterThan(2);
+      butterfly.apply(butterfly, { time: t, delta: 1 / 60, reduced: false, distance: stopX(6) });
+      expect(Math.abs(butterfly.mesh.position.x - stopX(6))).toBeGreaterThan(2);
       expect(butterfly.mesh.position.z < -0.25 || butterfly.mesh.position.z > 0.3).toBe(true);
     }
   }
@@ -109,24 +109,27 @@ test('summer meadow trees stay clear of the autumn trees and the central story',
   const root = new THREE.Group();
   const details = [];
   const assets = new PaperAssets();
-  addSummerMeadow({
-    assets,
-    group: root,
-    detail: (name, at) => {
-      const detail = new PaperDetail(assets, root, name, at.x, at.y ?? 0.34, at.z ?? 0, at.scale ?? 1);
-      details.push(detail);
-      return detail;
+  addSummerMeadow(
+    {
+      assets,
+      group: root,
+      detail: (name, at) => {
+        const detail = new PaperDetail(assets, root, name, at.x, at.y ?? 0.34, at.z ?? 0, at.scale ?? 1);
+        details.push(detail);
+        return detail;
+      },
+      place: (name, at) => {
+        const group = new THREE.Group();
+        group.name = name;
+        group.position.set(at.x, at.y ?? 0.34, at.z ?? 0);
+        group.scale.setScalar(at.scale ?? 1);
+        root.add(group);
+        return group;
+      },
+      animate: () => {},
     },
-    place: (name, at) => {
-      const group = new THREE.Group();
-      group.name = name;
-      group.position.set(at.x, at.y ?? 0.34, at.z ?? 0);
-      group.scale.setScalar(at.scale ?? 1);
-      root.add(group);
-      return group;
-    },
-    animate: () => {},
-  });
+    stopX(6),
+  );
   const trees = details.filter(detail => ['summer-meadow-linden', 'summer-meadow-birch'].includes(detail.group.name));
   expect(trees).toHaveLength(2);
   for (const detail of trees) {
@@ -136,10 +139,10 @@ test('summer meadow trees stay clear of the autumn trees and the central story',
     detail.group.add(mesh);
     root.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(mesh);
-    // The first autumn canopy begins near stopX(4) + 4.9.
-    expect(box.max.x).toBeLessThan(stopX(4) + 4.8);
-    expect(box.min.x).toBeGreaterThan(stopX(4) - 6.0);
-    const inCentre = box.min.x < stopX(4) + 2 && box.max.x > stopX(4) - 2;
+    // The meadow trees stay clear of the story column.
+    expect(box.max.x).toBeLessThan(stopX(6) + 4.8);
+    expect(box.min.x).toBeGreaterThan(stopX(6) - 6.0);
+    const inCentre = box.min.x < stopX(6) + 2 && box.max.x > stopX(6) - 2;
     expect(inCentre, `${detail.group.name} stays outside the story column`).toBe(false);
     geometry.dispose();
   }
@@ -154,7 +157,7 @@ test('autumn undergrowth stays inside its season and leaves the road and figures
   expect(floor.some(plant => plant.position.z > 1)).toBe(true);
   expect(floor.some(plant => plant.position.z < -0.5)).toBe(true);
 
-  const figures = ['paper-bunny', 'paper-squirrel', 'paper-cat'].map(name => ({
+  const figures = ['paper-bunny', 'paper-squirrel', 'paper-cat', 'paper-mouse', 'paper-wolf'].map(name => ({
     name,
     box: new THREE.Box3().setFromObject(set.scene.group.getObjectByName(name)),
   }));

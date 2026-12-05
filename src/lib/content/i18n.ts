@@ -1,6 +1,24 @@
 /** A figure whose paper note opens from its mark. */
 export type Interaction =
-  'deer' | 'snowman' | 'fox' | 'hedgehog' | 'bird' | 'frog' | 'cow' | 'beehive' | 'bunny' | 'squirrel' | 'cat' | 'owl';
+  | 'deer'
+  | 'penguin'
+  | 'snowman'
+  | 'fox'
+  | 'hedgehog'
+  | 'bird'
+  | 'frog'
+  | 'sheep'
+  | 'stork'
+  | 'bear'
+  | 'rooster'
+  | 'cow'
+  | 'beehive'
+  | 'bunny'
+  | 'squirrel'
+  | 'cat'
+  | 'mouse'
+  | 'wolf'
+  | 'owl';
 /** One of the three paper figures in front of the finale tree. */
 export type MascotName = 'agnar' | 'tengu' | 'diana';
 
@@ -11,8 +29,6 @@ export interface Copy {
   webglError: string;
   retry: string;
   station: string;
-  story: string;
-  year: string;
   welcomeTitle: string;
   welcomeSummary: string;
   welcomeNote: string;
@@ -30,26 +46,31 @@ export const copy: Copy = {
   webglError: 'The 3D scene could not open. Refresh the page in a browser with WebGPU or WebGL2 support.',
   retry: 'Try again',
   station: 'New Year',
-  story: 'STORY',
-  year: '2026 IN REVIEW',
   welcomeTitle: 'Let’s remember\na good year',
-  welcomeSummary: 'A big year. Six stories about what we achieved together.',
+  welcomeSummary: 'A big year. Nine stories about what we achieved together.',
   welcomeNote: 'Look around — this paper world is full of life.',
   finalTitle: 'Next stop —\na new year!',
   finalSummary: 'Thank you for being with us. Here’s to more good things and fewer distractions in 2027.',
   finalNote: 'The road ends here.',
   interactions: {
     deer: { label: 'Say hello to the deer' },
-    snowman: { label: 'Hear a fact about AdGuard for iOS' },
+    penguin: { label: 'Say hello to the penguin' },
+    snowman: { label: 'Hear a fact about TrustTunnel' },
     fox: { label: 'Wake the fox' },
     hedgehog: { label: 'Say hello to the hedgehog' },
     bird: { label: 'Listen to the bird' },
     frog: { label: 'Call the frog' },
+    sheep: { label: 'Say hello to the sheep' },
+    stork: { label: 'Say hello to the stork' },
+    bear: { label: 'Say hello to the bear' },
+    rooster: { label: 'Listen to the rooster' },
     cow: { label: 'Say hello to the cow' },
     beehive: { label: 'Look inside the beehive' },
-    cat: { label: 'Call the cat' },
     bunny: { label: 'Say hello to the bunny' },
     squirrel: { label: 'Call the squirrel' },
+    cat: { label: 'Call the cat' },
+    mouse: { label: 'Say hello to the mouse' },
+    wolf: { label: 'Say hello to the wolf' },
     owl: { label: 'Say hello to the owl' },
   },
 };

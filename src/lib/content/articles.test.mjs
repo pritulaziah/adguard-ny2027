@@ -5,7 +5,17 @@ import { expect, test } from 'vitest';
 import { articles } from './articles.ts';
 import { copy } from './i18n.ts';
 
-const routeOrder = ['ios-pqc', 'quest', 'extension', 'windows', 'mini-android', 'home'];
+const routeOrder = [
+  'trusttunnel',
+  'quest',
+  'extension',
+  'android-tv',
+  'accessibility',
+  'windows',
+  'mini-android',
+  'abds',
+  'home',
+];
 
 test('every story carries a unique complete record', () => {
   expect(new Set(articles.map(article => article.id)).size).toBe(articles.length);
@@ -52,32 +62,27 @@ test('the home article is found by id', () => {
 });
 
 test('every story is on the route', () => {
-  expect(articles.length).toBe(6);
+  expect(articles.length).toBe(9);
   expect(articles.map(article => article.id)).toEqual(routeOrder);
 });
 
 test('release links use the english blog prefix', () => {
   for (const article of articles) {
-    expect(article.link.startsWith('https://adguard.com/en/blog/'), `${article.id} EN link`).toBe(true);
+    expect(/^https:\/\/(adguard|adguard-vpn)\.com\/en\/blog\//.test(article.link), `${article.id} EN link`).toBe(true);
     expect(article.link.includes('/ru/blog/'), `${article.id} EN link keeps no RU prefix`).toBe(false);
   }
 });
 
 test('release links follow the blog address of the story', () => {
-  for (let index = 0; index < routeOrder.length; index++) {
-    const id = routeOrder[index];
-    const link = new URL(articles[index].link);
-    expect(link.host, `${id} host`).toBe('adguard.com');
+  for (const article of articles) {
+    const link = new URL(article.link);
+    expect(['adguard.com', 'adguard-vpn.com'], `${article.id} host`).toContain(link.host);
     const parts = link.pathname.split('/');
-    expect(parts.slice(0, 3), `${id} path`).toEqual(['', 'en', 'blog']);
-    if (id === 'home') {
-      expect(parts[3], 'Home post address').toBe('adguard-home-v-1-0.html');
-    } else {
-      expect(parts[3].endsWith('.html'), `${id} post address`).toBe(true);
-    }
+    expect(parts.slice(0, 3), `${article.id} path`).toEqual(['', 'en', 'blog']);
+    expect(parts[3].endsWith('.html'), `${article.id} post address`).toBe(true);
   }
 });
 
-test('the welcome copy counts six stories', () => {
-  expect(copy.welcomeSummary.includes('Six stories')).toBe(true);
+test('the welcome copy counts nine stories', () => {
+  expect(copy.welcomeSummary.includes('Nine stories')).toBe(true);
 });

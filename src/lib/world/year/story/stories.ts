@@ -1,41 +1,42 @@
 import { mount, unmount } from 'svelte';
-import * as THREE from 'three';
 import WallStory from '../../../ui/WallStory.svelte';
-import { STOP_COUNT, stopX } from '../../route/route';
-import { FINALE_STORY_X } from '../../route/finale';
+import { STOP_COUNT, stopIndexAt } from '../../route/route';
 
 interface Story {
   element: HTMLDivElement;
   component: ReturnType<typeof mount>;
-  x: number;
-  /** Last states written to the DOM, so a still frame does no style work. */
-  shown: boolean;
+  /** The stop this card shows. */
+  index: number;
   active: boolean;
-  opacity: number;
 }
 
-/** One screen-space story card above every stop. */
+/**
+ * One screen-space card at every stop. The nearest card fades in as the reader
+ * approaches and the last one fades out behind a short crossfade, so the card
+ * never leaves the screen without a clickable button.
+ */
 export class StoryLayer {
   private stories: Story[] = [];
-  /** The last viewport shape, so a card created later starts in the right layout. */
   private portrait = false;
 
   constructor(private readonly layer: HTMLDivElement) {}
 
   create(): void {
     for (let index = 0; index <= STOP_COUNT; index++) {
-      const x = index === STOP_COUNT ? FINALE_STORY_X : stopX(index);
+      const active = index === 0;
       const element = document.createElement('div');
       element.className = 'wall-copy';
       if (this.portrait) element.classList.add('is-portrait');
       if (index === STOP_COUNT) element.classList.add('is-finale');
+      element.style.opacity = active ? '1' : '0';
+      element.inert = !active;
+      element.setAttribute('aria-hidden', String(!active));
       const component = mount(WallStory, { target: element, props: { index } });
-      // Stories live in screen space, so every viewport centres them the same way
-      // and keeps text steady while the 3D planes shift behind and in front.
+      // Stories live in screen space, so every viewport centres them the same way.
       this.layer.append(element);
       // The copy stays click-through; the story button opts back into pointer events.
       element.style.pointerEvents = 'none';
-      this.stories.push({ element, component, x, shown: true, active: false, opacity: 1 });
+      this.stories.push({ element, component, index, active });
     }
   }
 
@@ -45,29 +46,14 @@ export class StoryLayer {
   }
 
   update(distance: number): void {
-    const storyDistance = Math.min(distance, FINALE_STORY_X);
+    const activeIndex = stopIndexAt(distance);
     for (const story of this.stories) {
-      const absDiff = Math.abs(story.x - storyDistance);
-      const opacity = 1 - THREE.MathUtils.smoothstep(absDiff, 1.5, 4.7);
-      const shown = opacity > 0.004;
-      const active = shown && opacity > 0.85;
-      if (shown !== story.shown) {
-        story.shown = shown;
-        story.element.style.display = shown ? '' : 'none';
-      }
-      // The card is a screen-space DOM box, so quantize the opacity to 0.01:
-      // a step that small is invisible, and a moving card writes five times less.
-      const rounded = Math.round(opacity * 100) / 100;
-      if (shown && rounded !== story.opacity) {
-        story.opacity = rounded;
-        story.element.style.opacity = rounded.toFixed(2);
-      }
-      // Touch the DOM only when the state really changes.
-      if (active !== story.active) {
-        story.active = active;
-        story.element.inert = !active;
-        story.element.setAttribute('aria-hidden', String(!active));
-      }
+      const active = story.index === activeIndex;
+      if (active === story.active) continue;
+      story.active = active;
+      story.element.style.opacity = active ? '1' : '0';
+      story.element.inert = !active;
+      story.element.setAttribute('aria-hidden', String(!active));
     }
   }
 

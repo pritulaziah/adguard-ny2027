@@ -1,31 +1,22 @@
 /** One knob that stretches every scene along the route. */
 export const STRETCH = 1.15;
-export const STOP_COUNT = 7;
+export const STOP_COUNT = 10;
 export const STOP_SPACING = 11 * STRETCH;
-/** Additional river distance, inserted only inside the summer section. */
-export const SUMMER_EXTENSION = 3;
 /**
- * The summer limits in the shorter route units. `routeDistance` adds
- * `SUMMER_EXTENSION` between them. `seasons.ts` builds the summer borders from
- * these limits, so the weather band, the stream, and the bridge cannot drift.
+ * The summer limits. `seasons.ts` builds the summer borders from these limits,
+ * so the weather band, the stream, and the bridge cannot drift.
  */
 export const SUMMER_START = 3.5 * STOP_SPACING;
-export const SUMMER_END = 4.5 * STOP_SPACING;
+export const SUMMER_END = 6.5 * STOP_SPACING;
 
-/** Convert the original route distance to the longer summer route. */
+/** Every story stop keeps the same spacing along the route. */
 export function routeDistance(distance: number): number {
-  const fraction = Math.max(0, Math.min(1, (distance - SUMMER_START) / STOP_SPACING));
-  return distance + SUMMER_EXTENSION * fraction;
+  return distance;
 }
 
-/** Fractional stop index, including the unequal summer intervals. */
+/** Fractional stop index for the equal stop spacing. */
 export function routeProgress(distance: number): number {
-  let original = distance;
-  if (distance >= SUMMER_END + SUMMER_EXTENSION) original -= SUMMER_EXTENSION;
-  else if (distance > SUMMER_START) {
-    original = SUMMER_START + (distance - SUMMER_START) / (1 + SUMMER_EXTENSION / STOP_SPACING);
-  }
-  return original / STOP_SPACING;
+  return distance / STOP_SPACING;
 }
 
 /** The last story stands here; the road continues past it. */

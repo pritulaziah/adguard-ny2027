@@ -3,9 +3,49 @@ import * as THREE from 'three';
 import { PaperAssets } from '../paper/paper-assets.ts';
 import { PaperDetail } from '../paper/paper-detail.ts';
 import { sparkPoint } from '../year/sparks.ts';
-import { Beehive, Bird, Bunny, Cat, Cow, Deer, Fox, Hedgehog, Owl, PondWithFrog, Snowman, Squirrel } from './index.ts';
+import {
+  Bear,
+  Beehive,
+  Bird,
+  Bunny,
+  Cat,
+  Cow,
+  Deer,
+  Fox,
+  Hedgehog,
+  Mouse,
+  Owl,
+  Penguin,
+  PondWithFrog,
+  Rooster,
+  Sheep,
+  Snowman,
+  Squirrel,
+  Stork,
+  Wolf,
+} from './index.ts';
 
-const ANIMALS = [Deer, Snowman, Fox, PondWithFrog, Hedgehog, Bird, Squirrel, Owl, Cow, Beehive, Cat, Bunny];
+const ANIMALS = [
+  Deer,
+  Penguin,
+  Snowman,
+  Fox,
+  PondWithFrog,
+  Hedgehog,
+  Bird,
+  Sheep,
+  Stork,
+  Bear,
+  Rooster,
+  Squirrel,
+  Owl,
+  Cow,
+  Beehive,
+  Cat,
+  Mouse,
+  Wolf,
+  Bunny,
+];
 
 function context() {
   const root = new THREE.Group();

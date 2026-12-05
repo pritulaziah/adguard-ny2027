@@ -11,7 +11,7 @@ export function addForegroundFraming(ctx: PaperCanvas): void {
 
   // --- 1. Grounded bottom-edge foreground details (rooted at y = 0.26, below vehicle wheels) ---
   // Winter start and finale: isolated paper snowdrifts.
-  const snowBanks = [-3.2, 4.5, 12.8, stopX(7) - 2.8, stopX(7) + 6.8];
+  const snowBanks = [-3.2, 4.5, 12.8, stopX(10) - 2.8, stopX(10) + 6.8];
   for (let i = 0; i < snowBanks.length; i++) {
     const x = snowBanks[i];
     const bank = fg('fg-snowbank', x, 0.25, FOREGROUND_Z + 0.03 + (i % 2) * 0.14);
@@ -76,7 +76,7 @@ export function addForegroundFraming(ctx: PaperCanvas): void {
   // Small plants frame the autumn road without covering the wheels.
   const autumnSpots = [[8.1, 202688]];
   autumnSpots.forEach(([dx, seed], index) => {
-    const x = stopX(5) + dx;
+    const x = stopX(7) + dx;
     addAutumnFloor(ctx, x, FOREGROUND_Z + 0.01 + (index % 2) * 0.1, seed, 0.78);
   });
 }

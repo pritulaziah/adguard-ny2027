@@ -12,18 +12,16 @@ export function closeStory(): void {
   openStoryId.set(null);
 }
 
-/** The two-digit story number, so the tenth story reads 10 and not 010. */
-export function storyNumber(position: number): string {
-  return String(position).padStart(2, '0');
-}
-
-/** Product name for the dialog eyebrow and the release label. */
+/** Product name for the release label. */
 export const storyProducts: Record<ArticleId, string> = {
-  'ios-pqc': 'AdGuard for iOS',
+  trusttunnel: 'TrustTunnel',
   quest: 'AdGuard on Meta Quest',
   extension: 'AdGuard Browser Extension',
+  'android-tv': 'AdGuard VPN for Android TV',
+  accessibility: 'AdGuard VPN',
   windows: 'AdGuard for Windows',
   'mini-android': 'AdGuard Mini for Android',
+  abds: 'Ad Blocker Developer Summit',
   home: 'AdGuard Home',
 };
 

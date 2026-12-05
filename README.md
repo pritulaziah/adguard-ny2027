@@ -5,7 +5,7 @@ A paper-craft world of AdGuard's 2026 highlights.
 ## Description
 
 AdGuard 2026 in Review turns the year into a paper-craft world with four
-seasons, a welcome, six story stops, and a finale. At each story stop a
+seasons, a welcome, nine story stops, and a finale. At each story stop a
 story fades in. Its button opens a longer release dialog, and question
 marks on the figures behind it show short notes. The page is for AdGuard
 users and anyone who wants a quick tour of what the team shipped in
@@ -27,7 +27,7 @@ users and anyone who wants a quick tour of what the team shipped in
 
 ## Features
 
-- Six stories, one at each story stop, across four seasons.
+- Nine stories, one at each story stop, across four seasons.
 - A release dialog for every story, with a cover image and a link to the
   AdGuard blog.
 - A short note for every interactive figure.

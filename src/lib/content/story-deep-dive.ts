@@ -27,36 +27,45 @@ interface StoryDeepDive {
 }
 
 export const deepDives: Record<ArticleId, StoryDeepDive> = {
-  'ios-pqc': {
-    lead: 'AdGuard for iOS 4.5.15 brings post-quantum cryptography to DNS and smoother rule handling in Safari.',
-    timeline: { from: '4.5', fromLabel: 'the previous iOS release', to: '4.5.15', toLabel: 'post-quantum DNS' },
+  trusttunnel: {
+    lead: 'We promised to open-source the technology behind AdGuard VPN, and in 2026 we delivered. TrustTunnel is a modern, censorship-resistant VPN protocol.',
+    timeline: { from: 'AdGuard VPN', fromLabel: 'a closed protocol', to: 'TrustTunnel', toLabel: 'open source' },
     passages: [
       {
-        heading: 'Post-quantum DNS',
-        body: 'DnsLibs 2.7 adds post-quantum cryptography to DNS over HTTPS, TLS, and QUIC. Protection turns on when you enable DNS protection and pick an AdGuard DNS server.',
+        heading: 'Our VPN protocol, out in the open',
+        body: 'TrustTunnel powers AdGuard VPN on mobile, desktop, and browser extensions. The code and the specification are public under a permissive license.',
       },
       {
-        heading: 'Smoother Safari filtering',
-        body: 'SafariConverterLib now handles complex filtering rules more efficiently. Pages come out cleaner, and tricky ads are easier to catch.',
+        heading: 'Disguised as regular HTTPS traffic',
+        body: 'TrustTunnel blends in with everyday HTTPS traffic over HTTP/2 and HTTP/3. It slips past deep-packet inspection without sacrificing connection speed.',
+      },
+      {
+        heading: 'Open clients and self-hosting',
+        body: 'Reference servers, command-line tools for Windows, macOS, and Linux, and client apps for iOS and Android let anyone run a private tunnel.',
       },
     ],
-    afterword: 'DNS requests now carry encryption built for the threats of the coming years.',
+    afterword: 'The protocol is now public, auditable, and free to build on.',
   },
   quest: {
-    lead: 'AdGuard arrives in Meta Quest Browser as one of the first ad blockers for VR, with support for Quest 2, Pro, 3, and 3S.',
-    timeline: { from: '5.2', fromLabel: 'the browser extension', to: 'Meta Quest', toLabel: 'ad blocking in VR' },
+    lead: 'In 2026 we stepped into virtual reality. AdGuard brought ad blocking and VPN protection to Meta Quest 2, Pro, 3, and 3S.',
+    timeline: {
+      from: 'Browser extension',
+      fromLabel: 'ad blocking in VR',
+      to: 'Meta Quest app',
+      toLabel: 'system-wide VPN protection',
+    },
     passages: [
       {
-        heading: 'One of the first',
-        body: 'AdGuard is one of the first ad-blocking extensions for Meta Quest Browser. The platform supports around 10 extensions in total.',
+        heading: 'AdGuard Browser Extension',
+        body: 'AdGuard became one of the first ad-blocking extensions in Meta Quest Browser. It blocks ads, trackers, and pop-ups while you browse in VR.',
       },
       {
-        heading: 'Four headsets',
-        body: 'AdGuard works on Quest 2, Quest Pro, Quest 3, and Quest 3S. It blocks ads, trackers, pop-ups, and malicious websites.',
+        heading: 'AdGuard VPN Browser Extension',
+        body: 'The VPN extension secures web traffic inside Meta Quest Browser and encrypts connection data in the virtual environment.',
       },
       {
-        heading: 'Extension 5.2 or newer',
-        body: 'Meta Quest Browser needs AdGuard Browser Extension 5.2 or newer. After installation, the extension behaves like its Chrome version.',
+        heading: 'AdGuard VPN app on Meta Horizon Store',
+        body: 'Later in the summer, a standalone VPN app brought system-level encryption to every VR app and game on Meta Quest.',
       },
     ],
     afterword: 'VR browsing now gets the same clean, private web as the desktop.',
@@ -79,6 +88,46 @@ export const deepDives: Record<ArticleId, StoryDeepDive> = {
       },
     ],
     afterword: 'The release makes filtering steadier and setup easy to repeat on any device.',
+  },
+  'android-tv': {
+    lead: 'Watching movies and shows on a smart TV should be effortless. Version 2.16.2 of AdGuard VPN for Android brought App exclusions to Android TV.',
+    timeline: {
+      from: '2.16.1',
+      fromLabel: 'the previous Android build',
+      to: '2.16.2',
+      toLabel: 'App exclusions on TV',
+    },
+    passages: [
+      {
+        heading: 'Tailored streaming on the big screen',
+        body: 'Pick which Android TV apps need the VPN and which do not. Route streaming apps through the tunnel and keep local apps on the home connection.',
+      },
+      {
+        heading: 'Stronger app security',
+        body: 'Integration mode now uses credential-based authentication. The local SOCKS5 proxy also requires a login and password.',
+      },
+    ],
+    afterword: 'Set the TV exclusions once, and the VPN stays out of the way.',
+  },
+  accessibility: {
+    lead: 'Privacy belongs to everyone. In 2026 we completed a major accessibility initiative across the AdGuard VPN desktop apps.',
+    timeline: {
+      from: '2.8',
+      fromLabel: 'the first accessibility work',
+      to: '2.10',
+      toLabel: 'every screen accessible',
+    },
+    passages: [
+      {
+        heading: 'AdGuard VPN for Windows v2.10',
+        body: 'The last sections, Exclusions, Statistics, and Advanced settings, now support keyboards and screen readers. Focus indicators are clear on every screen.',
+      },
+      {
+        heading: 'AdGuard VPN for Mac v2.10',
+        body: 'Apple VoiceOver now reads controls, exclusion lists, and connection metrics. You can manage locations and protect traffic without a mouse.',
+      },
+    ],
+    afterword: 'Every key area of both desktop apps now works with assistive technology.',
   },
   windows: {
     lead: 'AdGuard for Windows 8.0 rebuilds the app around system-wide filtering, with new sections for app control and statistics.',
@@ -122,6 +171,25 @@ export const deepDives: Record<ArticleId, StoryDeepDive> = {
       },
     ],
     afterword: 'A modest browser blocker grew into a lightweight version of the full AdGuard app.',
+  },
+  abds: {
+    lead: 'The Ad Blocker Developer Summit returned to Copenhagen for two days of talks about ad blocking and privacy. AdGuard helped organize the event and took the stage.',
+    timeline: { from: '2018', fromLabel: 'the first summit', to: '2026', toLabel: 'Copenhagen' },
+    passages: [
+      {
+        heading: 'Natalia Sokolova, UX writer',
+        body: 'Natalia spoke about ways to combat behavioral telemetry, such as keystroke timing and scrolling patterns, at the frontend application layer.',
+      },
+      {
+        heading: 'Dmitriy Seregin and Elizaveta Egorova',
+        body: 'The Filters Infra team lead and the software engineer shared AdGuard work with the ad blocking community at the summit.',
+      },
+      {
+        heading: 'Two stages, one community',
+        body: 'ABDS 2026 ran across two stages for the first time. Speakers and guests came from browsers, filter lists, and privacy research.',
+      },
+    ],
+    afterword: 'The ad blocking community left Copenhagen with new ideas and new contacts.',
   },
   home: {
     lead: 'From the first preview in 2018 to version 1.0 in 2026 — a familiar home for your network, rebuilt for what comes next.',

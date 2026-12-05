@@ -4,6 +4,7 @@ import { PaperAssets } from '../../paper/paper-assets.ts';
 import { PaperDetail } from '../../paper/paper-detail.ts';
 import { stopX } from '../../route/route.ts';
 import { SEASON_BORDERS } from '../../route/seasons.ts';
+import { SUMMER_BRIDGE_X } from '../../route/summer-bridge.ts';
 import { farRidgeHeight, nearRidgeHeight } from '../ground/ridges.ts';
 import { addDistantRiver } from './distant-river.ts';
 import {
@@ -52,8 +53,8 @@ test('summer river reaches behind the distant peaks with one bank detail and one
   const bounds = new THREE.Box3().setFromObject(river);
   expect(bounds.min.x).toBeGreaterThan(SEASON_BORDERS.summer);
   expect(bounds.max.x).toBeLessThan(SEASON_BORDERS.autumn);
-  expect(bounds.min.x).toBeLessThan(stopX(4));
-  expect(bounds.max.x).toBeGreaterThan(stopX(4));
+  expect(bounds.min.x).toBeLessThan(SUMMER_BRIDGE_X);
+  expect(bounds.max.x).toBeGreaterThan(SUMMER_BRIDGE_X);
   // Far end tucks behind torn-paper-distant-peaks (z = -7.6); near end reaches foreground.
   expect(bounds.min.z).toBeLessThan(-7.6);
   expect(bounds.max.z).toBeGreaterThan(2);
@@ -94,7 +95,7 @@ test('summer river narrows smoothly toward the horizon and both ridges open a va
   expect(0.1 + nearRidgeHeight(RIVER_NEAR_RIDGE_X)).toBeCloseTo(riverYAtZ(NEAR_RIDGE_Z) - 0.04, 2);
   expect(-0.08 + farRidgeHeight(RIVER_FAR_RIDGE_X)).toBeCloseTo(riverYAtZ(FAR_RIDGE_Z) - 0.04, 2);
 
-  // Far-ridge summer trees at stopX(4) - 2.45 and +4.45 remain seated on raised valley shoulders.
-  expect(-0.08 + farRidgeHeight(stopX(4) - 2.45)).toBeGreaterThan(0.7);
+  // Far-ridge summer trees at stopX(4) - 6.0 and +4.45 remain seated on raised valley shoulders.
+  expect(-0.08 + farRidgeHeight(stopX(4) - 6.0)).toBeGreaterThan(0.7);
   expect(-0.08 + farRidgeHeight(stopX(4) + 4.45)).toBeGreaterThan(0.7);
 });

@@ -73,7 +73,7 @@ test('three existing clouds drift and all fifteen clouds still use one named mes
 test.each([
   [0, 0, 0],
   [4, 1, 1],
-  [7, 2, 2],
+  [10, 2, 2],
 ])('the cloud at stop %s covers its celestial disk and leaves it clear at rest', (stop, cloudIndex, lightIndex) => {
   const { root, parts } = sky();
   const moons = root.getObjectsByProperty('name', 'paper-moon').sort((a, b) => a.position.x - b.position.x);

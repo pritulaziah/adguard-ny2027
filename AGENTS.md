@@ -32,7 +32,7 @@ year without a long list of release notes.
   is `./`, so the site works from a subpath. The WebGL2 fallback, reduced
   motion, keyboard access, and ARIA state must stay. Interface and story
   copy exist in English.
-- **Scale/Scope**: One page, four seasons, a route of story stops, six
+- **Scale/Scope**: One page, four seasons, a route of story stops, nine
   stories, and one release dialog per story. The audience is public.
 
 ## Project Structure

@@ -58,7 +58,6 @@ test('story text and controls keep a readable minimum on short screens', () => {
   for (const [selector, minimum] of [
     ['wall-summary', '18px'],
     ['wall-note', '16px'],
-    ['wall-eyebrow', '10px'],
   ]) {
     const rule = sheet.match(new RegExp(`\\.${selector} \\{([^}]*)\\}`))?.[1] ?? '';
     expect(declaration(rule, 'font-size'), selector).toContain(`clamp(${minimum},`);

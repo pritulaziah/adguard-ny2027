@@ -26,7 +26,7 @@ export const SEASON_BORDERS = {
   spring: routeDistance(1.5 * STOP_SPACING),
   summer: routeDistance(SUMMER_START),
   autumn: routeDistance(SUMMER_END),
-  winterEnd: routeDistance(6.5 * STOP_SPACING),
+  winterEnd: routeDistance(9.5 * STOP_SPACING),
 } as const;
 
 export const WALL_RAMP: SeasonalRamp = scale({
@@ -34,9 +34,9 @@ export const WALL_RAMP: SeasonalRamp = scale({
   stops: [
     { from: 13.0, to: 20.0, color: '#78967c' },
     { from: 35.0, to: 42.0, color: '#5f94b0' },
-    { from: 46.0, to: 53.0, color: '#a87d47' },
-    { from: 57.5, to: 63.5, color: '#a46d6b' },
-    { from: 68.3, to: 74.7, color: '#7588a7' },
+    { from: 66.0, to: 72.0, color: '#a87d47' },
+    { from: 73.0, to: 79.0, color: '#a46d6b' },
+    { from: 100.0, to: 104.5, color: '#7588a7' },
   ],
 });
 
@@ -45,9 +45,9 @@ export const GROUND_RAMP: SeasonalRamp = scale({
   stops: [
     { from: 13.2, to: 19.8, color: '#b2c69e' },
     { from: 35.2, to: 41.8, color: '#dfd096' },
-    { from: 46.2, to: 52.8, color: '#d1ac7f' },
-    { from: 57.5, to: 63.5, color: '#c79c89' },
-    { from: 68.5, to: 74.5, color: '#e4e5db' },
+    { from: 66.2, to: 71.8, color: '#d1ac7f' },
+    { from: 73.0, to: 79.0, color: '#c79c89' },
+    { from: 100.2, to: 104.3, color: '#e4e5db' },
   ],
 });
 
@@ -56,9 +56,9 @@ export const ROAD_RAMP: SeasonalRamp = scale({
   stops: [
     { from: 13.4, to: 19.6, color: '#d4c8ae' },
     { from: 35.4, to: 41.6, color: '#dbc799' },
-    { from: 46.4, to: 52.6, color: '#91877c' },
-    { from: 57.5, to: 63.5, color: '#8a8076' },
-    { from: 68.4, to: 74.6, color: '#e5e7e1' },
+    { from: 66.4, to: 71.6, color: '#91877c' },
+    { from: 73.0, to: 79.0, color: '#8a8076' },
+    { from: 100.1, to: 104.4, color: '#e5e7e1' },
   ],
 });
 
@@ -67,9 +67,9 @@ export const DISTANT_PEAKS_RAMP: SeasonalRamp = scale({
   stops: [
     { from: 13.0, to: 20.0, color: '#83a085' },
     { from: 35.0, to: 42.0, color: '#74a2b2' },
-    { from: 46.0, to: 53.0, color: '#b38c5b' },
-    { from: 57.5, to: 63.5, color: '#ae7c77' },
-    { from: 68.3, to: 74.7, color: '#94a4bd' },
+    { from: 66.0, to: 72.0, color: '#b38c5b' },
+    { from: 73.0, to: 79.0, color: '#ae7c77' },
+    { from: 100.0, to: 104.5, color: '#94a4bd' },
   ],
 });
 
@@ -78,9 +78,9 @@ export const FAR_RIDGE_RAMP: SeasonalRamp = scale({
   stops: [
     { from: 13.0, to: 20.0, color: '#96b192' },
     { from: 35.0, to: 42.0, color: '#8bb091' },
-    { from: 46.0, to: 53.0, color: '#ba9468' },
-    { from: 57.5, to: 63.5, color: '#b48780' },
-    { from: 68.3, to: 74.7, color: '#c1cad5' },
+    { from: 66.0, to: 72.0, color: '#ba9468' },
+    { from: 73.0, to: 79.0, color: '#b48780' },
+    { from: 100.0, to: 104.5, color: '#c1cad5' },
   ],
 });
 
@@ -89,9 +89,9 @@ export const NEAR_RIDGE_RAMP: SeasonalRamp = scale({
   stops: [
     { from: 13.0, to: 20.0, color: '#a8c098' },
     { from: 35.0, to: 42.0, color: '#c4c788' },
-    { from: 46.0, to: 53.0, color: '#ca9f77' },
-    { from: 57.5, to: 63.5, color: '#c39787' },
-    { from: 68.3, to: 74.7, color: '#dce0da' },
+    { from: 66.0, to: 72.0, color: '#ca9f77' },
+    { from: 73.0, to: 79.0, color: '#c39787' },
+    { from: 100.0, to: 104.5, color: '#dce0da' },
   ],
 });
 
@@ -100,9 +100,9 @@ export const FLOOR_RAMP: SeasonalRamp = scale({
   stops: [
     { from: 13.2, to: 19.8, color: '#d2dac0' },
     { from: 35.2, to: 41.8, color: '#e6d8aa' },
-    { from: 46.2, to: 52.8, color: '#ded0b4' },
-    { from: 57.5, to: 63.5, color: '#dbc8b7' },
-    { from: 68.5, to: 74.5, color: '#dcd9c8' },
+    { from: 66.2, to: 71.8, color: '#ded0b4' },
+    { from: 73.0, to: 79.0, color: '#dbc8b7' },
+    { from: 100.2, to: 104.3, color: '#dcd9c8' },
   ],
 });
 

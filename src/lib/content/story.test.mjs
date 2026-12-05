@@ -1,21 +1,38 @@
 import { expect, test } from 'vitest';
 import { deepDives } from './story-deep-dive.ts';
 import { figureFacts } from './figure-facts.ts';
-import { storyNumber, storyProducts } from './story-modal.ts';
+import { storyProducts } from './story-modal.ts';
 
-const storyIds = ['ios-pqc', 'quest', 'extension', 'windows', 'mini-android', 'home'];
+const storyIds = [
+  'trusttunnel',
+  'quest',
+  'extension',
+  'android-tv',
+  'accessibility',
+  'windows',
+  'mini-android',
+  'abds',
+  'home',
+];
 const interactionKeys = [
   'deer',
+  'penguin',
   'snowman',
   'fox',
   'hedgehog',
   'bird',
   'frog',
+  'sheep',
+  'stork',
+  'bear',
+  'rooster',
   'cow',
   'beehive',
   'bunny',
   'squirrel',
   'cat',
+  'mouse',
+  'wolf',
   'owl',
 ];
 
@@ -59,12 +76,6 @@ test('every product has a name', () => {
   }
 });
 
-test('a story number keeps two digits', () => {
-  expect([storyNumber(1), storyNumber(6)]).toEqual(['01', '06']);
-  // A tenth story reads 10, not 010.
-  expect(storyNumber(10)).toBe('10');
-});
-
 test('every figure carries its own fact', () => {
   expect(Object.keys(figureFacts).sort()).toEqual([...interactionKeys].sort());
   for (const key of interactionKeys) {
@@ -77,12 +88,15 @@ test('every figure carries its own fact', () => {
 test('facts at one stop differ from each other', () => {
   const stops = [
     ['deer'],
-    ['snowman'],
+    ['penguin', 'snowman'],
     ['fox', 'hedgehog'],
     ['bird', 'frog'],
+    ['sheep', 'stork'],
+    ['bear', 'rooster'],
     ['cow', 'beehive'],
     ['bunny', 'squirrel'],
-    ['cat', 'owl'],
+    ['cat', 'mouse'],
+    ['owl', 'wolf'],
   ];
   for (const stop of stops) {
     const texts = stop.map(key => figureFacts[key]);

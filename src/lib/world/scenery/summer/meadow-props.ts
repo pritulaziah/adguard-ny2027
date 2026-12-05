@@ -1,4 +1,3 @@
-import { stopX } from '../../route/route';
 import type { PaperCanvas } from '../../scene-context';
 import { shapeFrom } from '../../paper/paper-geometry';
 import { seeded } from '../../random';
@@ -125,8 +124,8 @@ function addSunflowerCluster(ctx: PaperCanvas, x: number, z: number, seedVal: nu
 }
 
 /** Wooden pasture fences, rolled hay bales, sunflowers, and summer meadow flowers. */
-export function addSummerMeadowProps(ctx: PaperCanvas): void {
-  const cx = stopX(4);
+export function addSummerMeadowProps(ctx: PaperCanvas, centerX: number): void {
+  const cx = centerX;
   addWoodenFence(ctx, cx - 5.95, cx - 2.15, -1.78);
   addWoodenFence(ctx, cx + 2.15, cx + 5.75, -1.78);
 

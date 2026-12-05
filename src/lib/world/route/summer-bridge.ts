@@ -1,6 +1,7 @@
 import { stopX } from './route';
 
-export const SUMMER_BRIDGE_X = stopX(4);
+/** The bridge sits between the two summer stories, not under one card. */
+export const SUMMER_BRIDGE_X = (stopX(4) + stopX(5)) / 2;
 export const SUMMER_BRIDGE_HALF_SPAN = 1.7;
 export const SUMMER_BRIDGE_RISE = 0.52;
 export const ROAD_SURFACE_Y = 0.3225;

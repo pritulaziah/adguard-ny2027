@@ -69,36 +69,39 @@ test('summer butterflies stay symmetric and keep their size', () => {
   const details = [];
   const parts = [];
   const assets = new PaperAssets();
-  addSummerButterflies({
-    assets,
-    group: root,
-    cameraX: null,
-    detail: (name, at) => {
-      const detail = new PaperDetail(assets, root, name, at.x, at.y ?? 0.34, at.z ?? 0, at.scale ?? 1);
-      details.push(detail);
-      return detail;
+  addSummerButterflies(
+    {
+      assets,
+      group: root,
+      cameraX: null,
+      detail: (name, at) => {
+        const detail = new PaperDetail(assets, root, name, at.x, at.y ?? 0.34, at.z ?? 0, at.scale ?? 1);
+        details.push(detail);
+        return detail;
+      },
+      place: (name, at) => {
+        const group = new THREE.Group();
+        group.name = name;
+        group.position.set(at.x, at.y ?? 0.34, at.z ?? 0);
+        group.scale.setScalar(at.scale ?? 1);
+        root.add(group);
+        return group;
+      },
+      animate: (mesh, apply) => {
+        mesh.matrixAutoUpdate = true;
+        parts.push({
+          mesh,
+          position: mesh.position.clone(),
+          rotation: mesh.rotation.clone(),
+          scale: mesh.scale.clone(),
+          phase: parts.length * 0.73,
+          worldX: mesh.position.x,
+          apply,
+        });
+      },
     },
-    place: (name, at) => {
-      const group = new THREE.Group();
-      group.name = name;
-      group.position.set(at.x, at.y ?? 0.34, at.z ?? 0);
-      group.scale.setScalar(at.scale ?? 1);
-      root.add(group);
-      return group;
-    },
-    animate: (mesh, apply) => {
-      mesh.matrixAutoUpdate = true;
-      parts.push({
-        mesh,
-        position: mesh.position.clone(),
-        rotation: mesh.rotation.clone(),
-        scale: mesh.scale.clone(),
-        phase: parts.length * 0.73,
-        worldX: mesh.position.x,
-        apply,
-      });
-    },
-  });
+    stopX(6),
+  );
   for (const detail of details) detail.build();
   root.updateMatrixWorld(true);
 

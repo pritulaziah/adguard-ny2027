@@ -1,15 +1,13 @@
 <script lang="ts">
   import { articles } from '../content/articles';
-  import { copy } from '../content/i18n';
   import { objectFact } from '../content/object-fact';
-  import { closeStory, openStoryId, storyChrome, storyNumber, storyProducts } from '../content/story-modal';
+  import { closeStory, openStoryId, storyChrome, storyProducts } from '../content/story-modal';
   import { deepDives } from '../content/story-deep-dive';
 
   let dialog = $state<HTMLDialogElement>();
   let body = $state<HTMLDivElement>();
 
   let article = $derived($openStoryId ? articles.find(item => item.id === $openStoryId) : undefined);
-  let position = $derived(article ? articles.indexOf(article) + 1 : 0);
   let story = $derived($openStoryId ? deepDives[$openStoryId] : undefined);
   let product = $derived($openStoryId ? storyProducts[$openStoryId] : '');
 
@@ -46,7 +44,6 @@
 >
   {#if $openStoryId && article && story}
     <header class="story-toolbar">
-      <span>{copy.story} {storyNumber(position)} · {product}</span>
       <button class="story-close" type="button" aria-label={storyChrome.close} onclick={closeStory}>
         <span aria-hidden="true">×</span>
       </button>
@@ -121,19 +118,13 @@
   }
   .story-toolbar {
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-end;
     align-items: center;
     min-height: 70px;
-    padding: 9px 24px 9px 40px;
+    padding: 9px 24px;
     background: #ede6d3;
     border-bottom: 1px solid #d6ceb7;
     gap: 16px;
-  }
-  .story-toolbar > span {
-    font-size: 11px;
-    letter-spacing: 2px;
-    font-weight: 600;
-    text-transform: uppercase;
   }
   .story-close {
     display: grid;
@@ -339,14 +330,8 @@
     }
     .story-toolbar {
       min-height: 64px;
-      padding: 8px 12px 8px 20px;
+      padding: 8px 12px;
       gap: 8px;
-    }
-    .story-toolbar > span {
-      font-size: 9px;
-      letter-spacing: 1px;
-      max-width: 190px;
-      line-height: 1.6;
     }
     .story-close {
       width: 38px;
