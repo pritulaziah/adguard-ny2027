@@ -4,6 +4,7 @@ import { createPaperScenery } from './index.ts';
 import { PaperAssets } from '../paper/paper-assets.ts';
 import { createScalarUniform } from '../paper/paper-materials.ts';
 import { ROAD_Z, stopX } from '../route/route.ts';
+import { SUMMER_BRIDGE_HALF_SPAN, SUMMER_BRIDGE_X } from '../route/summer-bridge.ts';
 import { disposeSceneResources } from '../year/dispose-scene.ts';
 
 test('meadow flowers and woodland floor leave the relocated road lane clear', () => {
@@ -44,6 +45,26 @@ test('meadow flowers and woodland floor leave the relocated road lane clear', ()
       const box = new THREE.Box3().setFromObject(fence);
       expect(box.max.z, 'the meadow fence stays behind the bear').toBeLessThan(bear.position.z - 0.1);
     }
+  } finally {
+    for (const birds of set.birds) birds.destroy();
+    disposeSceneResources(set.scene.group, resource => assets.owns(resource));
+    assets.dispose();
+  }
+});
+
+test('the summer watering can stands clear of the road lane and the bridge', () => {
+  const assets = new PaperAssets();
+  const set = createPaperScenery(assets, createScalarUniform(0));
+  try {
+    set.scene.group.updateMatrixWorld(true);
+    const can = set.scene.group.getObjectByName('summer-watering-can');
+    expect(can, 'the summer watering can is on the route').toBeDefined();
+    const box = new THREE.Box3().setFromObject(can);
+    // A bridge post or a rail in front of the can hides it from the camera,
+    // so the can keeps a whole unit between itself and the bridge span.
+    expect(box.max.x, 'the can stands clear of the bridge').toBeLessThan(SUMMER_BRIDGE_X - SUMMER_BRIDGE_HALF_SPAN - 1);
+    expect(box.max.z < ROAD_Z - 0.45 || box.min.z > ROAD_Z + 0.45, 'the can leaves the road lane clear').toBe(true);
+    expect(box.max.y, 'the can stays below the story copy').toBeLessThan(0.8);
   } finally {
     for (const birds of set.birds) birds.destroy();
     disposeSceneResources(set.scene.group, resource => assets.owns(resource));

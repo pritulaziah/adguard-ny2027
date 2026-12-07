@@ -5,7 +5,7 @@ export type Interaction =
   | 'snowman'
   | 'fox'
   | 'hedgehog'
-  | 'bird'
+  | 'badger'
   | 'frog'
   | 'sheep'
   | 'stork'
@@ -59,7 +59,7 @@ export const copy: Copy = {
     snowman: { label: 'Wave to the snowman' },
     fox: { label: 'Wake the fox' },
     hedgehog: { label: 'Say hello to the hedgehog' },
-    bird: { label: 'Watch the bird' },
+    badger: { label: 'Say hello to the badger' },
     frog: { label: 'Call the frog' },
     sheep: { label: 'Say hello to the sheep' },
     stork: { label: 'Say hello to the stork' },

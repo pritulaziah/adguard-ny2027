@@ -46,10 +46,12 @@ test('the goat joins the rooster, the bear joins the cow, and the hive stays beh
   expect(hive.offset - find('bear').offset).toBeLessThan(1.7);
   expect(SEASON_BORDERS.autumn - stopX(hive.stop) - hive.offset).toBeGreaterThan(1.7);
   expect(find('hedgehog').stop).toBe(9);
-  expect(find('deer').stop).toBe(2);
+  expect(find('deer')).toMatchObject({ stop: 3, offset: -2.9, z: -1.95 });
+  expect(find('badger')).toMatchObject({ stop: 2, offset: 2.85, z: 0.1 });
+  expect(find('bird')).toBeUndefined();
   expect(find('reindeer').stop).toBe(0);
   expect(find('fawn')).toBeUndefined();
-  expect(find('badger')).toBeUndefined();
+  expect(find('mole')).toBeUndefined();
   expect(find('wolf')).toBeUndefined();
 });
 

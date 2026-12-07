@@ -230,6 +230,7 @@ export class YearWorld {
 
       const departure = this.finale.update(step, this.motion, state.cameraSettled || settledNow, this.rig.portrait);
       if (this.paper) {
+        this.paper.ladybirds.update(this.time, this.reduced, this.motion.distance);
         this.paper.portraits.load(this.motion.distance);
         this.partFrames.update(
           this.paper.scene.animated,
@@ -257,6 +258,7 @@ export class YearWorld {
     this.finale.destroy();
     // The sweep releases what its builders own. The shared paper resources go
     // back to `PaperAssets`, their one owner, so nothing is released twice.
+    this.paper?.ladybirds.destroy();
     disposeSceneResources(this.scene, resource => this.assets.owns(resource));
     for (const season of this.paper?.birds ?? []) season.destroy();
     this.assets.dispose();

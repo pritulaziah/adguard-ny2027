@@ -28,8 +28,9 @@ AdGuard users and anyone who wants a quick tour of what the team shipped in
 ## Features
 
 - Nine stories, one at each story stop, across four seasons.
-- A reindeer with branching antlers opens the winter route. A spotted deer
-  joins the fox among the spring blossoms.
+- A reindeer with branching antlers opens the winter route. A small badger
+  joins the spring fox. A spotted deer stands by the pond. Three differently
+  coloured ladybirds crawl in spring, and three colourful snails in autumn.
 - A release dialog for every story, with a cover image and a link to the
   AdGuard blog.
 - A short paper gesture for each animal and the snowman. A tap or a keyboard

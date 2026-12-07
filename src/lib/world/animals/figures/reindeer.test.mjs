@@ -8,6 +8,7 @@ import {
   REINDEER_ANTLER,
   REINDEER_ANTLER_SHADE,
   REINDEER_COAT,
+  REINDEER_LEG,
   REINDEER_MANE,
   REINDEER_MUZZLE,
 } from '../../paper/paper-colors.ts';
@@ -83,6 +84,38 @@ test('the reindeer has branching antlers, a cream neck ruff, and an unspotted co
     expect(size.y, 'the branching antlers rise high above the back').toBeGreaterThan(2.1);
     expect(size.z, 'the figure stays flat paper').toBeLessThan(0.4);
     expect(figure.parts.every(part => part.key === 'reindeer')).toBe(true);
+  } finally {
+    figure.destroy();
+  }
+});
+
+test('dark antlers contrast with snow and four paper legs remain separate above the hooves', () => {
+  const figure = buildReindeer();
+  const ray = new THREE.Raycaster();
+  try {
+    const near = new THREE.Color(REINDEER_ANTLER);
+    const far = new THREE.Color(REINDEER_ANTLER_SHADE);
+    const luminance = color => color.r * 0.2126 + color.g * 0.7152 + color.b * 0.0722;
+    expect(luminance(near), 'antlers stay dark against the winter sky').toBeLessThan(0.15);
+    expect(luminance(far), 'far antler stays darker than the near cut').toBeLessThan(luminance(near) * 0.65);
+
+    for (const [x, color] of [
+      [-0.49, REINDEER_LEG],
+      [-0.29, REINDEER_LEG],
+      [0.17, REINDEER_LEG],
+      [0.38, REINDEER_LEG],
+    ]) {
+      expect(figure.hitAt(figure.detail.group, x, 0.13).color, 'leg above its hoof').toBe(color);
+      const hoof = figure.hitAt(figure.detail.group, x, 0.045);
+      expect(hoof.color, 'small dark hoof on each leg').toBe(INK);
+      expect(hoof.z, 'hoof has a separate paper layer').toBeGreaterThan(
+        figure.hitAt(figure.detail.group, x, 0.13).z + 0.002,
+      );
+    }
+    for (const x of [-0.41, 0.27]) {
+      ray.set(figure.detail.group.localToWorld(new THREE.Vector3(x, 0.22, 1)), new THREE.Vector3(0, 0, -1));
+      expect(ray.intersectObject(figure.detail.group, true), 'snow shows between paired legs').toHaveLength(0);
+    }
   } finally {
     figure.destroy();
   }

@@ -10,7 +10,7 @@ import { butterfly } from './summer/butterfly-motion.ts';
 test('perched birds keep two small feet attached while reacting', async () => {
   const set = await createPaperScenery(new PaperAssets(), createScalarUniform(0));
   set.scene.group.updateMatrixWorld(true);
-  for (const key of ['bird', 'owl']) {
+  for (const key of ['owl']) {
     const anchor = set.anchors.get(key);
     const body = key === 'owl' ? anchor.parent : anchor;
     const feet = ['left', 'right'].map(side => body.getObjectByName(`${key}-foot-${side}`));
@@ -45,7 +45,7 @@ test('small animals keep their relative size and pond foliage stays clear', asyn
   set.scene.group.updateMatrixWorld(true);
   for (const [key, width, height] of [
     ['hedgehog', 0.95, 0.6],
-    ['bird', 0.6, 0.5],
+    ['badger', 1.4, 1.0],
     ['squirrel', 0.95, 1.1],
     ['owl', 0.65, 1.0],
   ]) {

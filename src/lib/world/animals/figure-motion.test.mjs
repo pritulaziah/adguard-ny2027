@@ -2,15 +2,28 @@ import { expect, test } from 'vitest';
 import * as THREE from 'three';
 import { PaperAssets } from '../paper/paper-assets.ts';
 import { PaperDetail } from '../paper/paper-detail.ts';
-import { Beehive, Bird, Bunny, Cat, Cow, Deer, Fox, Hedgehog, Owl, PondWithFrog, Snowman, Squirrel } from './index.ts';
+import {
+  Beehive,
+  Badger,
+  Bunny,
+  Cat,
+  Cow,
+  Deer,
+  Fox,
+  Hedgehog,
+  Owl,
+  PondWithFrog,
+  Snowman,
+  Squirrel,
+} from './index.ts';
 
-const FIGURES = [Beehive, Bird, Bunny, Cat, Cow, Deer, Fox, Hedgehog, Owl, PondWithFrog, Snowman, Squirrel];
+const FIGURES = [Beehive, Badger, Bunny, Cat, Cow, Deer, Fox, Hedgehog, Owl, PondWithFrog, Snowman, Squirrel];
 
 function figure(Animal) {
   const assets = new PaperAssets();
   const root = new THREE.Group();
   const parts = [];
-  new Animal(
+  Animal.create(
     {
       assets,
       detail: (name, at) => new PaperDetail(assets, root, name, at.x, 0, at.z, at.scale ?? 1),

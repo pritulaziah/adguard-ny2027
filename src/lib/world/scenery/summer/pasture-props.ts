@@ -111,7 +111,28 @@ export function addSummerFlowerFence(ctx: PaperCanvas, x: number, z: number, see
   paintWildflowers(flowers, seedVal, 1.35, 0);
 }
 
-/** Slatted timber garden bench beside a sage-green paper watering can and daisies. */
+/**
+ * Sage-green paper watering can. It stands on the near lawn beside a flower
+ * bed, where the camera sees it whole: the bench spot at the bridge start put
+ * it behind the railing and the posts.
+ */
+export function addSummerWateringCan(ctx: PaperCanvas, x: number, z: number, scale = 1): void {
+  const can = ctx.detail('summer-watering-can', { x, z, scale });
+  can.rect(0.24, 0.24, '#74947e', 0, 0, 0, undefined, 0.024);
+  can.rect(0.26, 0.04, '#5d7c67', 0, 0.22, 0.026, undefined, 0.014);
+  can.rect(0.2, 0.042, '#74947e', 0.15, 0.12, 0.004, [0, 0, 0.58], 0.018);
+  can.oval(0.08, 0.095, '#89a892', 0.24, 0.22, 0.024, [0, 0, 0.58], 0.016);
+  const handle = shapeFrom(s => {
+    s.moveTo(-0.11, 0.2);
+    s.bezierCurveTo(-0.23, 0.22, -0.23, 0.04, -0.11, 0.05);
+    s.lineTo(-0.11, 0.09);
+    s.bezierCurveTo(-0.18, 0.08, -0.18, 0.18, -0.11, 0.17);
+    s.closePath();
+  });
+  can.shape(handle, '#5d7c67', 0, 0, -0.02, undefined, 0.018);
+}
+
+/** Slatted timber garden bench facing the summer road. */
 export function addSummerGardenBench(ctx: PaperCanvas, x: number, z: number): void {
   const bench = ctx.detail('summer-garden-bench', { x, z });
   bench.oval(1.62, 0.24, '#9e8f5e', 0, 0.015, -0.02, [-Math.PI / 2, 0, 0], 0.012);
@@ -128,21 +149,6 @@ export function addSummerGardenBench(ctx: PaperCanvas, x: number, z: number): vo
   for (const lx of [-0.58, 0.58]) {
     bench.rect(0.08, 0.34, '#8d6c4b', lx, 0, 0.05, undefined, 0.02);
   }
-
-  // Cute sage-green watering can resting clear to the right of the bench leg.
-  const can = bench.child(1.0, 0.01, 0.03);
-  can.rect(0.24, 0.24, '#74947e', 0, 0, 0, undefined, 0.024);
-  can.rect(0.26, 0.04, '#5d7c67', 0, 0.22, 0.026, undefined, 0.014);
-  can.rect(0.2, 0.042, '#74947e', 0.15, 0.12, 0.004, [0, 0, 0.58], 0.018);
-  can.oval(0.08, 0.095, '#89a892', 0.24, 0.22, 0.024, [0, 0, 0.58], 0.016);
-  const handle = shapeFrom(s => {
-    s.moveTo(-0.11, 0.2);
-    s.bezierCurveTo(-0.23, 0.22, -0.23, 0.04, -0.11, 0.05);
-    s.lineTo(-0.11, 0.09);
-    s.bezierCurveTo(-0.18, 0.08, -0.18, 0.18, -0.11, 0.17);
-    s.closePath();
-  });
-  can.shape(handle, '#5d7c67', 0, 0, -0.02, undefined, 0.018);
 }
 
 /** Short split-rail fence and a rolled golden hay bale in one static pasture corner. */

@@ -49,17 +49,49 @@ and its head motion when you change the perch.
 behind the head. Keep the bell ring visible below the collar. Check the
 attachment at the normal scene size, as well as in a close-up.
 
-**Spring deer**: Use the former winter deer beside the fox. Preserve its
+**Spring deer**: Place the former winter deer beside the spring pond. Preserve its
 profile head, warm spotted coat, leaf-shaped ears, thin branched antlers,
 and proportions. Keep all four legs behind the rounded torso, with darker
 far legs and hooves inside the ground shadow. Use its bow and ear flick.
 
 **Winter reindeer**: Use a dark cocoa silhouette, an arched neck, tapered
-pale lower legs, a short cream tail, and a scalloped cream neck ruff. Give
-the antlers two unequal sweeping branching cuts with forward brow tines.
+pale lower legs, a short cream tail, and a scalloped cream neck ruff. Keep
+the four legs apart, with soft bends at the rear hocks and small rounded
+dark hooves. All four legs use the same warm pale paper, without alternating
+dark and light cuts. Give the antlers two unequal sweeping branching cuts with
+forward brow tines. Use dark walnut paper, with a darker far antler.
 Keep the head in profile with one clear eye, a pale muzzle, and a dark nose.
 The head and antlers make one slow nod, followed by an ear flick. Keep the
 thin paper layers separate.
+
+**Spring badger**: Place a small cub opposite the fox. Keep its body low
+and broad, with four short dark legs, a short tail, and a grey coat. Its
+height stays below three quarters of the fox's height. Use a cream face
+with two long dark stripes from the ears towards the muzzle. The head
+makes one small nose dip. Keep the flat paper cuts and separate depth
+bands. Do not add a mound, clothing, or fur texture.
+
+**Ladybirds**: Three small ladybirds crawl on the spring ground: one by
+the fox and badger, two by the pond stop. Use red, orange, and golden yellow
+wing paper, with small dark heads, six short legs, and dark spots. Use a
+round, flat paper profile in the same XY plane as the snails, with layered
+wings and a thin dividing line. Keep that drawing facing the reader at all
+times. Keep the feet on the ground and the legs close to the shell.
+Keep each ladybird below 0.25 world units wide and 0.16 high, visibly smaller
+than a snail.
+The three independent crawl paths stay within 0.13 units of their spots.
+Move only along X and mirror the drawing at a turn. Keep depth and height
+fixed; do not rotate the beetle into the ground plane or scene depth.
+Use one instanced mesh, preserve normal frustum culling, and keep the rest
+poses with reduced motion. Ladybirds have no figure controls.
+
+**Snails**: Three small snails crawl on open ground at autumn stops 7, 8,
+and 9. Keep each below 0.55 world units wide and 0.3 high. Each snail uses
+one paper mesh with a terracotta, ochre, or chestnut shell, one dark spiral,
+a warm beige body, and two short eye stalks. Use warm autumn paper for both
+the shell and body. The crawl stays within 0.18 units of its spot
+and turns at the ends. Keep normal frustum culling and hold the rest pose
+with reduced motion. Snails have no figure controls.
 
 **Goat**: Keep the summer goat cream, with swept horns, long ears, dark
 hooves, and a small pointed beard. Turn the face toward the reader so both

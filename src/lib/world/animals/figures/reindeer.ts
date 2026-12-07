@@ -37,7 +37,7 @@ export class Reindeer extends PaperAnimal {
     this.animate(ear, reindeerEar);
   }
 
-  /** Upturned snow-cream tail and four tapered legs with broad dark hooves. */
+  /** Curved paper legs with separate silhouettes and rounded hooves inside the shadow. */
   private legsAndTail(): void {
     const deer = this.canvas;
     const tail = this.shape(s => {
@@ -48,30 +48,33 @@ export class Reindeer extends PaperAnimal {
     });
     deer.shape(tail, REINDEER_MANE, 0, 0, -0.058, undefined, 0.016);
 
-    const hoof: Array<[number, number]> = [
-      [-0.052, 0.09],
-      [0.048, 0.09],
-      [0.068, 0.015],
-      [-0.058, 0.015],
-    ];
-    for (const [x, z, color, lean] of [
-      [-0.46, -0.048, REINDEER_SHADE, -0.022],
-      [0.21, -0.048, REINDEER_SHADE, 0.015],
-      [-0.32, -0.02, REINDEER_LEG, -0.015],
-      [0.35, -0.02, REINDEER_LEG, 0.01],
+    const hoof = this.shape(s => {
+      s.moveTo(-0.046, 0.1);
+      s.quadraticCurveTo(0.005, 0.11, 0.045, 0.095);
+      s.quadraticCurveTo(0.057, 0.065, 0.071, 0.04);
+      s.quadraticCurveTo(0.077, 0.017, 0.05, 0.015);
+      s.lineTo(-0.041, 0.015);
+      s.quadraticCurveTo(-0.062, 0.018, -0.055, 0.043);
+      s.closePath();
+    });
+    for (const [x, z, lean] of [
+      [-0.49, -0.048, -0.065],
+      [0.17, -0.048, 0.018],
+      [-0.29, -0.02, -0.065],
+      [0.38, -0.02, 0.018],
     ] as const) {
       const leg = this.shape(s => {
-        s.moveTo(-0.082, 0.78);
-        s.lineTo(0.082, 0.78);
-        s.quadraticCurveTo(0.058, 0.48, lean + 0.044, 0.32);
-        s.lineTo(0.038, 0.06);
-        s.lineTo(-0.044, 0.06);
-        s.lineTo(lean - 0.038, 0.32);
-        s.quadraticCurveTo(-0.048, 0.54, -0.082, 0.78);
+        s.moveTo(-0.085, 0.79);
+        s.quadraticCurveTo(0.005, 0.83, 0.09, 0.79);
+        s.bezierCurveTo(0.087, 0.62, lean + 0.047, 0.49, lean + 0.041, 0.38);
+        s.quadraticCurveTo(lean + 0.031, 0.24, 0.039, 0.075);
+        s.quadraticCurveTo(0, 0.055, -0.041, 0.075);
+        s.quadraticCurveTo(lean - 0.036, 0.24, lean - 0.043, 0.38);
+        s.bezierCurveTo(lean - 0.05, 0.49, -0.098, 0.63, -0.085, 0.79);
         s.closePath();
       });
-      deer.shape(leg, color, x, 0, z, undefined, 0.014);
-      deer.cut(hoof, INK, x, 0, z + 0.018, undefined, 0.008);
+      deer.shape(leg, REINDEER_LEG, x, 0, z, undefined, 0.014);
+      deer.shape(hoof, INK, x, 0, z + 0.018, undefined, 0.008);
     }
   }
 

@@ -17,8 +17,20 @@ import {
   stopX,
 } from './route.ts';
 import { SEASON_BORDERS, seasonAt, seasonCenter } from './seasons.ts';
+import { ROUTE_LAYOUT } from '../scenery/route-layout.ts';
 
 const close = (a, b, tolerance = 1e-6) => expect(Math.abs(a - b), `${a} differs from ${b}`).toBeLessThan(tolerance);
+
+test('the spring figures and three autumn snails stay within their own season and story stop', () => {
+  const names = ['snail', 'badger', 'deer'];
+  const figures = ROUTE_LAYOUT.filter(item => names.includes(item.variant === 'animal' ? item.animal : item.variant));
+  expect(figures).toHaveLength(5);
+  for (const placement of figures) {
+    const distance = stopX(placement.stop) + placement.offset;
+    expect(seasonAt(distance)).toBe(placement.variant === 'snail' ? 'autumn' : 'spring');
+    expect(stopIndexAt(distance)).toBe(placement.stop);
+  }
+});
 
 test('scrolling moves the target and clamps at both ends of the route', () => {
   const motion = new JourneyMotion();

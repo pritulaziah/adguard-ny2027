@@ -29,12 +29,25 @@ export const DEER_EAR_INNER = '#e3bfb0';
 export const DEER_BELLY = '#eadbc2';
 export const DEER_HOOF = '#564a43';
 
-/** The winter reindeer has a cocoa winter coat, cream neck ruff, and pale branching antlers. */
+/** The winter reindeer has a cocoa coat, cream neck ruff, and dark walnut antlers. */
 export const REINDEER_COAT = '#8b6f5a';
 export const REINDEER_FACE = '#9d8068';
 export const REINDEER_SHADE = '#685242';
 export const REINDEER_LEG = '#b6a088';
 export const REINDEER_MUZZLE = '#dfd2be';
 export const REINDEER_MANE = '#efe7d6';
-export const REINDEER_ANTLER = '#d9c9a5';
-export const REINDEER_ANTLER_SHADE = '#bda883';
+export const REINDEER_ANTLER = '#77523b';
+export const REINDEER_ANTLER_SHADE = '#513b30';
+
+export const BADGER_COAT = '#92918a';
+export const BADGER_SHADE = '#777971';
+export const BADGER_MASK = '#50534e';
+export const SNAIL_BODY = '#edddd1';
+export const SNAIL_SHELL = '#bd895d';
+export const SNAIL_SPIRAL = '#805b42';
+export const SNAIL_SHELL_OCHRE = '#c5a061';
+export const SNAIL_SHELL_CHESTNUT = '#956149';
+export const LADYBIRD_INK = '#1d2020';
+export const LADYBIRD_RED = '#cd5849';
+export const LADYBIRD_ORANGE = '#de8d43';
+export const LADYBIRD_GOLD = '#d9b754';

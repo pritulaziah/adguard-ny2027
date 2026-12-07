@@ -3,11 +3,11 @@ import * as THREE from 'three';
 import { deerBow, deerFlick } from './motions/deer-motion.ts';
 import { bunnyFold } from './motions/bunny-motion.ts';
 import { snowmanWave } from './motions/snowman-motion.ts';
-import { birdPeck, birdLift } from './motions/bird-motion.ts';
 import { Deer } from './figures/deer.ts';
 import { Bunny } from './figures/bunny.ts';
 import { Snowman } from './figures/snowman.ts';
-import { Bird } from './figures/bird.ts';
+import { Badger } from './figures/badger.ts';
+import { badgerNod } from './motions/badger-motion.ts';
 import { still } from '../part-motion.ts';
 import { PaperAssets } from '../paper/paper-assets.ts';
 import { PaperDetail } from '../paper/paper-detail.ts';
@@ -17,8 +17,6 @@ const GESTURES = [
   { name: 'deer ear', apply: deerFlick, period: 9.6, peak: 1.26, angle: 0.24 },
   { name: 'bunny fold', apply: bunnyFold, period: 8.4, peak: 0.695, angle: -0.42 },
   { name: 'snowman wave', apply: snowmanWave, period: 9.2, peak: 0.45, angle: 0.26 },
-  { name: 'bird peck', apply: birdPeck, period: 8.8, peak: 0.43, angle: 0.18 },
-  { name: 'bird wing', apply: birdLift, period: 8.8, peak: 1.23, angle: 0.24 },
 ];
 
 function partFor(apply) {
@@ -94,16 +92,14 @@ test('the figures bind gestures to their existing paper parts', () => {
     Deer.create(ctx, 0);
     Bunny.create(ctx, 0);
     Snowman.create(ctx, 0);
-    Bird.create(ctx, 0);
+    Badger.create(ctx, 0);
     expect(parts).toEqual([
       { name: 'deer-head', apply: deerBow },
       { name: 'deer-ear', apply: deerFlick },
       { name: 'bunny-head', apply: still },
       { name: 'bunny-right-ear', apply: bunnyFold },
       { name: 'paper-snowman-arm', apply: snowmanWave },
-      { name: 'bird', apply: still },
-      { name: 'bird-head', apply: birdPeck },
-      { name: 'bird-wing', apply: birdLift },
+      { name: 'badger-head', apply: badgerNod },
     ]);
   } finally {
     assets.dispose();

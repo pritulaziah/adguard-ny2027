@@ -16,6 +16,7 @@ import { InteractionAnchors } from './interaction-anchors';
 import { PaperSceneBuilder } from './paper-scene-builder';
 import { PortraitLoad } from './mascots';
 import { SkyFrame } from './sky/sky-frame';
+import { Ladybirds } from './ground/ladybirds';
 import type { PaperScene } from './paper-scene';
 
 /** The paper world: the rendered scene, the figure anchors, and the late portraits. */
@@ -30,6 +31,7 @@ export interface PaperScenery {
   birds: DistantBirdSeason[];
   /** The phone sky rule: the decor drops and the flock rises on a phone frame. */
   sky: SkyFrame;
+  ladybirds: Ladybirds;
 }
 
 /**
@@ -61,6 +63,7 @@ export function createPaperScenery(assets: PaperAssets, cameraX: SceneryContext[
   addTravelSurfaces(builder);
   addTransferStations(builder);
   buildRouteLayout(builder, portraits);
+  const ladybirds = new Ladybirds(assets, builder.group);
 
   // Close foreground framing elements (bottom-edge foliage and snowbanks).
   addForegroundFraming(builder);
@@ -71,5 +74,6 @@ export function createPaperScenery(assets: PaperAssets, cameraX: SceneryContext[
     portraits,
     birds: birds.seasons,
     sky: new SkyFrame(sky, birds.flight),
+    ladybirds,
   };
 }

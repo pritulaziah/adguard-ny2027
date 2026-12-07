@@ -68,8 +68,8 @@ test('every scenery object has its own mesh and keeps colors', async () => {
   // Every story stop keeps two figures on opposite sides of its centre.
   const pairs = [
     { animals: ['penguin', 'snowman'], stop: 1 },
-    { animals: ['fox', 'deer'], stop: 2 },
-    { animals: ['bird', 'frog'], stop: 3 },
+    { animals: ['fox', 'badger'], stop: 2 },
+    { animals: ['deer', 'frog'], stop: 3 },
     { animals: ['sheep', 'stork'], stop: 4 },
     { animals: ['goat', 'rooster'], stop: 5 },
     { animals: ['cow', 'bear'], stop: 6 },
@@ -82,6 +82,8 @@ test('every scenery object has its own mesh and keeps colors', async () => {
     ['reindeer', 'beehive', ...pairs.flatMap(pair => pair.animals)].sort(),
   );
   expect(set.scene.group.getObjectsByProperty('name', 'paper-snowman')).toHaveLength(1);
+  expect(set.scene.group.getObjectByName('paper-bird-branch')).toBeUndefined();
+  expect(set.scene.group.getObjectsByProperty('name', 'paper-badger')).toHaveLength(1);
   set.scene.group.updateMatrixWorld(true);
   for (const { animals, stop } of pairs) {
     const centre = stopX(stop);

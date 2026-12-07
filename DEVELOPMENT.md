@@ -59,6 +59,9 @@ The console prints a warning when the app uses the WebGL2 fallback.
 
 ## Diagnostics
 
+The spring ladybirds share one instanced paper mesh. `Ladybirds`
+owns its instance buffer and geometry; `YearWorld` updates and destroys it.
+
 A development build exposes the live renderer as `window.renderer`.
 Read `renderer.info.render.drawCalls` and `renderer.info.render.triangles`
 for the frame that the reader sees. `renderer.info.render.calls` counts the
@@ -117,16 +120,17 @@ an object before you change it.
 
 ## Where to change content
 
-| Change                                                 | File                                    |
-| ------------------------------------------------------ | --------------------------------------- |
-| Story title, summary, station, cover, release link     | `src/lib/content/articles.ts`           |
-| Story dialog copy: lead, timeline, passages, afterword | `src/lib/content/story-deep-dive.ts`    |
-| Interface text and figure labels                       | `src/lib/content/i18n.ts`               |
-| Welcome and finale copy                                | `src/lib/content/i18n.ts`               |
-| Page title and meta description                        | `index.html`                            |
-| Route length and stop positions                        | `src/lib/world/route/route.ts`          |
-| Season borders and colour ramps                        | `src/lib/world/route/seasons.ts`        |
-| Object, tree, and animal placement along the route     | `src/lib/world/scenery/route-layout.ts` |
+| Change                                                 | File                                        |
+| ------------------------------------------------------ | ------------------------------------------- |
+| Story title, summary, station, cover, release link     | `src/lib/content/articles.ts`               |
+| Story dialog copy: lead, timeline, passages, afterword | `src/lib/content/story-deep-dive.ts`        |
+| Interface text and figure labels                       | `src/lib/content/i18n.ts`                   |
+| Welcome and finale copy                                | `src/lib/content/i18n.ts`                   |
+| Page title and meta description                        | `index.html`                                |
+| Route length and stop positions                        | `src/lib/world/route/route.ts`              |
+| Season borders and colour ramps                        | `src/lib/world/route/seasons.ts`            |
+| Object, tree, and animal placement along the route     | `src/lib/world/scenery/route-layout.ts`     |
+| Spring ladybird placement and colour selection         | `src/lib/world/scenery/ground/ladybirds.ts` |
 
 The nine story intervals keep their original spacing. `routeDistance` shortens
 the final approach, and `routeProgress` is its inverse. `FINALE_START` and

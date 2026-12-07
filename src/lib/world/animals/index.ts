@@ -4,7 +4,7 @@ export { Snowman } from './figures/snowman';
 export { Fox } from './figures/fox';
 export { PondWithFrog } from './figures/pond-with-frog';
 export { Hedgehog } from './figures/hedgehog';
-export { Bird } from './figures/bird';
+export { Badger } from './figures/badger';
 export { Sheep } from './figures/sheep';
 export { Stork } from './figures/stork';
 export { Rooster } from './figures/rooster';

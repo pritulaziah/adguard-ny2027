@@ -5,7 +5,7 @@ import { PaperDetail } from '../paper/paper-detail.ts';
 import {
   Bear,
   Beehive,
-  Bird,
+  Badger,
   Bunny,
   Cat,
   Cow,
@@ -32,7 +32,7 @@ const ANIMALS = [
   Fox,
   PondWithFrog,
   Hedgehog,
-  Bird,
+  Badger,
   Sheep,
   Stork,
   Bear,
