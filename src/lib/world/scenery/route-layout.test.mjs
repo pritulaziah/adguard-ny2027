@@ -2,8 +2,16 @@ import { SEASON_BORDERS } from '../route/seasons.ts';
 import { SUMMER_BRIDGE_X } from '../route/summer-bridge.ts';
 import { riverCenterX, riverHalfWidth, riverProgressAtZ } from './summer/river-curve.ts';
 import { expect, test } from 'vitest';
+import * as THREE from 'three';
 import { ROUTE_LAYOUT } from './route-layout.ts';
-import { ROAD_Z, stopX } from '../route/route.ts';
+import { JOURNEY_END, ROAD_Z, stopX } from '../route/route.ts';
+import { BASE_FOV, CameraRig } from '../year/camera/camera.ts';
+
+/**
+ * Half-width of a broad tree canopy at scale 1. The widest back cluster of
+ * `trees/broad-tree.ts` sits at 0.78 and is 1.05 wide.
+ */
+const TREE_CANOPY_HALF_WIDTH = 1.31;
 
 const figures = ROUTE_LAYOUT.filter(item => item.variant === 'animal');
 
@@ -57,4 +65,32 @@ test('summer tree trunks stand clear of the river and its banks', () => {
 
 test('the winter scene has no sled', () => {
   expect(ROUTE_LAYOUT.some(item => item.variant === 'prop' && item.prop === 'winter-sled')).toBe(false);
+});
+
+test('no autumn tree stands in the finale frame', () => {
+  // The frame is fixed in height, so a wide monitor shows more of the world.
+  // The reader also moves the camera with the pointer, so check the widest
+  // case too: the frame shifts away from the route centre.
+  const camera = new THREE.PerspectiveCamera(BASE_FOV, 1, 0.1, 100);
+  const rig = new CameraRig(camera, false);
+  for (const [width, height] of [
+    [1440, 900],
+    [1920, 1080],
+    [2560, 1080],
+  ]) {
+    rig.resize(width, height);
+    for (const pointer of [0, -1]) {
+      rig.setPointer(pointer, 0);
+      rig.update(1, true, JOURNEY_END, 0);
+      for (const item of ROUTE_LAYOUT) {
+        if (item.variant !== 'tree' || !item.tree.startsWith('autumn-')) continue;
+        const x = stopX(item.stop) + item.offset;
+        const reach = TREE_CANOPY_HALF_WIDTH * item.scale;
+        for (const side of [-reach, reach]) {
+          const point = new THREE.Vector3(x + side, 2.15, item.z).project(camera);
+          expect(point.x, `${item.tree} at stop ${item.stop}, ${width}x${height}, pointer ${pointer}`).toBeLessThan(-1);
+        }
+      }
+    }
+  }
 });

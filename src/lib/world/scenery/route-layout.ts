@@ -190,9 +190,10 @@ export const ROUTE_LAYOUT: RouteLayoutItem[] = [
   { variant: 'prop', stop: 8, offset: -1.55, z: 0.25, prop: 'autumn-pumpkins', scale: 0.92 },
   { variant: 'animal', stop: 8, offset: 2.85, z: 0.1, animal: 'mouse' },
 
-  // Stop 9 (AdGuard Home 1.0): owl, hedgehog, apple harvest crate, and pumpkins before winter.
+  // Stop 9 (AdGuard Home 1.0): owl beside the autumn oak, hedgehog, harvest crate, and pumpkins.
+  // The oak stands by the owl, so the finale frame holds only winter trees.
   { variant: 'tree', stop: 9, offset: -5.0, z: -2.3, tree: 'autumn-maple', shape: 'spreading', scale: 1.0 },
-  { variant: 'tree', stop: 9, offset: 3.3, z: -2.15, tree: 'autumn-oak', shape: 'rounded', scale: 1.0 },
+  { variant: 'tree', stop: 9, offset: -2.1, z: -2.15, tree: 'autumn-oak', shape: 'rounded', scale: 1.0 },
   { variant: 'prop', stop: 9, offset: -4.65, z: -2.05, prop: 'autumn-crate' },
   { variant: 'animal', stop: 9, offset: -2.85, z: -2.05, animal: 'owl' },
   { variant: 'prop', stop: 9, offset: 1.4, z: 0.25, prop: 'autumn-pumpkins', scale: 0.86 },
