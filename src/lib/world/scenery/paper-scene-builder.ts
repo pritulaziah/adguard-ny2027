@@ -59,7 +59,7 @@ export class PaperSceneBuilder implements SceneryContext {
     return object;
   };
 
-  readonly animate = (mesh: THREE.Object3D, apply: PartMotion, key?: Interaction, sparkLift?: number): void => {
+  readonly animate = (mesh: THREE.Object3D, apply: PartMotion, key?: Interaction): void => {
     // A part moves on its own, so its local matrix must follow every frame.
     mesh.matrixAutoUpdate = true;
     mesh.updateWorldMatrix(true, false);
@@ -68,9 +68,6 @@ export class PaperSceneBuilder implements SceneryContext {
       phase = this.gesturePhases.get(key) ?? phase;
       this.gesturePhases.set(key, phase);
       mesh.userData.gesturePhase = phase;
-      // The spark layer reads the lift from the anchor itself, so it never
-      // needs the part list of the build.
-      if (sparkLift !== undefined) mesh.userData.sparkLift = sparkLift;
       this.registeredAnchors.add(key, mesh);
     }
     const part: PaperPart = {
@@ -82,7 +79,6 @@ export class PaperSceneBuilder implements SceneryContext {
       worldX: mesh.matrixWorld.elements[12],
       span: typeof mesh.userData.motionSpan === 'number' ? mesh.userData.motionSpan : undefined,
       key,
-      sparkLift,
       // The motion binds here, once. The frame loop never selects a case.
       apply,
     };

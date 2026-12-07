@@ -1,4 +1,4 @@
-import type { PaperCanvas } from '../../scene-context';
+import type { PaperCanvas, PaperSpot } from '../../scene-context';
 import { shapeFrom } from '../../paper/paper-geometry';
 import { seeded } from '../../random';
 
@@ -25,8 +25,8 @@ function addWoodenFence(ctx: PaperCanvas, startX: number, endX: number, z: numbe
   }
 }
 
-function addHayBale(ctx: PaperCanvas, x: number, z: number, scale = 1): void {
-  const bale = ctx.detail('summer-hay-bale', { x, z, scale });
+export function addSummerHayBale(ctx: PaperCanvas, at: PaperSpot): void {
+  const bale = ctx.detail('summer-hay-bale', at);
   // Warm ground shadow beneath the bale.
   bale.oval(1.16, 0.22, '#9e8f5e', 0, 0.04, -0.08, undefined, 0.016);
   // Rolled hay drum back edge for cozy paper depth.
@@ -126,19 +126,18 @@ function addSunflowerCluster(ctx: PaperCanvas, x: number, z: number, seedVal: nu
 /** Wooden pasture fences, rolled hay bales, sunflowers, and summer meadow flowers. */
 export function addSummerMeadowProps(ctx: PaperCanvas, centerX: number): void {
   const cx = centerX;
-  addWoodenFence(ctx, cx - 5.95, cx - 2.15, -1.78);
-  addWoodenFence(ctx, cx + 2.15, cx + 5.75, -1.78);
+  addWoodenFence(ctx, cx - 5.95, cx - 2.15, -2.55);
+  addWoodenFence(ctx, cx + 2.15, cx + 5.75, -2.55);
 
-  addHayBale(ctx, cx - 4.75, -1.48, 0.92);
-  addHayBale(ctx, cx + 4.45, -1.52, 0.86);
+  addSummerHayBale(ctx, { x: cx - 4.75, z: -2.05, scale: 0.92 });
 
   const spots: Array<[number, number]> = [
-    [-5.45, -0.82],
-    [-4.1, -0.92],
-    [-1.55, -0.78],
-    [1.55, -0.8],
-    [4.15, -0.86],
-    [5.35, -1.18],
+    [-5.45, -1.9],
+    [-4.1, -1.9],
+    [-1.55, 0.25],
+    [1.55, 0.25],
+    [4.15, -2.7],
+    [5.35, -1.9],
   ];
   spots.forEach(([dx, dz], idx) => addSunflowerCluster(ctx, cx + dx, dz, 202607 + idx * 23));
 }

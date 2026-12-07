@@ -2,6 +2,8 @@
 export const STRETCH = 1.15;
 export const STOP_COUNT = 10;
 export const STOP_SPACING = 11 * STRETCH;
+const LAST_STORY_DISTANCE = (STOP_COUNT - 1) * STOP_SPACING;
+const FINALE_SPACING_SCALE = 0.65;
 /**
  * The summer limits. `seasons.ts` builds the summer borders from these limits,
  * so the weather band, the stream, and the bridge cannot drift.
@@ -9,30 +11,41 @@ export const STOP_SPACING = 11 * STRETCH;
 export const SUMMER_START = 3.5 * STOP_SPACING;
 export const SUMMER_END = 6.5 * STOP_SPACING;
 
-/** Every story stop keeps the same spacing along the route. */
+/** Story spacing stays fixed; the final approach is 35% shorter. */
 export function routeDistance(distance: number): number {
-  return distance;
+  return distance <= LAST_STORY_DISTANCE
+    ? distance
+    : LAST_STORY_DISTANCE + (distance - LAST_STORY_DISTANCE) * FINALE_SPACING_SCALE;
 }
 
-/** Fractional stop index for the equal stop spacing. */
+/** Inverse of the route spacing, including the shorter final approach. */
 export function routeProgress(distance: number): number {
-  return distance / STOP_SPACING;
+  const unscaled =
+    distance <= LAST_STORY_DISTANCE
+      ? distance
+      : LAST_STORY_DISTANCE + (distance - LAST_STORY_DISTANCE) / FINALE_SPACING_SCALE;
+  return unscaled / STOP_SPACING;
 }
 
-/** The last story stands here; the road continues past it. */
+/** The finale stop stands here; all nine stories come before it. */
 export const STORY_END = routeDistance(STOP_COUNT * STOP_SPACING);
 /** The retro van continues through the New Year scene. */
-export const JOURNEY_END = STORY_END + 6;
-export const TRACK_LENGTH = STORY_END + 14;
+export const JOURNEY_END = STORY_END + 3;
+export const TRACK_LENGTH = STORY_END + 12;
+/** The final winter scene starts halfway after the last story. */
+export const FINALE_START = routeDistance((STOP_COUNT - 0.5) * STOP_SPACING);
+/** Crossing 40% of the final scene commits the rest of the ride automatically. */
+export const FINALE_TRIGGER = FINALE_START + (JOURNEY_END - FINALE_START) * 0.4;
 export const STORY_Z = -2.23;
 /** Top of the paper ground. The diorama stands on it. */
 export const GROUND_TOP_Y = 0.26;
 /** The nearest band of diorama decoration. A framed view ends here. */
 export const FOREGROUND_Z = 1.15;
+/** The straight road sits between the near figures and the rear meadow. */
+export const ROAD_Z = -1.05;
 
 const FOLLOW_RATE = 2.6;
 const REST = 0.002;
-const FINALE_HANDOFF = 0.6;
 
 function clampDistance(distance: number): number {
   return Math.max(0, Math.min(JOURNEY_END, distance));
@@ -54,7 +67,7 @@ export function stopIndexAt(distance: number): number {
 
 /**
  * Free scrolling. Input moves a target, the vehicle eases toward it and stops
- * where the reader left it: no magnetic snapping, no automatic legs.
+ * where the reader left it before the finale: no magnetic snapping.
  * The final approach hands control to the departing van and ends route input.
  * The state is read through getters; only `scroll`, `step`, `seek`, and `reset`
  * move it, so no caller can leave the journey in an impossible position.
@@ -86,7 +99,7 @@ export class JourneyMotion {
   }
 
   get committedToFinale(): boolean {
-    return this.destination >= JOURNEY_END && this.current >= JOURNEY_END - FINALE_HANDOFF;
+    return this.current >= FINALE_TRIGGER;
   }
 
   scroll(deltaUnits: number): boolean {
@@ -109,6 +122,8 @@ export class JourneyMotion {
 
     const previous = this.current;
     this.current += (this.destination - this.current) * (1 - Math.exp(-dt * FOLLOW_RATE));
+    if (Math.abs(this.destination - this.current) < REST) this.current = this.destination;
+    if (this.committedToFinale) this.destination = JOURNEY_END;
 
     if (Math.abs(this.destination - this.current) < REST) {
       this.current = this.destination;
@@ -125,9 +140,9 @@ export class JourneyMotion {
   seek(distance: number): void {
     const at = clampDistance(distance);
     this.current = at;
-    this.destination = at;
+    this.destination = this.committedToFinale ? JOURNEY_END : at;
     this.currentSpeed = 0;
-    this.inMotion = false;
+    this.inMotion = this.destination > at;
   }
 
   reset(): void {

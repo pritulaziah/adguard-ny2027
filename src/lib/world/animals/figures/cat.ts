@@ -180,7 +180,7 @@ export class Cat extends PaperAnimal {
       );
     }
 
-    this.animate(head, catHead, 'cat', 0.42);
+    this.animate(head, catHead, 'cat');
     this.animate(eyes, catBlink, 'cat');
     this.animate(movingTail, catTail, 'cat');
   }

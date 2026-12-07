@@ -4,6 +4,7 @@ import type { PaperAssets } from '../paper/paper-assets';
 import { bar, cutout, shapedCutout } from './shared';
 import { retroCarWheel } from './wheels';
 import { addVanLuggage } from './van-luggage';
+import { ROAD_Z } from '../route/route';
 import { bridgeLift } from '../route/summer-bridge';
 
 /** The pipe and the puff origin share this outlet in van-local coordinates. */
@@ -52,7 +53,7 @@ export class PaperRetroVan {
       }
     }
     const lift = (rear + front) / 2 + WHEEL_RADIUS * (1 - Math.cos(pitch)) - 0.01 * Math.sin(pitch);
-    this.group.position.set(x, 0.34 + lift, 0);
+    this.group.position.set(x, 0.34 + lift, ROAD_Z);
     this.group.rotation.z = pitch;
     this.body.position.y = bob;
     const angle = -x / WHEEL_RADIUS;

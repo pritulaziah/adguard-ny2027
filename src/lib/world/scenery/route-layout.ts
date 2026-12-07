@@ -19,14 +19,17 @@ import {
   Snowman,
   Squirrel,
   Stork,
-  Wolf,
+  Goat,
+  Reindeer,
 } from '../animals';
 import { addAutumnUndergrowth } from './ground/autumn';
 import { addAutumnHarvestCrate, addAutumnPumpkinPatch, addAutumnScarecrow } from './ground/autumn-props';
 import { addSpringMeadowCluster } from './ground/meadow';
-import { addWinterSled, addWinterSnowStump } from './ground/winter-props';
+import { addWinterSnowStump } from './ground/winter-props';
 import { addFinaleMascots, type PortraitLoad } from './mascots';
 import { addSummerBridgeScene, addSummerMeadow } from './summer';
+import { addSummerButterflies } from './summer/butterflies';
+import { addSummerHayBale } from './summer/meadow-props';
 import {
   addSummerFlowerBarrow,
   addSummerFlowerFence,
@@ -60,18 +63,19 @@ type AnimalName =
   | 'squirrel'
   | 'cat'
   | 'mouse'
-  | 'wolf'
+  | 'goat'
+  | 'reindeer'
   | 'owl';
 
 /** Seasonal surrounding props placed beside stories and animals. */
 type PropName =
-  | 'winter-sled'
   | 'winter-stump'
   | 'summer-flower-fence'
   | 'summer-bench'
   | 'summer-pasture'
   | 'summer-barrow'
   | 'summer-wildflowers'
+  | 'summer-hay'
   | 'autumn-scarecrow'
   | 'autumn-pumpkins'
   | 'autumn-crate';
@@ -99,103 +103,107 @@ type RouteLayoutItem =
   | (PlacedAt & { variant: 'meadow'; seed: number })
   | { variant: 'summer'; stop: number }
   | { variant: 'summer-bridge' }
+  | { variant: 'summer-butterflies' }
   | { variant: 'autumn-undergrowth'; stop: number }
   | { variant: 'finale-tree'; stop: number }
   | { variant: 'finale-mascots'; stop: number };
 
 /** The route of the paper world, one row per object and one row per section. */
 export const ROUTE_LAYOUT: RouteLayoutItem[] = [
-  // Stop 0 (Winter start): a deer and four snowy firs.
+  // Stop 0 (Winter start): a reindeer and four snowy firs.
   { variant: 'fir', stop: 0, offset: -6.2, z: -2.35, height: 3.2, silhouette: 'slender' },
   { variant: 'fir', stop: 0, offset: -3.6, z: -2.15, height: 3.35, silhouette: 'leaning' },
-  { variant: 'animal', stop: 0, offset: 2.05, z: -1.08, animal: 'deer' },
+  { variant: 'animal', stop: 0, offset: 2.05, z: -1.95, animal: 'reindeer' },
   { variant: 'fir', stop: 0, offset: 7.0, z: -2.35, height: 3.2, silhouette: 'slender' },
   { variant: 'fir', stop: 0, offset: 10.1, z: -2.15, height: 3.25, silhouette: 'full' },
 
-  // Stop 1 (TrustTunnel): penguin, snowman, snowy sled, and snow-capped stump.
-  { variant: 'prop', stop: 1, offset: -4.45, z: -1.58, prop: 'winter-sled' },
-  { variant: 'animal', stop: 1, offset: -2.85, z: -1.04, animal: 'penguin' },
-  { variant: 'animal', stop: 1, offset: 2.35, z: -1.04, animal: 'snowman' },
-  { variant: 'prop', stop: 1, offset: 3.85, z: -1.52, prop: 'winter-stump' },
+  // Stop 1 (TrustTunnel): penguin, snowman, and snow-capped stump.
+  { variant: 'animal', stop: 1, offset: -2.85, z: 0.08, animal: 'penguin' },
+  { variant: 'animal', stop: 1, offset: 2.35, z: -1.9, animal: 'snowman' },
+  { variant: 'prop', stop: 1, offset: 3.85, z: -2.05, prop: 'winter-stump' },
   { variant: 'fir', stop: 1, offset: 4.85, z: -2.2, height: 3.25, silhouette: 'leaning' },
 
-  // Stop 2 (AdGuard on Meta Quest): a cool blooming spring orchard.
+  // Stop 2 (AdGuard on Meta Quest): a fox and spotted deer in a blooming spring orchard.
   { variant: 'tree', stop: 2, offset: -6.2, z: -2.55, tree: 'spring-blossom', shape: 'slender', scale: 0.98 },
   { variant: 'tree', stop: 2, offset: -3.6, z: -2.15, tree: 'spring-blossom', shape: 'rounded', scale: 1.02 },
-  { variant: 'animal', stop: 2, offset: -2.75, z: -1.02, animal: 'fox' },
-  { variant: 'animal', stop: 2, offset: 2.85, z: -1.02, animal: 'hedgehog' },
+  { variant: 'animal', stop: 2, offset: -2.75, z: -1.9, animal: 'fox' },
+  { variant: 'animal', stop: 2, offset: 2.85, z: 0.1, animal: 'deer' },
   { variant: 'tree', stop: 2, offset: 3.3, z: -2.7, tree: 'spring-green', shape: 'slender', scale: 1.0 },
 
   // Stop 3 (Browser Extension v5.4): blossoms, a bird, and the pond with its frog.
   { variant: 'tree', stop: 3, offset: -6.25, z: -2.35, tree: 'spring-blossom', shape: 'rounded', scale: 0.99 },
   { variant: 'tree', stop: 3, offset: -3.55, z: -2.8, tree: 'spring-blossom', shape: 'spreading', scale: 0.97 },
-  { variant: 'animal', stop: 3, offset: -2.9, z: -1.45, animal: 'bird' },
-  { variant: 'animal', stop: 3, offset: 3.05, z: -1.04, animal: 'pond' },
-  { variant: 'meadow', stop: 2, offset: -5.3, z: -0.78, seed: 202604 },
-  { variant: 'meadow', stop: 2, offset: -3.8, z: -1.3, seed: 202621 },
-  { variant: 'meadow', stop: 2, offset: -1.4, z: -0.75, seed: 202638 },
-  { variant: 'meadow', stop: 2, offset: -0.4, z: -1.45, seed: 202655 },
-  { variant: 'meadow', stop: 3, offset: 0.75, z: -0.82, seed: 202672 },
-  { variant: 'meadow', stop: 3, offset: 5.15, z: -0.85, seed: 202689 },
-  { variant: 'meadow', stop: 3, offset: 5.95, z: -1.35, seed: 202706 },
+  { variant: 'animal', stop: 3, offset: -2.9, z: -1.95, animal: 'bird' },
+  { variant: 'animal', stop: 3, offset: 3.05, z: 0.12, animal: 'pond' },
+  { variant: 'meadow', stop: 2, offset: -5.3, z: 0.25, seed: 202604 },
+  { variant: 'meadow', stop: 2, offset: -3.8, z: -2.05, seed: 202621 },
+  { variant: 'meadow', stop: 2, offset: -1.4, z: 0.25, seed: 202638 },
+  { variant: 'meadow', stop: 2, offset: -0.4, z: -2.05, seed: 202655 },
+  { variant: 'meadow', stop: 3, offset: 0.75, z: 0.25, seed: 202672 },
+  { variant: 'meadow', stop: 3, offset: 5.15, z: 0.25, seed: 202689 },
+  { variant: 'meadow', stop: 3, offset: 5.95, z: -2.05, seed: 202706 },
 
   // Stop 4 (App exclusions on Android TV): sheep, stork, wildflowers, fence, and riverside bench.
   { variant: 'tree', stop: 4, offset: -4.9, z: -2.45, tree: 'summer-birch', shape: 'slender', scale: 0.99 },
   { variant: 'tree', stop: 4, offset: 4.4, z: -2.35, tree: 'summer-alder', shape: 'rounded', scale: 1.0 },
-  { variant: 'prop', stop: 4, offset: -4.25, z: -1.68, prop: 'summer-flower-fence', seed: 202641 },
-  { variant: 'animal', stop: 4, offset: -2.85, z: -1.04, animal: 'sheep' },
-  { variant: 'prop', stop: 4, offset: -1.55, z: -0.82, prop: 'summer-wildflowers', seed: 202642 },
-  { variant: 'prop', stop: 4, offset: 1.55, z: -0.84, prop: 'summer-wildflowers', seed: 202643 },
-  { variant: 'animal', stop: 4, offset: 2.85, z: -1.04, animal: 'stork' },
-  { variant: 'prop', stop: 4, offset: 4.15, z: -1.58, prop: 'summer-bench' },
+  { variant: 'prop', stop: 4, offset: -4.25, z: -2.05, prop: 'summer-flower-fence', seed: 202641 },
+  { variant: 'prop', stop: 4, offset: -4.1, z: -1.85, prop: 'summer-hay', scale: 0.86 },
+  { variant: 'animal', stop: 4, offset: -2.85, z: 0.08, animal: 'sheep' },
+  { variant: 'prop', stop: 4, offset: -1.55, z: 0.25, prop: 'summer-wildflowers', seed: 202642 },
+  { variant: 'prop', stop: 4, offset: 1.55, z: 0.25, prop: 'summer-wildflowers', seed: 202643 },
+  { variant: 'animal', stop: 4, offset: 2.85, z: -1.9, animal: 'stork' },
+  { variant: 'prop', stop: 4, offset: 4.15, z: -2.05, prop: 'summer-bench' },
 
   // Stops 4 and 5: the summer bridge and river stand between the two stories.
   { variant: 'summer-bridge' },
+  { variant: 'summer-butterflies' },
 
-  // Stop 5 (Accessibility for desktop VPN apps): bear, rooster, pasture corner, and flower barrow.
-  { variant: 'tree', stop: 5, offset: -5.3, z: -2.15, tree: 'summer-alder', shape: 'rounded', scale: 1.02 },
+  // Stop 5 (Accessibility for desktop VPN apps): goat, rooster, pasture corner, and flower barrow.
+  { variant: 'tree', stop: 5, offset: -3.7, z: -2.15, tree: 'summer-alder', shape: 'rounded', scale: 1.02 },
   { variant: 'tree', stop: 5, offset: 4.8, z: -2.65, tree: 'summer-birch', shape: 'spreading', scale: 0.99 },
-  { variant: 'prop', stop: 5, offset: -3.9, z: -1.68, prop: 'summer-pasture' },
-  { variant: 'animal', stop: 5, offset: -2.85, z: -1.04, animal: 'bear' },
-  { variant: 'prop', stop: 5, offset: -1.55, z: -0.8, prop: 'summer-wildflowers', seed: 202651 },
-  { variant: 'prop', stop: 5, offset: 1.55, z: -0.82, prop: 'summer-wildflowers', seed: 202652 },
-  { variant: 'animal', stop: 5, offset: 2.85, z: -1.02, animal: 'rooster' },
-  { variant: 'prop', stop: 5, offset: 4.25, z: -1.6, prop: 'summer-barrow' },
+  { variant: 'prop', stop: 5, offset: -3.9, z: -2.05, prop: 'summer-pasture' },
+  { variant: 'animal', stop: 5, offset: -2.85, z: 0.08, animal: 'goat' },
+  { variant: 'prop', stop: 5, offset: -1.55, z: 0.25, prop: 'summer-wildflowers', seed: 202651 },
+  { variant: 'prop', stop: 5, offset: 1.55, z: 0.25, prop: 'summer-wildflowers', seed: 202652 },
+  { variant: 'animal', stop: 5, offset: 2.85, z: -1.85, animal: 'rooster' },
+  { variant: 'prop', stop: 5, offset: 4.25, z: -2.05, prop: 'summer-barrow' },
 
   // Stop 6 (AdGuard for Windows v8.0): the whole summer meadow scene.
   { variant: 'summer', stop: 6 },
-  { variant: 'animal', stop: 6, offset: -2.9, z: -1.04, animal: 'cow' },
-  { variant: 'animal', stop: 6, offset: 2.95, z: -1.04, animal: 'beehive' },
+  { variant: 'animal', stop: 6, offset: -2.9, z: 0.08, animal: 'cow' },
+  { variant: 'animal', stop: 6, offset: 2.95, z: -1.85, animal: 'bear' },
+
+  { variant: 'animal', stop: 6, offset: 4.4, z: -2.25, animal: 'beehive' },
 
   // Stop 7 (AdGuard Mini for Android v3.0): bunny, squirrel, and woodland floor.
   { variant: 'tree', stop: 7, offset: -5.1, z: -2.2, tree: 'autumn-maple', shape: 'rounded', scale: 1.0 },
   { variant: 'tree', stop: 7, offset: 4.9, z: -2.6, tree: 'autumn-oak', shape: 'spreading', scale: 1.0 },
-  { variant: 'animal', stop: 7, offset: -2.85, z: -0.98, animal: 'bunny' },
-  { variant: 'animal', stop: 7, offset: 2.85, z: -1.02, animal: 'squirrel' },
+  { variant: 'animal', stop: 7, offset: -2.85, z: 0.08, animal: 'bunny' },
+  { variant: 'animal', stop: 7, offset: 2.85, z: -1.85, animal: 'squirrel' },
   { variant: 'autumn-undergrowth', stop: 7 },
 
   // Stop 8 (Ad Blocker Developer Summit 2026): cat, mouse, scarecrow, and pumpkins.
   { variant: 'tree', stop: 8, offset: -5.2, z: -2.25, tree: 'autumn-birch', shape: 'slender', scale: 1.0 },
   { variant: 'tree', stop: 8, offset: 4.7, z: -2.5, tree: 'autumn-maple', shape: 'rounded', scale: 1.0 },
-  { variant: 'prop', stop: 8, offset: -4.7, z: -1.72, prop: 'autumn-scarecrow' },
-  { variant: 'animal', stop: 8, offset: -2.85, z: -1.02, animal: 'cat' },
-  { variant: 'prop', stop: 8, offset: -1.55, z: -0.84, prop: 'autumn-pumpkins', scale: 0.92 },
-  { variant: 'animal', stop: 8, offset: 2.85, z: -1.02, animal: 'mouse' },
+  { variant: 'prop', stop: 8, offset: -4.7, z: -2.05, prop: 'autumn-scarecrow' },
+  { variant: 'animal', stop: 8, offset: -2.85, z: -1.85, animal: 'cat' },
+  { variant: 'prop', stop: 8, offset: -1.55, z: 0.25, prop: 'autumn-pumpkins', scale: 0.92 },
+  { variant: 'animal', stop: 8, offset: 2.85, z: 0.1, animal: 'mouse' },
 
-  // Stop 9 (AdGuard Home 1.0): owl, wolf, apple harvest crate, and pumpkins before winter.
+  // Stop 9 (AdGuard Home 1.0): owl, hedgehog, apple harvest crate, and pumpkins before winter.
   { variant: 'tree', stop: 9, offset: -5.0, z: -2.3, tree: 'autumn-maple', shape: 'spreading', scale: 1.0 },
-  { variant: 'tree', stop: 9, offset: 4.8, z: -2.15, tree: 'autumn-oak', shape: 'rounded', scale: 1.0 },
-  { variant: 'prop', stop: 9, offset: -4.65, z: -1.68, prop: 'autumn-crate' },
-  { variant: 'animal', stop: 9, offset: -2.85, z: -1.4, animal: 'owl' },
-  { variant: 'prop', stop: 9, offset: 1.4, z: -0.84, prop: 'autumn-pumpkins', scale: 0.86 },
-  { variant: 'animal', stop: 9, offset: 2.85, z: -1.04, animal: 'wolf' },
+  { variant: 'tree', stop: 9, offset: 3.3, z: -2.15, tree: 'autumn-oak', shape: 'rounded', scale: 1.0 },
+  { variant: 'prop', stop: 9, offset: -4.65, z: -2.05, prop: 'autumn-crate' },
+  { variant: 'animal', stop: 9, offset: -2.85, z: -2.05, animal: 'owl' },
+  { variant: 'prop', stop: 9, offset: 1.4, z: 0.25, prop: 'autumn-pumpkins', scale: 0.86 },
+  { variant: 'animal', stop: 9, offset: 2.85, z: 0.08, animal: 'hedgehog' },
 
   // The retro van passes one decorated tree and the three gift-givers.
-  { variant: 'fir', stop: 10, offset: -4.35, z: -2.35, height: 3.2, silhouette: 'slender' },
+  { variant: 'fir', stop: 10, offset: -2.7, z: -2.35, height: 3.2, silhouette: 'slender' },
   { variant: 'finale-tree', stop: 10 },
   { variant: 'finale-mascots', stop: 10 },
-  { variant: 'fir', stop: 10, offset: 10.4, z: -2.1, height: 3.3, silhouette: 'full' },
-  { variant: 'fir', stop: 10, offset: 13.1, z: -2.0, height: 3.15, silhouette: 'leaning' },
+  { variant: 'fir', stop: 10, offset: 7.5, z: -2.1, height: 3.3, silhouette: 'full' },
+  { variant: 'fir', stop: 10, offset: 10.2, z: -2.0, height: 3.15, silhouette: 'leaning' },
 ];
 
 const ANIMALS: Record<AnimalName, (ctx: SceneryContext, x: number, z: number) => void> = {
@@ -216,18 +224,19 @@ const ANIMALS: Record<AnimalName, (ctx: SceneryContext, x: number, z: number) =>
   squirrel: (ctx, x, z) => Squirrel.create(ctx, x, z),
   cat: (ctx, x, z) => Cat.create(ctx, x, z),
   mouse: (ctx, x, z) => Mouse.create(ctx, x, z),
-  wolf: (ctx, x, z) => Wolf.create(ctx, x, z),
+  goat: (ctx, x, z) => Goat.create(ctx, x, z),
+  reindeer: (ctx, x, z) => Reindeer.create(ctx, x, z),
   owl: (ctx, x, z) => Owl.create(ctx, x, z),
 };
 
 const PROPS: Record<PropName, (ctx: SceneryContext, x: number, z: number, seed: number, scale: number) => void> = {
-  'winter-sled': (ctx, x, z) => addWinterSled(ctx, x, z),
   'winter-stump': (ctx, x, z) => addWinterSnowStump(ctx, x, z),
   'summer-flower-fence': (ctx, x, z, seed) => addSummerFlowerFence(ctx, x, z, seed),
   'summer-bench': (ctx, x, z) => addSummerGardenBench(ctx, x, z),
   'summer-pasture': (ctx, x, z) => addSummerPastureCorner(ctx, x, z),
   'summer-barrow': (ctx, x, z) => addSummerFlowerBarrow(ctx, x, z),
   'summer-wildflowers': (ctx, x, z, seed) => addSummerWildflowerBed(ctx, x, z, seed),
+  'summer-hay': (ctx, x, z, _seed, scale) => addSummerHayBale(ctx, { x, z, scale }),
   'autumn-scarecrow': (ctx, x, z) => addAutumnScarecrow(ctx, x, z),
   'autumn-pumpkins': (ctx, x, z, _seed, scale) => addAutumnPumpkinPatch(ctx, x, z, scale),
   'autumn-crate': (ctx, x, z) => addAutumnHarvestCrate(ctx, x, z),
@@ -268,6 +277,9 @@ export function buildRouteLayout(ctx: SceneryContext, portraits: PortraitLoad): 
         break;
       case 'summer-bridge':
         addSummerBridgeScene(ctx);
+        break;
+      case 'summer-butterflies':
+        addSummerButterflies(ctx);
         break;
       case 'autumn-undergrowth':
         addAutumnUndergrowth(ctx);

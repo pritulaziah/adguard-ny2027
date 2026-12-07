@@ -1,6 +1,6 @@
 import type * as THREE from 'three';
 import type { MascotName } from '../../../content/i18n';
-import { FINALE_MASCOTS } from '../../route/finale';
+import { FINALE_MASCOTS, FINALE_MASCOT_Z } from '../../route/finale';
 import type { PaperCanvas, PaperMount } from '../../scene-context';
 import { addAgnar } from './agnar';
 import { addTengu } from './tengu';
@@ -16,7 +16,7 @@ export function addFinaleMascots(
   ctx: PaperCanvas & PaperMount,
   portraits: Record<MascotName, Promise<THREE.Texture>>,
 ): void {
-  addAgnar(ctx, FINALE_MASCOTS.agnar, -0.95, 1.0, portraits.agnar);
-  addTengu(ctx, FINALE_MASCOTS.tengu, -1.0, 1.0, portraits.tengu);
-  addDiana(ctx, FINALE_MASCOTS.diana, -0.95, 1.0, portraits.diana);
+  addAgnar(ctx, FINALE_MASCOTS.agnar, FINALE_MASCOT_Z, 1.0, portraits.agnar);
+  addTengu(ctx, FINALE_MASCOTS.tengu, FINALE_MASCOT_Z, 1.0, portraits.tengu);
+  addDiana(ctx, FINALE_MASCOTS.diana, FINALE_MASCOT_Z, 1.0, portraits.diana);
 }

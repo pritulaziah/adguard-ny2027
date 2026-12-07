@@ -1,6 +1,9 @@
 import { expect, test } from 'vitest';
 import {
   JourneyMotion,
+  FINALE_TRIGGER,
+  ROAD_Z,
+  FOREGROUND_Z,
   STOP_COUNT,
   SUMMER_END,
   SUMMER_START,
@@ -39,8 +42,8 @@ function settle(motion) {
 }
 
 function reachFinalHandoff(motion) {
-  motion.seek(JOURNEY_END - 1.6);
-  motion.scroll(1.6);
+  motion.seek(FINALE_TRIGGER - 0.2);
+  motion.scroll(0.4);
   for (let frame = 0; frame < 900 && !motion.committedToFinale; frame++) motion.step(1 / 60);
   expect(motion.committedToFinale).toBe(true);
 }
@@ -54,8 +57,8 @@ test('the final target alone does not start the handoff', () => {
   expect(motion.committedToFinale).toBe(false);
   expect(motion.scroll(-1)).toBe(true);
 
-  // Visitors can also stop near the destination without choosing the final leg.
-  motion.seek(JOURNEY_END - 0.1);
+  // Visitors can also stop before the forty-percent handoff.
+  motion.seek(FINALE_TRIGGER - 0.1);
   expect(motion.committedToFinale).toBe(false);
   expect(motion.scroll(-1)).toBe(true);
 });
@@ -114,8 +117,8 @@ test('the reader can reverse before reaching the final destination', () => {
   expect(motion.distance).toBeLessThan(JOURNEY_END);
   expect(motion.finished).toBe(false);
   expect(motion.committedToFinale).toBe(false);
-  expect(motion.scroll(-3)).toBe(true);
-  close(motion.target, JOURNEY_END - 3);
+  expect(motion.scroll(FINALE_TRIGGER - 0.5 - motion.target)).toBe(true);
+  close(motion.target, FINALE_TRIGGER - 0.5);
   settle(motion);
 
   expect(motion.finished).toBe(false);
@@ -211,10 +214,10 @@ test('the route continues through the finale after the stories', () => {
   expect(STOP_COUNT).toBe(10);
   close(stopX(0), 0);
   close(stopX(10), STORY_END);
-  close(STORY_END, 10 * STOP_SPACING);
-  close(JOURNEY_END, STORY_END + 6);
+  close(STORY_END, stopX(9) + 0.65 * STOP_SPACING);
+  close(JOURNEY_END, STORY_END + 3);
   expect(JOURNEY_END).toBeLessThan(TRACK_LENGTH);
-  close(TRACK_LENGTH, STORY_END + 14);
+  close(TRACK_LENGTH, STORY_END + 12);
 });
 
 test('each stop sits inside its named season', () => {
@@ -245,8 +248,8 @@ test('season borders follow the extended summer route', () => {
   close(SEASON_BORDERS.winterEnd, routeDistance(9.5 * STOP_SPACING));
 });
 
-test('the midpoint between two stops shows no story', () => {
-  for (let index = 0; index < STOP_COUNT; index++) {
+test('the story intervals retain space before the compact finale', () => {
+  for (let index = 0; index < STOP_COUNT - 1; index++) {
     const midpoint = (stopX(index) + stopX(index + 1)) / 2;
     expect(Math.abs(midpoint - stopX(index)), `midpoint ${index} reaches the stop before it`).toBeGreaterThan(4.7);
     expect(Math.abs(midpoint - stopX(index + 1)), `midpoint ${index} reaches the stop after it`).toBeGreaterThan(4.7);
@@ -260,9 +263,9 @@ test('season centers land inside their own season', () => {
 });
 
 test('every story stop keeps the same spacing', () => {
-  for (let i = 1; i <= STOP_COUNT; i++) close(stopX(i) - stopX(i - 1), STOP_SPACING);
+  for (let i = 1; i < STOP_COUNT; i++) close(stopX(i) - stopX(i - 1), STOP_SPACING);
   close(SEASON_BORDERS.autumn - SEASON_BORDERS.summer, 3 * STOP_SPACING);
-  close(SEASON_BORDERS.winterEnd - SEASON_BORDERS.autumn, 3 * STOP_SPACING);
+  close(SEASON_BORDERS.winterEnd - SEASON_BORDERS.autumn, 2.5 * STOP_SPACING + 0.325 * STOP_SPACING);
 });
 
 test('navigation and nearest stops follow the stop spacing', () => {
@@ -274,4 +277,10 @@ test('navigation and nearest stops follow the stop spacing', () => {
     expect(stopIndexAt(middle - 0.001)).toBe(index);
     expect(stopIndexAt(middle + 0.001)).toBe(index + 1);
   }
+});
+
+test('the straight road leaves room for the near figures without reaching the backdrop', () => {
+  expect(ROAD_Z).toBeLessThan(-0.8);
+  expect(ROAD_Z).toBeGreaterThan(-1.3);
+  expect(FOREGROUND_Z - ROAD_Z).toBeGreaterThan(2);
 });

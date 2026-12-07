@@ -166,6 +166,6 @@ export class PondWithFrog extends PaperAnimal {
     });
     frog.shape(smileShape, INK, 0, 0, 0.048, undefined, 0.012);
 
-    this.animate(frog, frogHop, 'frog', 0.34);
+    this.animate(frog, frogHop, 'frog');
   }
 }

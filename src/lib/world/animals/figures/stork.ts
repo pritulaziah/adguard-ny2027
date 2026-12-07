@@ -17,7 +17,7 @@ export class Stork extends PaperAnimal {
   protected paint(): void {
     this.shadow(0.76, 0.22, '#9a8e5f');
     const head = this.head();
-    this.animate(head, storkHead, 'stork', 0.46);
+    this.animate(head, storkHead, 'stork');
     this.legs();
     this.body();
     this.wing();

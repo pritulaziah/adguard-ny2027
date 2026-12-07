@@ -104,7 +104,8 @@ test('only the weather fields that reach the view stay in the draw list', () => 
   expect(visibleZones(layer)).not.toContain('winter-start');
   expect(visibleZones(layer)).not.toContain('winter-end');
 
-  layer.update(cameraAt(TRACK_LENGTH - 5));
+  // This view is wholly beyond the last season border, independent of finale length.
+  layer.update(cameraAt(SEASON_BORDERS.winterEnd + 24));
   expect(visibleZones(layer)).toEqual(['winter-end']);
 });
 

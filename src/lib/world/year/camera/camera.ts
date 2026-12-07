@@ -18,7 +18,7 @@ const LANDSCAPE_LOOK_Y = 3.06;
 /** The look point sits this far in front of the story plane. */
 const LOOK_Z = 0.18;
 /** Width of the diorama that a portrait frame must hold. */
-const PORTRAIT_WALL_WIDTH = 5.4;
+const PORTRAIT_WALL_WIDTH = 5.1;
 
 /** Camera position, parallax, pointer smoothing, and the seasonal background. */
 export class CameraRig {
@@ -98,8 +98,7 @@ export class CameraRig {
     const framedDistance = distance + finaleCameraOffset(distance);
     const viewDistance = this.viewDistance;
 
-    // Pivot gently around the animal plane (z ~ -1.05) so clickable sparks stay steady
-    // while close foreground planes and deep hills/sky glide smoothly in opposite parallax.
+    // Close figures and distant hills move at different rates as the camera pivots.
     this.desiredPosition.set(
       framedDistance + this.pointerSmooth.x * parallaxX,
       CAMERA_Y + this.pointerSmooth.y * parallaxY + peek * 0.14,
@@ -114,8 +113,8 @@ export class CameraRig {
     const factor = immediate || this.reduced ? 1 : 1 - Math.exp(-delta * 4.5);
     this.camera.position.lerp(this.desiredPosition, factor);
     this.look.lerp(this.desiredLook, factor);
-    // The CSS3D layer compares the camera position exactly. An asymptotic
-    // approach would keep it writing every spark transform on a still frame,
+    // Figure controls compare the camera transform exactly. An asymptotic
+    // approach would keep them writing DOM styles on a still frame,
     // so the camera lands on its target once the gap is under a pixel.
     if (this.camera.position.distanceToSquared(this.desiredPosition) < SNAP_SQUARED) {
       this.camera.position.copy(this.desiredPosition);

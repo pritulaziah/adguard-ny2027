@@ -137,6 +137,6 @@ export class Owl extends PaperAnimal {
       undefined,
       0.024,
     );
-    this.animate(head, owlHead, 'owl', 0.5);
+    this.animate(head, owlHead, 'owl');
   }
 }

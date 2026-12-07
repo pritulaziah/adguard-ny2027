@@ -1,6 +1,5 @@
 <script lang="ts">
   import { articles } from '../content/articles';
-  import { objectFact } from '../content/object-fact';
   import { closeStory, openStoryId, storyChrome, storyProducts } from '../content/story-modal';
   import { deepDives } from '../content/story-deep-dive';
 
@@ -17,11 +16,6 @@
       dialog.showModal();
       if (body) body.scrollTop = 0;
     } else if (!$openStoryId && dialog.open) dialog.close();
-  });
-
-  // A note must not stay on screen under the dialog.
-  $effect(() => {
-    if ($openStoryId) objectFact.set(null);
   });
 
   function backdrop(event: MouseEvent): void {

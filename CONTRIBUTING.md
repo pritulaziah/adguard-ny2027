@@ -51,6 +51,10 @@ commands, and the project layout.
    open that URL: read `window.renderer.info.render.drawCalls` and
    `window.renderer.info.render.triangles`, and measure the frame time as
    the elapsed time of 120 frames divided by 120.
+   Check that figures react to hover, tap, and keyboard activation without
+   visible hints. Check that the road leaves room for the near figures.
+   In the finale, stop before the 40% handoff, then cross it and check the
+   automatic departure. The van must pass in front of every mascot.
    For a screen-size change, check small phones, tall phones, tablets, and
    desktops. Check portrait and landscape, every story, and the finale.
 
@@ -66,7 +70,7 @@ commands, and the project layout.
 6. Commit with a clear message:
 
    ```sh
-   git commit -m "feat(scene): add the lighthouse note"
+   git commit -m "feat(scene): add the goat gesture"
    ```
 
 7. Push the branch and open a pull request against `main`.

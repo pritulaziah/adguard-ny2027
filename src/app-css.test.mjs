@@ -13,34 +13,6 @@ function declaration(block, property) {
   return block.match(new RegExp(`(?:^|[\\s;{])${property}:\\s*([^;]+);`))?.[1] ?? '';
 }
 
-test('figure marks keep an opaque background and a contrasting glyph in every state', () => {
-  const base = sheet.match(/\.object-spark \{([^}]*)\}/)?.[1] ?? '';
-  const active = sheet.match(/\.object-spark:focus-visible \{([^}]*)\}/)?.[1] ?? '';
-
-  function color(value) {
-    expect(value).toMatch(/^#[\da-f]{6}([\da-f]{2})?$/i);
-    const channels = [1, 3, 5].map(offset => {
-      const channel = parseInt(value.slice(offset, offset + 2), 16) / 255;
-      return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
-    });
-    return {
-      alpha: value.length === 9 ? parseInt(value.slice(7), 16) / 255 : 1,
-      luminance: channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722,
-    };
-  }
-
-  for (const state of [base, active]) {
-    const background = color(declaration(state, 'background') || declaration(base, 'background'));
-    const glyph = color(declaration(state, 'color') || declaration(base, 'color'));
-    // A transparent badge inherited the light scenery and hid its pale glyph.
-    expect(background.alpha).toBe(1);
-    expect(glyph.alpha).toBe(1);
-    const lighter = Math.max(background.luminance, glyph.luminance);
-    const darker = Math.min(background.luminance, glyph.luminance);
-    expect((lighter + 0.05) / (darker + 0.05)).toBeGreaterThanOrEqual(4.5);
-  }
-});
-
 test('the phone story card takes its type from the smaller side of the screen', () => {
   const rule = phone.match(/\.wall-copy \{([^}]*)\}/)?.[1] ?? '';
   expect(rule, 'the phone card rule is missing').not.toBe('');

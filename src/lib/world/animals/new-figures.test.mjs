@@ -8,14 +8,16 @@ import { Penguin } from './figures/penguin.ts';
 import { Rooster } from './figures/rooster.ts';
 import { Sheep } from './figures/sheep.ts';
 import { Stork } from './figures/stork.ts';
-import { Wolf } from './figures/wolf.ts';
+import { Goat } from './figures/goat.ts';
+import { Reindeer } from './figures/reindeer.ts';
 import { bearHead, bearPaw } from './motions/bear-motion.ts';
 import { mouseHead, mouseTail } from './motions/mouse-motion.ts';
 import { penguinHead, penguinWing } from './motions/penguin-motion.ts';
 import { roosterHead } from './motions/rooster-motion.ts';
 import { sheepHead } from './motions/sheep-motion.ts';
 import { storkHead, storkWing } from './motions/stork-motion.ts';
-import { wolfHead, wolfTail } from './motions/wolf-motion.ts';
+import { goatHead, goatTail } from './motions/goat-motion.ts';
+import { reindeerBow, reindeerEar } from './motions/reindeer-motion.ts';
 
 function partFor(apply) {
   const mesh = new THREE.Group();
@@ -48,8 +50,10 @@ test.each([
   ['roosterHead', roosterHead, 8.8],
   ['mouseHead', mouseHead, 8.4],
   ['mouseTail', mouseTail, 8.4],
-  ['wolfHead', wolfHead, 9.0],
-  ['wolfTail', wolfTail, 9.0],
+  ['goatHead', goatHead, 9.4],
+  ['goatTail', goatTail, 9.4],
+  ['reindeerBow', reindeerBow, 9.8],
+  ['reindeerEar', reindeerEar, 9.8],
 ])('%s moves in the paper plane, rests cleanly, and obeys reduced motion', (_name, apply, period) => {
   const part = partFor(apply);
   let moved = false;
@@ -85,7 +89,8 @@ test.each([
   [Bear, 3],
   [Rooster, 2],
   [Mouse, 3],
-  [Wolf, 3],
+  [Goat, 3],
+  [Reindeer, 3],
 ])('%s stays inside its mesh budget', (Animal, count) => {
   const root = new THREE.Group();
   const assets = new PaperAssets();

@@ -30,7 +30,7 @@ test('no step starts after a teardown during a yield', async () => {
         ran.push('fleet');
       },
       () => ran.push('stories'),
-      () => ran.push('sparks'),
+      () => ran.push('figures'),
     ],
     () => disposed,
   );

@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 // The stage runtime measures the stage one time per change and pushes the size
 // to the world. A second observer or a second source lets the drawing buffer
-// and the CSS3D layer take different boxes, so the sparks drift from the
+// and the figure controls take different boxes, so the controls drift from the
 // figures.
 const src = fileURLToPath(new URL('../../', import.meta.url));
 const viewport = join(src, 'lib', 'world', 'year', 'stage-viewport.ts');

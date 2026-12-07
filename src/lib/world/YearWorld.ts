@@ -2,7 +2,6 @@ import * as THREE from 'three';
 import type { WebGPURenderer } from 'three/webgpu';
 import { get } from 'svelte/store';
 import type { Interaction } from '../content/i18n';
-import { objectFact } from '../content/object-fact';
 import { needsMotionStart, type JourneyStore } from './journey-state';
 import { PaperAssets } from './paper/paper-assets';
 import { seeded } from './random';
@@ -15,13 +14,11 @@ import { runBuildSteps } from './year/build-steps';
 import { clampDelta } from './year/frame-delta';
 import { CameraRig } from './year/camera/camera';
 import { CameraSettle } from './year/camera/camera-settle';
-import { CssLayer } from './year/css-layer';
-import { Discoveries } from './year/discoveries';
 import { FinaleStage } from './year/finale/finale-stage';
 import { WorldInput, STEP_LIMIT } from './year/input';
 import { OverlayState } from './year/overlay-state';
 import { precompileRoute } from './year/precompile';
-import { SparkLayer } from './year/sparks';
+import { FigureInteractions } from './year/figure-interactions';
 import { StoryLayer } from './year/story/stories';
 import { WeatherLayer } from './year/weather/weather-layer';
 import { disposeSceneResources } from './year/dispose-scene';
@@ -47,7 +44,6 @@ export class YearWorld {
   readonly camera: THREE.PerspectiveCamera;
   readonly motion = new JourneyMotion();
   private renderer: WebGPURenderer;
-  private css: CssLayer;
   private journey: JourneyStore;
   private onerror: () => void;
   /** The one owner of every shared paper resource of this world. */
@@ -58,11 +54,10 @@ export class YearWorld {
   /** The shell owns the subscriptions; the world only reads the state. */
   private readonly overlay: OverlayState;
   private readonly settle = new CameraSettle();
-  private readonly discoveries = new Discoveries();
   private readonly finale: FinaleStage;
   private rig: CameraRig;
   private stories: StoryLayer;
-  private sparks: SparkLayer;
+  private figures: FigureInteractions;
   private input: WorldInput;
   private time = 0;
   /** One lifecycle for the whole world, instead of a ready and a disposed flag. */
@@ -78,11 +73,10 @@ export class YearWorld {
     this.journey = host.journey;
     this.overlay = host.overlay;
     this.onerror = host.onerror;
-    this.css = new CssLayer(host.layer);
     this.rig = new CameraRig(host.camera, this.reduced);
     this.scene.background = this.rig.background;
     this.stories = new StoryLayer(host.layer);
-    this.sparks = new SparkLayer(this.css.scene, host.camera);
+    this.figures = new FigureInteractions(host.layer, host.camera);
     createSkyWall(this.assets, this.scene, this.rig.cameraX);
     createFloor(this.assets, this.scene);
     this.weather = new WeatherLayer(this.scene, this.reduced, seeded(WEATHER_SEED));
@@ -145,12 +139,10 @@ export class YearWorld {
         () => {
           const paper = this.paper;
           if (!paper) return;
-          this.sparks.create(paper.anchors, (key: Interaction) => {
-            this.journey.update(s => ({ ...s, discoveries: this.discoveries.add(key) }));
+          this.figures.create(paper.anchors, paper.scene.group, (key: Interaction) => {
             for (const part of paper.scene.animated) {
               if (part.key === key) part.startedAt = this.time;
             }
-            this.sparks.toggle(key);
           });
         },
         () => this.renderer.init(),
@@ -166,7 +158,6 @@ export class YearWorld {
 
     this.rig.update(1, true, 0, 0);
     this.updateLayers();
-    this.css.render(this.camera, true);
     // Draw the first frame behind the loading screen. Pipeline and buffer setup
     // happens here, so the reveal shows a finished frame instead of a stall.
     this.renderer.render(this.scene, this.camera);
@@ -177,14 +168,13 @@ export class YearWorld {
   /**
    * Applies the stage size that the shell measured. The shell owns the drawing
    * buffer and the only viewport observer, so this command is the one source of
-   * the box for the camera, the CSS3D layer, the sparks, and the story cards.
+   * the box for the camera, the figure controls, and the story cards.
    */
   resize(width: number, height: number): void {
     this.rig.resize(width, height);
     this.weather.resize(width, height);
     this.finale.resize(width, height);
-    this.css.resize(width, height);
-    this.sparks.resize(width, height);
+    this.figures.resize(width, height);
     this.stories.resize(this.rig.portrait);
     this.settle.reset();
   }
@@ -193,16 +183,15 @@ export class YearWorld {
     if (!Number.isFinite(units)) return;
     const limited = Math.max(-limit, Math.min(limit, units));
     if (!this.motion.scroll(limited)) return;
-    this.sparks.closeFact();
     this.settle.reset();
     if (needsMotionStart(get(this.journey))) {
       this.journey.update(s => ({ ...s, moving: true, cameraSettled: false }));
     }
   }
 
-  private updateLayers(): boolean {
+  private updateLayers(): void {
     this.stories.update(this.motion.distance);
-    return this.sparks.update(this.motion.distance, this.rig.portrait);
+    this.figures.update(this.canScroll() && !this.motion.moving);
   }
 
   // Stage calls this task every frame, before it renders the scene.
@@ -210,7 +199,6 @@ export class YearWorld {
     if (this.phase.stopped) return;
     const step = clampDelta(delta);
     this.time += step;
-    let layersChanged = false;
     if (this.phase.live) {
       // One read of the store per frame, so the frame never keeps a second copy.
       const state = get(this.journey);
@@ -245,19 +233,16 @@ export class YearWorld {
         );
       }
       this.fleet?.update(this.motion.distance, step, this.time, this.reduced, departure);
-      layersChanged = this.updateLayers();
+      this.updateLayers();
     }
-    this.css.render(this.camera, layersChanged);
   };
 
   /** Stops the world and releases every resource. A second call does nothing. */
   stop(): void {
     if (!this.phase.stop()) return;
-    objectFact.set(null);
     this.input.unbind();
     this.stories.destroy();
-    this.sparks.destroy();
-    this.css.destroy();
+    this.figures.destroy();
     this.weather.destroy();
     this.fleet?.destroy();
     this.finale.destroy();

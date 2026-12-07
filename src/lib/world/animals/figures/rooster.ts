@@ -17,7 +17,7 @@ export class Rooster extends PaperAnimal {
   protected paint(): void {
     this.shadow(0.84, 0.22, '#9a8e5f');
     const head = this.head();
-    this.animate(head, roosterHead, 'rooster', 0.44);
+    this.animate(head, roosterHead, 'rooster');
     this.tailPlumes();
     this.legs();
     this.body();

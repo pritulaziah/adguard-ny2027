@@ -2,13 +2,14 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { MeshBasicNodeMaterial } from 'three/webgpu';
 import { clamp, color, float, length, mix, pow, uniform, uv, vec2, vec3 } from 'three/tsl';
+import { ROAD_Z } from '../../route/route';
 import { SEASON_BORDERS } from '../../route/seasons';
 import type { PaperCanvas, PaperSurface } from '../../scene-context';
 import { addTransferLantern, type TransferVariant } from './transfer-lantern';
 
 /** Every lantern hangs at the same height inside its own detail frame. */
 const LANTERN_Y = 1.31;
-const LANTERN_Z = -1.12;
+const LANTERN_Z = ROAD_Z - 1.12;
 const LANTERN_SCALE = 0.88;
 const LANTERN_BASE_Y = 0.34;
 /** Distance from the post to the middle of the lantern. */

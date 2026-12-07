@@ -1,3 +1,4 @@
+import { ROAD_Z } from '../../route/route.ts';
 import { expect, test } from 'vitest';
 import * as THREE from 'three';
 import { PaperAssets } from '../../paper/paper-assets.ts';
@@ -42,9 +43,9 @@ test('road spans the route with a bridge opening and four lanterns clear of the 
   expect(roadBox.min.x).toBeLessThanOrEqual(-9);
   expect(roadBox.max.x).toBeGreaterThanOrEqual(TRACK_LENGTH + 9);
   const down = new THREE.Vector3(0, -1, 0);
-  const ray = new THREE.Raycaster(new THREE.Vector3(SUMMER_BRIDGE_X, 2, 0), down);
+  const ray = new THREE.Raycaster(new THREE.Vector3(SUMMER_BRIDGE_X, 2, ROAD_Z), down);
   expect(ray.intersectObject(road)).toHaveLength(0);
-  ray.set(new THREE.Vector3(SUMMER_BRIDGE_X - 3, 2, 0), down);
+  ray.set(new THREE.Vector3(SUMMER_BRIDGE_X - 3, 2, ROAD_Z), down);
   expect(ray.intersectObject(road).length).toBeGreaterThan(0);
   expect(group.getObjectByName('paper-river')).toBeUndefined();
   expect(group.getObjectsByProperty('name', 'paper-river-wave')).toHaveLength(0);

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { createPaperScenery } from './index.ts';
 import { PaperAssets } from '../paper/paper-assets.ts';
 import { createScalarUniform } from '../paper/paper-materials.ts';
-import { stopX, STORY_END } from '../route/route.ts';
+import { stopX, STORY_END, ROAD_Z } from '../route/route.ts';
 import { SEASON_BORDERS } from '../route/seasons.ts';
 import { butterfly } from './summer/butterfly-motion.ts';
 
@@ -85,20 +85,34 @@ test('static groups bake into the owner mesh and parts build their own', async (
   expect('buildGeometry' in group).toBe(false);
 });
 
-test('summer butterflies stay left of the beehive, clear of the story and road', async () => {
+test('summer butterflies cover all summer stops, clear of the stories, hive, and road', async () => {
   const set = await createPaperScenery(new PaperAssets(), createScalarUniform(0));
   const hive = set.scene.group.getObjectByName('paper-beehive');
   if (!hive) throw new Error('the beehive is missing');
   const butterflies = set.scene.parts.filter(part => part.apply === butterfly);
-  expect(butterflies).toHaveLength(3);
+  expect(butterflies).toHaveLength(5);
+  for (const stop of [4, 5, 6]) {
+    expect(
+      butterflies.some(part => Math.abs(part.worldX - stopX(stop)) < 5),
+      `a butterfly beside summer stop ${stop}`,
+    ).toBe(true);
+  }
+  const positions = butterflies.map(part => part.worldX).sort((a, b) => a - b);
+  expect(positions.at(-1) - positions[0], 'flights span the summer section').toBeGreaterThan(stopX(6) - stopX(4));
+  for (let i = 1; i < positions.length; i++) {
+    expect(positions[i] - positions[i - 1], 'flights have distinct patches').toBeGreaterThan(3);
+  }
   for (const butterfly of butterflies) {
     // The bees hover at the hive, so the butterflies must keep clear of it.
     expect(butterfly.worldX, 'butterfly stays left of the hive').toBeLessThan(hive.position.x - 2);
     // The flight path stays outside the central story corridor and the road lane.
     for (let t = 0; t < 36; t += 0.15) {
       butterfly.apply(butterfly, { time: t, delta: 1 / 60, reduced: false, distance: stopX(6) });
-      expect(Math.abs(butterfly.mesh.position.x - stopX(6))).toBeGreaterThan(2);
-      expect(butterfly.mesh.position.z < -0.25 || butterfly.mesh.position.z > 0.3).toBe(true);
+      const { x, z } = butterfly.mesh.position;
+      for (const stop of [4, 5, 6]) expect(Math.abs(x - stopX(stop))).toBeGreaterThan(2);
+      expect(x).toBeGreaterThan(SEASON_BORDERS.summer);
+      expect(x).toBeLessThan(SEASON_BORDERS.autumn);
+      expect(z < ROAD_Z - 0.5 || z > ROAD_Z + 0.5).toBe(true);
     }
   }
 });
@@ -157,7 +171,7 @@ test('autumn undergrowth stays inside its season and leaves the road and figures
   expect(floor.some(plant => plant.position.z > 1)).toBe(true);
   expect(floor.some(plant => plant.position.z < -0.5)).toBe(true);
 
-  const figures = ['paper-bunny', 'paper-squirrel', 'paper-cat', 'paper-mouse', 'paper-wolf'].map(name => ({
+  const figures = ['paper-bunny', 'paper-squirrel', 'paper-cat', 'paper-mouse', 'paper-hedgehog'].map(name => ({
     name,
     box: new THREE.Box3().setFromObject(set.scene.group.getObjectByName(name)),
   }));
@@ -166,7 +180,7 @@ test('autumn undergrowth stays inside its season and leaves the road and figures
     expect(box.min.x, 'plants start after the river').toBeGreaterThan(SEASON_BORDERS.autumn);
     expect(box.max.x, 'plants end before winter').toBeLessThan(SEASON_BORDERS.winterEnd);
     expect(box.max.y, 'plants stay below the story').toBeLessThan(1.4);
-    expect(box.min.z > 0.5 || box.max.z < -0.5, 'plants stay outside the road').toBe(true);
+    expect(box.min.z > ROAD_Z + 0.5 || box.max.z < ROAD_Z - 0.5, 'plants stay outside the road').toBe(true);
     if (!floor.includes(plant)) continue;
     for (const figure of figures) {
       expect(

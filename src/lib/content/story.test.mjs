@@ -1,6 +1,5 @@
 import { expect, test } from 'vitest';
 import { deepDives } from './story-deep-dive.ts';
-import { figureFacts } from './figure-facts.ts';
 import { storyProducts } from './story-modal.ts';
 
 const storyIds = [
@@ -14,28 +13,6 @@ const storyIds = [
   'abds',
   'home',
 ];
-const interactionKeys = [
-  'deer',
-  'penguin',
-  'snowman',
-  'fox',
-  'hedgehog',
-  'bird',
-  'frog',
-  'sheep',
-  'stork',
-  'bear',
-  'rooster',
-  'cow',
-  'beehive',
-  'bunny',
-  'squirrel',
-  'cat',
-  'mouse',
-  'wolf',
-  'owl',
-];
-
 test('every story has a deep dive', () => {
   expect(Object.keys(deepDives).sort()).toEqual([...storyIds].sort());
   for (const id of storyIds) {
@@ -73,33 +50,5 @@ test('every product has a name', () => {
   expect(Object.keys(storyProducts).sort()).toEqual([...storyIds].sort());
   for (const id of storyIds) {
     expect(storyProducts[id].length, `${id} product`).toBeGreaterThan(0);
-  }
-});
-
-test('every figure carries its own fact', () => {
-  expect(Object.keys(figureFacts).sort()).toEqual([...interactionKeys].sort());
-  for (const key of interactionKeys) {
-    const fact = figureFacts[key];
-    expect(typeof fact, `${key} is a string`).toBe('string');
-    expect(fact.length, `${key} is a sentence`).toBeGreaterThan(20);
-  }
-});
-
-test('facts at one stop differ from each other', () => {
-  const stops = [
-    ['deer'],
-    ['penguin', 'snowman'],
-    ['fox', 'hedgehog'],
-    ['bird', 'frog'],
-    ['sheep', 'stork'],
-    ['bear', 'rooster'],
-    ['cow', 'beehive'],
-    ['bunny', 'squirrel'],
-    ['cat', 'mouse'],
-    ['owl', 'wolf'],
-  ];
-  for (const stop of stops) {
-    const texts = stop.map(key => figureFacts[key]);
-    expect(new Set(texts).size, `${stop.join(', ')} facts differ`).toBe(texts.length);
   }
 });

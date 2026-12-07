@@ -1,5 +1,4 @@
 import type { CanvasAndAnimator, PaperSurface } from '../../scene-context';
-import { addSummerButterflies } from './butterflies';
 import { addSummerBridge } from './bridge';
 import { addDistantRiver } from './distant-river';
 import { addSummerMeadowProps } from './meadow-props';
@@ -11,9 +10,8 @@ export function addSummerBridgeScene(ctx: CanvasAndAnimator & Pick<PaperSurface,
   addSummerBridge(ctx);
 }
 
-/** Trees, fences, hay bales, sunflowers, and butterflies around one summer story. */
+/** Trees, fences, a hay bale, and sunflowers around one summer story. */
 export function addSummerMeadow(ctx: CanvasAndAnimator & Pick<PaperSurface, 'assets'>, centerX: number): void {
   addSummerTrees(ctx, centerX);
   addSummerMeadowProps(ctx, centerX);
-  addSummerButterflies(ctx, centerX);
 }

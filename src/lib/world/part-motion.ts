@@ -20,7 +20,6 @@ export interface PaperPart {
   /** Scene time of the last click, if the part reacts to one. */
   startedAt?: number;
   key?: Interaction;
-  sparkLift?: number;
   /** Bound motion. The loop calls it without a lookup or a branch. */
   apply: PartMotion;
 }

@@ -5,8 +5,8 @@
 AdGuard 2026 in Review is a static, single-page 3D website. It turns the
 AdGuard 2026 product highlights into a paper-craft world with four
 seasons and a route of story stops. AdGuard users and visitors scroll
-through the scene, open a release dialog at each stop, and read short
-notes on the paper figures. The site gives a quick visual tour of the
+through the scene, open a release dialog at each stop, and activate short
+gestures on the paper figures. The site gives a quick visual tour of the
 year without a long list of release notes.
 
 ## Technical Context
@@ -46,8 +46,8 @@ year without a long list of release notes.
 │   ├── app.css                 # Global styles and stage/content z-index
 │   ├── styles/fonts.css        # @font-face rules for the bundled fonts
 │   └── lib/
-│       ├── content/            # English copy, story data, notes, shared Svelte stores
-│       ├── ui/                 # Svelte DOM components: story card, dialog, note
+│       ├── content/            # English copy, story data, figure labels, shared Svelte stores
+│       ├── ui/                 # Svelte DOM components: story card and dialog
 │       └── world/              # Three.js paper world
 │           ├── Stage.svelte    # Mounts the stage runtime and destroys it
 │           ├── YearWorld.ts    # World orchestrator: build, tick, destroy
@@ -58,7 +58,7 @@ year without a long list of release notes.
 │           ├── paper/          # Paper engine: assets, material, geometry, batching, shape tree nodes
 │           ├── route/          # Route length, stops, seasons, summer bridge, and finale layout
 │           ├── birds/          # Sky bird classes: wingbeat, flights, season group
-│           ├── year/           # Stage runtime, frame loop, input, sparks, CSS layer; camera/, story/, finale/, weather/
+│           ├── year/           # Stage runtime, frame loop, input, figure controls; camera/, story/, finale/, weather/
 │           ├── scenery/        # Route layout and builders grouped by object: ground/, trees/, sky/, birds/, stations/, mascots/, summer/
 │           ├── animals/        # PaperAnimal base and gesture timing; figures/ and motions/
 │           └── vehicles/       # Retro van, roof cargo, wheels, exhaust
@@ -160,7 +160,7 @@ Design for a static, client-side, GPU-bound page:
 - Stop the animation loop when the tab is hidden and while a story
   dialog is open.
 - Respect `prefers-reduced-motion` in every animated subsystem.
-- Write to the DOM and the CSS3D layer only when the state changes. Do
+- Write to the DOM only when the state changes. Do
   not write on every frame.
 - Keep keyboard access and ARIA state. The arrow keys move between
   stops.
@@ -215,7 +215,7 @@ The layers, from the shell to the leaf:
 | --------- | ---------------------------------------------------------- | ----------------------------------------------------- |
 | App shell | Composition, loading and error state                       | `src/App.svelte`, `src/main.ts`                       |
 | World     | Three.js scene, frame loop, camera, input, DOM story layer | `src/lib/world/Stage.svelte`, `YearWorld.ts`, `year/` |
-| UI        | Svelte DOM components for stories, dialogs, and notes      | `src/lib/ui/StoryModal.svelte`, `ObjectFact.svelte`   |
+| UI        | Svelte DOM components for stories and dialogs              | `src/lib/ui/StoryModal.svelte`, `WallStory.svelte`    |
 | Content   | Copy, story data, typed interactions, shared Svelte stores | `src/lib/content/i18n.ts`, `articles.ts`              |
 
 ```text
@@ -245,9 +245,9 @@ only pair in both directions. Do not add a second one.
   `writable.update` notifies even when the updater returns the same object,
   so guard repeated input with the mirrored state.
 - **Camera settle**: Snap the camera, the look point, and the pointer to
-  their targets below 1e-3 world units. The CSS3D layer compares the camera
-  position exactly, so an asymptotic approach keeps it writing every spark
-  transform on a still frame.
+  their targets below 1e-3 world units. The figure controls compare the camera
+  transform exactly, so an asymptotic approach keeps them writing DOM
+  styles on a still frame.
 - **Camera framing**: `BASE_FOV` in `year/camera/camera.ts` is the widest
   view. Pass it to the stage camera and keep the rig in the same range. Do
   not write 55 at a call site. A portrait frame stands farther back to hold the
@@ -255,8 +255,8 @@ only pair in both directions. Do not add a second one.
   in front of the road enters the frame. `year/camera/camera.test.mjs` asserts
   the road stays in frame.
 - **Frame-loop DOM writes**: Do not compare a rendered label in the frame
-  loop: reading `button.title` for each mark costs one DOM read per mark per
-  frame. Quantize a per-frame style value such as an opacity to 0.01, so a
+  loop: reading a rendered label for each figure costs one DOM read per figure
+  per frame. Quantize a per-frame style value such as an opacity to 0.01, so a
   moving card writes about five times less at a step the reader cannot see.
   Clear a material field once behind a `cleared` flag and return early, instead
   of writing it again on every frame of the route.
@@ -300,7 +300,7 @@ only pair in both directions. Do not add a second one.
   a `ready`/`disposed` pair, and never start async work from a constructor: a
   caller that cannot tell when loading began cannot stop it.
 - **World composition**: `YearWorld` is a composition root. A concern with
-  its own state gets its own module, as `CameraSettle`, `Discoveries`,
+  its own state gets its own module, as `CameraSettle`, `FigureInteractions`,
   `OverlayState`, and `FinaleStage` do. Do not mirror the journey store in a
   field: read it once per frame with `get(journey)` and write it only on a
   transition.
@@ -330,15 +330,11 @@ only pair in both directions. Do not add a second one.
   `animals/figures/beehive.ts` are the reference: body, stripes, eye, and two wings,
   each in its own band. Do not mask the fight with `polygonOffset`: the paper
   needs a real layer order, and the gap stays correct in both renderers.
-- **Spark band**: The distance that hides a mark comes from `sparkSpan` in
-  `year/sparks.ts`: the half width of the frame at the mark's own depth, plus
-  one unit past the edge, and never below `SPARK_SPAN`. Do not write a fixed
-  number at the call site and do not count on the CSS3D renderer to cull a
-  mark, because it culls nothing; this band is the only rule that hides one.
-- **Spark anchor**: Place a spark from the world bounds of its anchor
-  (`sparkPoint` in `year/sparks.ts`), never from the anchor origin. The
-  anchor is a mesh or a group, so one rule must give the same point for
-  both. The lift is in world units and sits above the top of the paper.
+- **Figure controls**: Project the bounds of the whole figure into the shared
+  viewport. Keep the control empty and without a tooltip. Only keyboard focus
+  draws an outline. Hide controls outside the frame and while the route moves.
+  Hover, tap, and keyboard activation restart the bound gesture. Update control
+  styles only when the camera, viewport, or control state changes.
 - **Small prop appearance**: The camera pans past a small prop such as a
   butterfly, so the prop reaches the frame edge before the season band that
   holds it starts. Keep `frustumCulled` at its default and give the prop no
@@ -464,7 +460,7 @@ only pair in both directions. Do not add a second one.
   with `vi.unstubAllGlobals()`. Prefer the real Three.js code and mock only
   browser globals and input events.
 - **Data tests**: Check the story list, the release links, the dialog
-  copy, and the figure notes.
+  copy, and the figure labels.
 - **Cover files**: `src/lib/content/articles.test.mjs` checks that every
   story cover path exists under `public/`.
 - **Budget tests**: Keep `module-size.test.mjs`, `src/lib/docs.test.mjs`,

@@ -17,7 +17,7 @@ export class Mouse extends PaperAnimal {
   protected paint(): void {
     this.shadow(0.84, 0.24, '#876d5d');
     const head = this.head();
-    this.animate(head, mouseHead, 'mouse', 0.44);
+    this.animate(head, mouseHead, 'mouse');
     this.tail();
     this.body();
   }

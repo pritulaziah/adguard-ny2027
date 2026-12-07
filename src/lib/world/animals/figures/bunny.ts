@@ -90,7 +90,7 @@ export class Bunny extends PaperAnimal {
       0.064,
     );
 
-    this.animate(head, still, 'bunny', 0.64);
+    this.animate(head, still, 'bunny');
     this.animate(rightEar, bunnyFold, 'bunny');
   }
 }

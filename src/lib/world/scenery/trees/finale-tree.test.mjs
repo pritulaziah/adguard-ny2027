@@ -125,7 +125,7 @@ test('the two gift batches hold at least 11 varied, non-overlapping parcels besi
     }
   }
 
-  // Depth planes step cleanly from beneath the tree (-1.72) to the front row (-0.62).
+  // Depth planes step cleanly from beneath the tree (-1.72) to the foreground row (+0.15).
   expect(enlarged.giftPlanes[0].position.z).toBeGreaterThan(enlarged.tree.position.z);
   expect(enlarged.giftPlanes[1].position.z - enlarged.giftPlanes[0].position.z).toBeGreaterThan(0.5);
 });

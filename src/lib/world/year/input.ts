@@ -102,7 +102,7 @@ export class WorldInput {
 
   private isInteractiveTarget(target: EventTarget | null): boolean {
     if (typeof Element === 'undefined' || !(target instanceof Element)) return false;
-    return target.closest('button, a, .object-spark, .object-fact') !== null;
+    return target.closest('button, a') !== null;
   }
 
   private onTouchStart = (event: TouchEvent): void => {

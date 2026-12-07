@@ -1,3 +1,4 @@
+import { ROAD_Z } from '../../route/route';
 import { SUMMER_BRIDGE_X } from '../../route/summer-bridge';
 
 /** World Y of the summer river water surface on the meadow floor and under the bridge. */
@@ -41,8 +42,8 @@ const KNOTS: ReadonlyArray<readonly [number, number]> = [
   [-5.8, 1.4],
   [-4.3, 2.3],
   [-2.6, 1.3],
-  [-0.9, 0.25],
-  [0, 0],
+  [ROAD_Z, 0],
+  [0, -0.3],
   [1.2, -0.5],
   [RIVER_NEAR_Z, -0.15],
 ];

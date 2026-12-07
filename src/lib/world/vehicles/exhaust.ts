@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { PaperAssets } from '../paper/paper-assets';
 import { paint } from '../paper/paper-geometry';
+import { ROAD_Z } from '../route/route';
 import { VAN_EXHAUST_OUTLET } from './retro-van';
 
 const LIFETIME = 0.85;
@@ -65,7 +66,11 @@ export class VanExhaust {
       if (live) {
         alive++;
         const scale = 1.25 * Math.sin(Math.PI * progress) + 0.38 * (1 - progress);
-        this.dummy.position.set(entry.x + entry.drift * progress, entry.y + 0.29 * progress, VAN_EXHAUST_OUTLET.z);
+        this.dummy.position.set(
+          entry.x + entry.drift * progress,
+          entry.y + 0.29 * progress,
+          ROAD_Z + VAN_EXHAUST_OUTLET.z,
+        );
         this.dummy.scale.setScalar(scale);
         this.dummy.updateMatrix();
         this.mesh.setMatrixAt(index, this.dummy.matrix);

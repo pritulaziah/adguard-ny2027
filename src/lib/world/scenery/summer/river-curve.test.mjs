@@ -1,10 +1,11 @@
+import { ROAD_Z } from '../../route/route.ts';
 import { expect, test } from 'vitest';
 import { riverCenterX, riverSlopeX, RIVER_FAR_Z, RIVER_NEAR_Z, sampleRiver } from './river-curve.ts';
 
 test('river keeps broad bends from the horizon and centers under the bridge', () => {
   expect(sampleRiver(0).z).toBeCloseTo(RIVER_FAR_Z);
   expect(sampleRiver(1).z).toBeCloseTo(RIVER_NEAR_Z);
-  expect(riverCenterX(0)).toBeCloseTo(0, 4);
+  expect(riverCenterX(ROAD_Z)).toBeCloseTo(0, 4);
 
   // Frequent narrow turns made the depth bands dominate the meadow.
   const samples = Array.from({ length: 201 }, (_, index) => sampleRiver(index / 200));

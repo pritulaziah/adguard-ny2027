@@ -5,7 +5,6 @@
   import { OverlayState } from './lib/world/year/overlay-state';
   import { copy } from './lib/content/i18n';
   import { openStoryId } from './lib/content/story-modal';
-  import ObjectFact from './lib/ui/ObjectFact.svelte';
 
   const journey = createJourneyState();
   // The shell owns the overlay state: the stage runtime pauses the frame loop
@@ -41,7 +40,6 @@
   data-motion={$journey.moving ? 'moving' : 'stopped'}
   data-stop={$journey.stop}
   data-settled={$journey.cameraSettled}
-  data-discoveries={$journey.discoveries}
   aria-label={copy.scene}
 >
   <div bind:this={contentLayer} class="world-content"></div>
@@ -113,4 +111,3 @@
 {#if StoryModal}
   <StoryModal />
 {/if}
-<ObjectFact />

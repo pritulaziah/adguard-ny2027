@@ -90,12 +90,7 @@ export abstract class PaperAnimal {
   }
 
   /** Binds a motion to one part of this figure, keyed by the figure by default. */
-  protected animate(
-    part: PaperDetail,
-    apply: PartMotion,
-    key: Interaction | undefined = this.key,
-    sparkLift?: number,
-  ): void {
-    this.ctx.animate(part.group, apply, key, sparkLift);
+  protected animate(part: PaperDetail, apply: PartMotion, key: Interaction | undefined = this.key): void {
+    this.ctx.animate(part.group, apply, key);
   }
 }

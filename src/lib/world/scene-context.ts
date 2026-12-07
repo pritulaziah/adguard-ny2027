@@ -34,7 +34,7 @@ export interface PaperMount {
 
 /** Binds a motion to one built part, so the frame loop only calls a function. */
 export interface Animator {
-  animate(mesh: THREE.Object3D, apply: PartMotion, key?: Interaction, sparkLift?: number): void;
+  animate(mesh: THREE.Object3D, apply: PartMotion, key?: Interaction): void;
 }
 
 /** The camera uniform that a seasonal material reads for the parallax. */

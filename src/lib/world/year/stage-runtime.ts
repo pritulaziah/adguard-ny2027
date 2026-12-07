@@ -10,7 +10,7 @@ import { StageViewport } from './stage-viewport';
 export interface StageRuntimeOptions {
   /** The stage element that holds the canvas. */
   host: HTMLDivElement;
-  /** The DOM layer that receives the CSS3D story cards and sparks. */
+  /** The DOM layer that receives the story cards and figure controls. */
   layer: HTMLDivElement;
   journey: JourneyStore;
   /** Owned by the shell, which also pauses the frame loop for it. */
@@ -63,7 +63,7 @@ export function createStageRuntime({ host, layer, journey, overlay, onerror }: S
 
   // The shell owns the viewport size. It measures the stage, sizes the drawing
   // buffer, and pushes the same numbers to the world, so the canvas and the
-  // CSS3D layer always share one box.
+  // figure controls always share one box.
   const viewport = new StageViewport({
     host,
     buffer: renderer,

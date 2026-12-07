@@ -99,7 +99,7 @@ export const FINALE_GIFT_PLANES: readonly GiftPlane[] = [
   },
   {
     name: 'paper-finale-gifts-front',
-    z: -0.62,
+    z: 0.15,
     gifts: [
       { dx: -2.92, width: 0.44, height: 0.28, pattern: 'dots', palette: 'cream' },
       { dx: -2.24, width: 0.52, height: 0.36, pattern: 'plain', palette: 'gold' },

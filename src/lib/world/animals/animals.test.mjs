@@ -2,7 +2,6 @@ import { expect, test } from 'vitest';
 import * as THREE from 'three';
 import { PaperAssets } from '../paper/paper-assets.ts';
 import { PaperDetail } from '../paper/paper-detail.ts';
-import { sparkPoint } from '../year/sparks.ts';
 import {
   Bear,
   Beehive,
@@ -22,7 +21,8 @@ import {
   Snowman,
   Squirrel,
   Stork,
-  Wolf,
+  Goat,
+  Reindeer,
 } from './index.ts';
 
 const ANIMALS = [
@@ -43,7 +43,8 @@ const ANIMALS = [
   Beehive,
   Cat,
   Mouse,
-  Wolf,
+  Goat,
+  Reindeer,
   Bunny,
 ];
 
@@ -63,7 +64,7 @@ function context() {
         details.push(detail);
         return detail;
       },
-      animate: (mesh, apply, key, sparkLift) => parts.push({ mesh, apply, key, sparkLift }),
+      animate: (mesh, apply, key) => parts.push({ mesh, apply, key }),
     },
   };
 }
@@ -170,20 +171,6 @@ test('the deer layers its legs behind a rounded torso like the cow', () => {
     geometry.dispose();
     material.dispose();
   }
-});
-
-test('the first cow interaction anchors its spark above the head and horns', () => {
-  const { ctx, parts } = context();
-  const detail = Cow.create(ctx, 3).detail;
-  detail.build();
-  const anchor = parts.find(part => part.key === 'cow');
-  const head = detail.group.getObjectByName('cow-head');
-  expect(anchor.mesh).toBe(head);
-  const point = sparkPoint(anchor.mesh, anchor.sparkLift ?? 0.16);
-  const bounds = new THREE.Box3().setFromObject(detail.group);
-  const headBounds = new THREE.Box3().setFromObject(head);
-  expect(point.x).toBeCloseTo(headBounds.getCenter(new THREE.Vector3()).x);
-  expect(point.y).toBeGreaterThan(bounds.max.y);
 });
 
 test('the cow collar follows the neck into a ring above the bell', () => {

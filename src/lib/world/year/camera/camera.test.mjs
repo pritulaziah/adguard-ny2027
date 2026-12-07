@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import * as THREE from 'three';
-import { FOREGROUND_Z, GROUND_TOP_Y, JOURNEY_END } from '../../route/route.ts';
-import { FINALE_MASCOTS } from '../../route/finale.ts';
+import { FOREGROUND_Z, GROUND_TOP_Y, JOURNEY_END, ROAD_Z } from '../../route/route.ts';
+import { FINALE_MASCOTS, FINALE_MASCOT_Z } from '../../route/finale.ts';
 import { CameraRig, BASE_FOV } from './camera.ts';
 
 function setup(reduced = false) {
@@ -55,7 +55,7 @@ test('the bottom edge of the frame ends at the foreground band', () => {
     rig.resize(width, height);
     rig.update(1, true, 0, 0);
 
-    // The road at z = 0 stays in the frame, and the bare ground in front of
+    // The road at z = ROAD_Z stays in the frame, and the bare ground in front of
     // the foreground band does not.
     const z = bottomEdgeZ(camera);
     expect(z, `${width}x${height}`).toBeGreaterThan(0);
@@ -72,9 +72,9 @@ test('the van takes at least a third of a tall phone frame', () => {
     const { camera, rig } = setup(true);
     rig.resize(width, height);
     rig.update(1, true, 0, 0);
-    // The van body spans 1.8 world units at z = 0.
-    const left = new THREE.Vector3(-0.9, 1, 0).project(camera);
-    const right = new THREE.Vector3(0.9, 1, 0).project(camera);
+    // The van body spans 1.8 world units at z = ROAD_Z.
+    const left = new THREE.Vector3(-0.9, 1, ROAD_Z).project(camera);
+    const right = new THREE.Vector3(0.9, 1, ROAD_Z).project(camera);
     expect((right.x - left.x) / 2, `${width}x${height}`).toBeGreaterThanOrEqual(0.35);
   }
 });
@@ -90,7 +90,7 @@ test('all three finale mascots fit after a phone rotates and returns to portrait
     rig.update(1, true, JOURNEY_END, 0);
     for (const x of Object.values(FINALE_MASCOTS)) {
       for (const side of [-0.7, 0.7]) {
-        const point = new THREE.Vector3(x + side, 1.6, -1.05).project(camera);
+        const point = new THREE.Vector3(x + side, 1.6, FINALE_MASCOT_Z).project(camera);
         expect(Math.abs(point.x), `${width}x${height} mascot ${x}`).toBeLessThan(0.95);
         expect(Math.abs(point.y)).toBeLessThan(1);
       }

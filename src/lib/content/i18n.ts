@@ -1,4 +1,4 @@
-/** A figure whose paper note opens from its mark. */
+/** A paper figure that responds to hover, touch, or keyboard activation. */
 export type Interaction =
   | 'deer'
   | 'penguin'
@@ -17,7 +17,8 @@ export type Interaction =
   | 'squirrel'
   | 'cat'
   | 'mouse'
-  | 'wolf'
+  | 'goat'
+  | 'reindeer'
   | 'owl';
 /** One of the three paper figures in front of the finale tree. */
 export type MascotName = 'agnar' | 'tengu' | 'diana';
@@ -55,22 +56,23 @@ export const copy: Copy = {
   interactions: {
     deer: { label: 'Say hello to the deer' },
     penguin: { label: 'Say hello to the penguin' },
-    snowman: { label: 'Hear a fact about TrustTunnel' },
+    snowman: { label: 'Wave to the snowman' },
     fox: { label: 'Wake the fox' },
     hedgehog: { label: 'Say hello to the hedgehog' },
-    bird: { label: 'Listen to the bird' },
+    bird: { label: 'Watch the bird' },
     frog: { label: 'Call the frog' },
     sheep: { label: 'Say hello to the sheep' },
     stork: { label: 'Say hello to the stork' },
     bear: { label: 'Say hello to the bear' },
-    rooster: { label: 'Listen to the rooster' },
+    rooster: { label: 'Watch the rooster' },
     cow: { label: 'Say hello to the cow' },
-    beehive: { label: 'Look inside the beehive' },
+    beehive: { label: 'Watch the bees' },
     bunny: { label: 'Say hello to the bunny' },
     squirrel: { label: 'Call the squirrel' },
     cat: { label: 'Call the cat' },
     mouse: { label: 'Say hello to the mouse' },
-    wolf: { label: 'Say hello to the wolf' },
+    goat: { label: 'Say hello to the goat' },
+    reindeer: { label: 'Say hello to the reindeer' },
     owl: { label: 'Say hello to the owl' },
   },
 };

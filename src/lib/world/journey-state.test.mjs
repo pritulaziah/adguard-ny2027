@@ -3,7 +3,7 @@ import { expect, test } from 'vitest';
 import { createJourneyState, needsMotionStart } from './journey-state.ts';
 
 function state(overrides = {}) {
-  return { ready: true, loadProgress: 1, moving: false, stop: 0, cameraSettled: false, discoveries: 0, ...overrides };
+  return { ready: true, loadProgress: 1, moving: false, stop: 0, cameraSettled: false, ...overrides };
 }
 
 test('a new journey starts unloaded at zero progress', () => {

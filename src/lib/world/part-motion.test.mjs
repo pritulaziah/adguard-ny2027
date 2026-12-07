@@ -8,6 +8,7 @@ import { stopX } from './route/route.ts';
 import { SEASON_BORDERS } from './route/seasons.ts';
 import { addSummerButterflies } from './scenery/summer/butterflies.ts';
 import { butterfly, butterflyWing } from './scenery/summer/butterfly-motion.ts';
+import { BASE_FOV, CameraRig } from './year/camera/camera.ts';
 
 test('a part keeps its rest transform while a motion runs', () => {
   const mesh = new THREE.Group();
@@ -69,46 +70,46 @@ test('summer butterflies stay symmetric and keep their size', () => {
   const details = [];
   const parts = [];
   const assets = new PaperAssets();
-  addSummerButterflies(
-    {
-      assets,
-      group: root,
-      cameraX: null,
-      detail: (name, at) => {
-        const detail = new PaperDetail(assets, root, name, at.x, at.y ?? 0.34, at.z ?? 0, at.scale ?? 1);
-        details.push(detail);
-        return detail;
-      },
-      place: (name, at) => {
-        const group = new THREE.Group();
-        group.name = name;
-        group.position.set(at.x, at.y ?? 0.34, at.z ?? 0);
-        group.scale.setScalar(at.scale ?? 1);
-        root.add(group);
-        return group;
-      },
-      animate: (mesh, apply) => {
-        mesh.matrixAutoUpdate = true;
-        parts.push({
-          mesh,
-          position: mesh.position.clone(),
-          rotation: mesh.rotation.clone(),
-          scale: mesh.scale.clone(),
-          phase: parts.length * 0.73,
-          worldX: mesh.position.x,
-          apply,
-        });
-      },
+  addSummerButterflies({
+    assets,
+    group: root,
+    cameraX: null,
+    detail: (name, at) => {
+      const detail = new PaperDetail(assets, root, name, at.x, at.y ?? 0.34, at.z ?? 0, at.scale ?? 1);
+      details.push(detail);
+      return detail;
     },
-    stopX(6),
-  );
+    place: (name, at) => {
+      const group = new THREE.Group();
+      group.name = name;
+      group.position.set(at.x, at.y ?? 0.34, at.z ?? 0);
+      group.scale.setScalar(at.scale ?? 1);
+      root.add(group);
+      return group;
+    },
+    animate: (mesh, apply) => {
+      mesh.matrixAutoUpdate = true;
+      parts.push({
+        mesh,
+        position: mesh.position.clone(),
+        rotation: mesh.rotation.clone(),
+        scale: mesh.scale.clone(),
+        phase: parts.length * 0.73,
+        worldX: mesh.position.x,
+        apply,
+      });
+    },
+  });
   for (const detail of details) detail.build();
   root.updateMatrixWorld(true);
 
   const bodies = parts.filter(part => part.apply === butterfly);
   const wings = parts.filter(part => part.apply === butterflyWing);
-  expect(bodies).toHaveLength(3);
-  expect(wings).toHaveLength(12);
+  expect(bodies).toHaveLength(5);
+  expect(wings).toHaveLength(20);
+  const camera = new THREE.PerspectiveCamera(BASE_FOV, 1, 0.1, 100);
+  const rig = new CameraRig(camera, false);
+  rig.resize(1440, 900);
 
   for (const part of bodies) {
     // Symmetric body layering around z = 0 keeps both flight directions intact.
@@ -126,6 +127,14 @@ test('summer butterflies stay symmetric and keep their size', () => {
     for (const mesh of [part.mesh, ...part.mesh.children]) {
       expect(mesh.frustumCulled, 'the renderer cull hides the insect').toBe(true);
     }
+    const stop = [4, 5, 6].sort((a, b) => Math.abs(part.worldX - stopX(a)) - Math.abs(part.worldX - stopX(b)))[0];
+    rig.update(1, true, stopX(stop), 0);
+    camera.updateMatrixWorld();
+    for (let time = 0; time < 36; time += 0.15) {
+      part.apply(part, { time, delta: 1 / 60, reduced: false, distance: stopX(stop) });
+      const screen = part.mesh.position.clone().project(camera);
+      expect(Math.abs(screen.x), `the flight at stop ${stop} stays inside the landscape frame`).toBeLessThan(0.95);
+    }
   }
 
   // Wing beat animates in-plane and varies by insect.
@@ -136,7 +145,7 @@ test('summer butterflies stay symmetric and keep their size', () => {
   expect(new Set(zAngles.map(angle => angle.toFixed(4))).size).toBeGreaterThan(4);
 
   // The two sides of one insect flap together: equal angles, opposite signs.
-  for (const insect of [0, 1, 2]) {
+  for (const insect of bodies.keys()) {
     for (const pair of [-1, 1]) {
       const sides = wings
         .filter(wing => wing.mesh.userData.butterfly === insect && wing.mesh.userData.wingPair === pair)

@@ -1,3 +1,4 @@
+import { ROAD_Z } from '../../route/route.ts';
 import { expect, test, vi } from 'vitest';
 import * as THREE from 'three';
 import { PaperAssets } from '../../paper/paper-assets.ts';
@@ -42,7 +43,7 @@ test('bridge leaves its arch open and joins the road above a continuous stream',
   const down = new THREE.Vector3(0, -1, 0);
   for (let offset = -SUMMER_BRIDGE_HALF_SPAN + 0.01; offset < SUMMER_BRIDGE_HALF_SPAN; offset += 0.1) {
     const x = SUMMER_BRIDGE_X + offset;
-    ray.set(new THREE.Vector3(x, 2, 0), down);
+    ray.set(new THREE.Vector3(x, 2, ROAD_Z), down);
     const hit = ray.intersectObject(bridge)[0];
     expect(hit).toBeTruthy();
     expect(Math.abs(hit.point.y - ROAD_SURFACE_Y - bridgeLift(x))).toBeLessThan(0.007);

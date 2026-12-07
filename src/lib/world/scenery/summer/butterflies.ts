@@ -1,6 +1,7 @@
 import type { CanvasAndAnimator } from '../../scene-context';
 import { butterfly, butterflyWing } from './butterfly-motion';
 import { shapeFrom } from '../../paper/paper-geometry';
+import { stopX } from '../../route/route';
 
 const FOREWING = shapeFrom(s => {
   s.moveTo(0, 0);
@@ -27,6 +28,7 @@ const BODY = shapeFrom(s => {
 });
 
 interface ButterflySpec {
+  stop: number;
   dx: number;
   y: number;
   z: number;
@@ -37,16 +39,18 @@ interface ButterflySpec {
 }
 
 const SPECS: ButterflySpec[] = [
-  { dx: -3.7, y: 1.15, z: -0.64, size: 0.54, fore: '#f4cf5c', hind: '#e8b343', spot: '#fff5d1' },
-  { dx: -4.3, y: 1.55, z: -0.7, size: 0.56, fore: '#e89060', hind: '#d9764a', spot: '#f9e3be' },
-  { dx: -4.7, y: 1.15, z: 0.58, size: 0.48, fore: '#f6d86e', hind: '#e6bc4a', spot: '#fff7d8' },
+  { stop: 4, dx: -4.0, y: 1.45, z: -1.9, size: 0.54, fore: '#f4cf5c', hind: '#e8b343', spot: '#fff5d1' },
+  { stop: 4, dx: 3.4, y: 1.15, z: 0.58, size: 0.48, fore: '#e89060', hind: '#d9764a', spot: '#f9e3be' },
+  { stop: 5, dx: -3.4, y: 1.5, z: 0.58, size: 0.5, fore: '#f6d86e', hind: '#e6bc4a', spot: '#fff7d8' },
+  { stop: 5, dx: 3.9, y: 1.5, z: -1.95, size: 0.56, fore: '#e89060', hind: '#d9764a', spot: '#f9e3be' },
+  { stop: 6, dx: -3.5, y: 1.45, z: 0.58, size: 0.54, fore: '#f4cf5c', hind: '#e8b343', spot: '#fff5d1' },
 ];
 
-/** Warm paper butterflies fluttering above the summer sunflowers, clear of the road and story. */
-export function addSummerButterflies(ctx: CanvasAndAnimator, centerX: number): void {
+/** Builds the summer flights once, across all three story stops and both paper planes. */
+export function addSummerButterflies(ctx: CanvasAndAnimator): void {
   for (const [index, spec] of SPECS.entries()) {
     const insect = ctx.detail('summer-butterfly', {
-      x: centerX + spec.dx,
+      x: stopX(spec.stop) + spec.dx,
       z: spec.z,
       scale: spec.size,
       y: spec.y,

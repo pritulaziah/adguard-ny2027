@@ -17,7 +17,7 @@ export class Bear extends PaperAnimal {
   protected paint(): void {
     this.shadow(1.18, 0.28, '#9a8e5f');
     const head = this.head();
-    this.animate(head, bearHead, 'bear', 0.5);
+    this.animate(head, bearHead, 'bear');
     this.body();
     this.paws();
   }

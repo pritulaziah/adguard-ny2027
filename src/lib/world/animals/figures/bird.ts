@@ -134,7 +134,7 @@ export class Bird extends PaperAnimal {
       undefined,
       0.016,
     );
-    this.animate(bird, still, 'bird', 0.35);
+    this.animate(bird, still, 'bird');
     this.animate(head, birdPeck, 'bird');
     this.animate(wing, birdLift, 'bird');
   }

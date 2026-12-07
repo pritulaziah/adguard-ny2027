@@ -170,6 +170,6 @@ export class Snowman extends PaperAnimal {
       undefined,
       0.032,
     );
-    this.animate(arm, snowmanWave, this.key, 0.62);
+    this.animate(arm, snowmanWave, this.key);
   }
 }

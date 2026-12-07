@@ -4,6 +4,7 @@ import { PaperAssets } from '../paper/paper-assets.ts';
 import { VanExhaust } from './exhaust.ts';
 import { SeasonalFleet } from './seasonal-fleet.ts';
 import { VAN_EXHAUST_OUTLET } from './retro-van.ts';
+import { ROAD_Z } from '../route/route.ts';
 import { SUMMER_BRIDGE_X } from '../route/summer-bridge.ts';
 
 test('the van keeps one rear outlet at its original height', () => {
@@ -88,7 +89,7 @@ test('the exhaust draws its puffs in one instanced mesh', () => {
   mesh.getMatrixAt(0, matrix);
   expect(matrix.elements[12]).toBeCloseTo(8.96, 2);
   expect(matrix.elements[13]).toBeCloseTo(0.62, 2);
-  expect(matrix.elements[14]).toBeCloseTo(0.016, 3);
+  expect(matrix.elements[14]).toBeCloseTo(ROAD_Z + VAN_EXHAUST_OUTLET.z, 3);
   expect(matrix.elements[0]).toBeGreaterThan(0.3);
 
   // A puff that is not alive keeps a zero scale, so it draws nothing.

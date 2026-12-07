@@ -6,7 +6,6 @@ interface JourneyState {
   moving: boolean;
   stop: number;
   cameraSettled: boolean;
-  discoveries: number;
 }
 
 export function createJourneyState() {
@@ -16,7 +15,6 @@ export function createJourneyState() {
     moving: false,
     stop: 0,
     cameraSettled: false,
-    discoveries: 0,
   });
 }
 

@@ -6,9 +6,9 @@ A paper-craft world of AdGuard's 2026 highlights.
 
 AdGuard 2026 in Review turns the year into a paper-craft world with four
 seasons, a welcome, nine story stops, and a finale. At each story stop a
-story fades in. Its button opens a longer release dialog, and question
-marks on the figures behind it show short notes. The page is for AdGuard
-users and anyone who wants a quick tour of what the team shipped in
+story fades in. Its button opens a longer release dialog. Animals and
+small props occupy close paper planes on both sides of the road. The page is for
+AdGuard users and anyone who wants a quick tour of what the team shipped in
 2026, without reading a long list of release notes.
 
 ## Access
@@ -22,25 +22,31 @@ users and anyone who wants a quick tour of what the team shipped in
 
 1. Open the page URL.
 2. Scroll or drag to move through the seasons.
-3. Open a story with its button. Click a question mark on a figure for a
-   short note.
+3. Open a story with its button. Hover over or tap a figure to start its
+   paper gesture. Use Tab and Enter to activate a figure with the keyboard.
 
 ## Features
 
 - Nine stories, one at each story stop, across four seasons.
+- A reindeer with branching antlers opens the winter route. A spotted deer
+  joins the fox among the spring blossoms.
 - A release dialog for every story, with a cover image and a link to the
   AdGuard blog.
-- A short note for every interactive figure.
-- A short paper gesture for each animal and the snowman, repeated when its
-  question mark is clicked. Reduced motion keeps the figures at rest.
+- A short paper gesture for each animal and the snowman. Hover, tap, or
+  keyboard activation repeats the gesture. Reduced motion keeps the figures
+  at rest.
 - A curved wooden summer bridge over a paper stream with broad bends and
   muted blue layers. The van climbs and descends its deck.
+- Five paper butterflies fly across the summer meadows. Hay bales stand
+  beside the sheep and in the cow's meadow.
 - Clouds slowly pass in front of the sun and moons.
 - A flock follows the van in both directions. Its bird species changes with
   the season while the flight continues.
 - Text stays readable in portrait and landscape. Small screens show fewer,
   smaller weather particles.
 - Keyboard support: the arrow keys move between stops.
+- A compact final scene starts the departure automatically after 40% of its
+  length. The mascots stand behind the road.
 - Colourful fireworks frame the final greeting with sparks that fly apart and fade.
   Reduced motion keeps the three bursts still.
 
@@ -54,8 +60,7 @@ users and anyone who wants a quick tour of what the team shipped in
 
 ## TODO
 
-- [ ] Explore a distinct, expressive animation for each figure that presents
-      an interesting fact, including animals and the snowman. Reduce repeated
+- [ ] Explore a distinct, expressive animation for each figure, including animals and the snowman. Reduce repeated
       movements, try different ideas, and choose the most interesting animation
       for each figure.
 - [ ] Decide whether one vehicle runs the whole route: a car in every season

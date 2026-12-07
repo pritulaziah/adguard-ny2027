@@ -17,7 +17,7 @@ export class Penguin extends PaperAnimal {
   protected paint(): void {
     this.shadow(0.8, 0.24, '#849099');
     const head = this.head();
-    this.animate(head, penguinHead, 'penguin', 0.44);
+    this.animate(head, penguinHead, 'penguin');
     this.feet();
     this.body();
     this.wings();

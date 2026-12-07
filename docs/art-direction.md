@@ -49,19 +49,41 @@ and its head motion when you change the perch.
 behind the head. Keep the bell ring visible below the collar. Check the
 attachment at the normal scene size, as well as in a close-up.
 
-**Winter deer**: Keep the deer without a scarf. The snowman already wears
-the winter scarf in the opening scene. Layer all four legs behind a
-separate rounded torso cut, matching `animals/figures/cow.ts`, with
-darker far legs and hooves seated inside the ground shadow.
+**Spring deer**: Use the former winter deer beside the fox. Preserve its
+profile head, warm spotted coat, leaf-shaped ears, thin branched antlers,
+and proportions. Keep all four legs behind the rounded torso, with darker
+far legs and hooves inside the ground shadow. Use its bow and ear flick.
 
-## Marks
+**Winter reindeer**: Use a dark cocoa silhouette, an arched neck, tapered
+pale lower legs, a short cream tail, and a scalloped cream neck ruff. Give
+the antlers two unequal sweeping branching cuts with forward brow tines.
+Keep the head in profile with one clear eye, a pale muzzle, and a dark nose.
+The head and antlers make one slow nod, followed by an ear flick. Keep the
+thin paper layers separate.
 
-Show one question glyph over every interactive figure. Draw the mark to
-the Base Components Library rule: a 24 grid, a 1.5 stroke, and round caps
-and joins. Use a warm dark-grey glyph on an opaque cream circle with a
-muted brown dashed border and a small shadow. Keep this contrast on
-hover and keyboard focus, so every season uses the same readable mark.
-Do not use a four-pointed star: the reader took it for the Gemini logo.
+**Goat**: Keep the summer goat cream, with swept horns, long ears, dark
+hooves, and a small pointed beard. Turn the face toward the reader so both
+eyes and both nostrils stay visible. A short nod moves the head as one cut.
+
+## Scene depth and figure controls
+
+Keep the straight road and van on one shared depth, behind the near figures.
+Place animals and small props in close front and rear groups. Leave gaps
+between the groups. The rear figures stay near the trees and retain readable
+silhouettes. The foreground must leave the van and story copy clear.
+
+Figures have no question marks, badges, tooltips, or fact popovers. Hover,
+tap, or keyboard activation starts the paper gesture. Show a focus outline
+only during keyboard use.
+
+## Finale depth
+
+All three mascots stand on the far row, behind both edges of the straight
+road and in front of the tree. Their sprites and ground shadows share the
+same depth. The passing van must cover the mascots wherever their silhouettes
+overlap. Keep the gift groups on distinct rear and foreground planes, with
+the road clear between them. Keep the three mascots close to the tree so the
+final group reads as one compact scene.
 
 ## Sky
 
@@ -97,6 +119,11 @@ not use star shapes or decorative rings.
 **Pollen**: Use two warm colours for the summer particles of one stratum.
 Do not add a third colour. More colours make the pollen read as confetti.
 
+**Meadow spacing**: Spread the five warm paper butterflies across all three
+summer stops, on both sides of the road. Keep separate flight patches at
+different heights. Place one hay bale by the sheep's fence and one in the
+cow's meadow. Leave the bear and hive clear of hay.
+
 **Bridge**: Show the summer bridge as timber: separate planks, narrow
 curved beams, and open wooden rails. Keep it in one static batch. Place
 posts and supports in proportion to `SUMMER_BRIDGE_HALF_SPAN`, so the
@@ -113,10 +140,8 @@ without mirrored stripes, moving boundaries, or wave crests. Keep the
 paper grain subtle and fade the far tip into the valley colours. Keep
 the arch and stream clear of the flat road, verges, and foreground tufts.
 
-**Beehive**: Build the beehive in `animals/figures/beehive.ts` as a
-2.5D wooden structure with four stand legs, a deep shelf, stacked honey
-boxes, wrap-around seams, and a dark timber gable roof that overhangs
-the cream (`CREAM`) gable front and back. Match the timber tone to the
-summer bridge and fence so the roof stays clear against the birch canopy
-behind it. Keep every front detail clear of the box face by at least
-0.002 so the hive reads cleanly from side angles as well as straight on.
+**Beehive**: Keep a flat paper hive in the rear summer meadow, behind the
+bear. Use thin honey-coloured box faces, two timber legs, a cream gable,
+and a sage-green roof. Keep the box faces, seams, entrance, and emblem in
+separate paper depth bands. Do not give the boxes or roof full timber depth.
+Two small paper bees hover beside the hive.

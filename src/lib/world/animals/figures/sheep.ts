@@ -17,7 +17,7 @@ export class Sheep extends PaperAnimal {
   protected paint(): void {
     this.shadow(1.06, 0.24, '#9a8e5f');
     const head = this.head();
-    this.animate(head, sheepHead, 'sheep', 0.46);
+    this.animate(head, sheepHead, 'sheep');
     this.legs();
     this.fleece();
   }

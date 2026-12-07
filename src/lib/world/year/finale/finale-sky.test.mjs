@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import * as THREE from 'three';
 import { PaperAssets } from '../../paper/paper-assets.ts';
-import { JourneyMotion, JOURNEY_END } from '../../route/route.ts';
+import { JourneyMotion, JOURNEY_END, FINALE_TRIGGER, ROAD_Z } from '../../route/route.ts';
 import { buildDistantBirds } from '../../scenery/birds/distant-birds-fixture.mjs';
 import { CameraRig } from '../camera/camera.ts';
 import { FinaleStage } from './finale-stage.ts';
@@ -86,4 +86,19 @@ test('reduced motion sends the flock off the frame at once', () => {
   for (const x of onScreen(camera, flight, season, 2 * FRAME)) {
     expect(x, 'every bird clears the right edge').toBeGreaterThan(1);
   }
+});
+
+test.each([
+  [1440, 900],
+  [390, 844],
+  [2560, 900],
+])('reduced motion clears the van at the early handoff in %ix%i', (width, height) => {
+  const { camera, rig, stage } = finaleWorld(width, height, true);
+  const motion = new JourneyMotion();
+  motion.seek(FINALE_TRIGGER);
+  rig.update(1, true, FINALE_TRIGGER, 0);
+  const offset = stage.update(0, motion, false, rig.portrait);
+  const rear = new THREE.Vector3(FINALE_TRIGGER + offset - 0.99, 0.61, ROAD_Z + 0.016).project(camera);
+  expect(rear.x, 'the rear outlet is outside the view on the first reduced-motion frame').toBeGreaterThan(1);
+  stage.destroy();
 });

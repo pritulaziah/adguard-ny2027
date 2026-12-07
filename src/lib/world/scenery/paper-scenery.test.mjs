@@ -68,17 +68,19 @@ test('every scenery object has its own mesh and keeps colors', async () => {
   // Every story stop keeps two figures on opposite sides of its centre.
   const pairs = [
     { animals: ['penguin', 'snowman'], stop: 1 },
-    { animals: ['fox', 'hedgehog'], stop: 2 },
+    { animals: ['fox', 'deer'], stop: 2 },
     { animals: ['bird', 'frog'], stop: 3 },
     { animals: ['sheep', 'stork'], stop: 4 },
-    { animals: ['bear', 'rooster'], stop: 5 },
-    { animals: ['cow', 'beehive'], stop: 6 },
+    { animals: ['goat', 'rooster'], stop: 5 },
+    { animals: ['cow', 'bear'], stop: 6 },
     { animals: ['bunny', 'squirrel'], stop: 7 },
     { animals: ['cat', 'mouse'], stop: 8 },
-    { animals: ['owl', 'wolf'], stop: 9 },
+    { animals: ['owl', 'hedgehog'], stop: 9 },
   ];
-  // The mascots are still figures: they hold no mark, so no anchor.
-  expect([...set.anchors.keys()].sort()).toEqual(['deer', ...pairs.flatMap(pair => pair.animals)].sort());
+  // The mascots are still figures: they have no gesture control.
+  expect([...set.anchors.keys()].sort()).toEqual(
+    ['reindeer', 'beehive', ...pairs.flatMap(pair => pair.animals)].sort(),
+  );
   expect(set.scene.group.getObjectsByProperty('name', 'paper-snowman')).toHaveLength(1);
   set.scene.group.updateMatrixWorld(true);
   for (const { animals, stop } of pairs) {
@@ -156,9 +158,9 @@ test('forest firs grow by 10% from the spaced layout', async () => {
     [7.0, 3.2],
     [10.1, 3.25],
     [stopX(1) + 4.85, 3.25],
-    [STORY_END - 4.35, 3.2],
-    [STORY_END + 10.4, 3.3],
-    [STORY_END + 13.1, 3.15],
+    [STORY_END - 2.7, 3.2],
+    [STORY_END + 7.5, 3.3],
+    [STORY_END + 10.2, 3.15],
   ];
   expect(firs).toHaveLength(previousHeights.length);
   for (const [x, height] of previousHeights) {

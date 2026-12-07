@@ -1,7 +1,7 @@
 import type * as THREE from 'three';
 import { FINALE_CAR_X } from '../../route/finale';
 import type { PaperAssets } from '../../paper/paper-assets';
-import type { JourneyMotion } from '../../route/route';
+import { ROAD_Z, type JourneyMotion } from '../../route/route';
 import type { CameraRig } from '../camera/camera';
 import { FinaleDeparture } from './finale-departure';
 import { FinaleFireworks } from './fireworks';
@@ -32,7 +32,7 @@ export class FinaleStage {
   /** Advances the handoff and returns the van offset for this frame. */
   update(delta: number, motion: JourneyMotion, cameraSettled: boolean, portrait: boolean): number {
     // Leave room for the entire van beyond the right edge.
-    const halfView = (this.camera.position.z + 0.7) * this.rig.halfViewTan * this.camera.aspect;
+    const halfView = (this.camera.position.z - ROAD_Z + 0.7) * this.rig.halfViewTan * this.camera.aspect;
     const exitOffset = Math.max(0, this.camera.position.x + halfView + 5 - FINALE_CAR_X);
     const offset = this.departure.update(delta, motion.committedToFinale, this.reduced, exitOffset);
     const atFinale = motion.finished && !motion.moving && cameraSettled;

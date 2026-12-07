@@ -75,12 +75,12 @@ particle budget when rotated. The fields keep their buffers and animation.
 
 | Path                      | Content                                                                                                                                         |
 | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/lib/content/`        | Stories, dialog copy, figure notes, UI strings                                                                                                  |
-| `src/lib/ui/`             | Svelte components: wall story, story dialog, figure note                                                                                        |
+| `src/lib/content/`        | Stories, dialog copy, figure labels, UI strings                                                                                                 |
+| `src/lib/ui/`             | Svelte components: wall story and story dialog                                                                                                  |
 | `src/lib/world/`          | Three.js scene root: composition, world types, `journey-state.ts`                                                                               |
 | `src/lib/world/paper/`    | Paper engine: assets, sheet material, geometry, batching, shape tree                                                                            |
 | `src/lib/world/route/`    | Route length, stops, seasons, summer bridge profile, finale layout                                                                              |
-| `src/lib/world/year/`     | Stage runtime, frame loop, input, sparks, CSS layer, `camera/`, `story/`, `finale/`, `weather/`                                                 |
+| `src/lib/world/year/`     | Stage runtime, frame loop, input, figure controls, `camera/`, `story/`, `finale/`, `weather/`                                                   |
 | `src/lib/world/scenery/`  | Route table in `route-layout.ts`, scene builder, and object builders: `ground/`, `trees/`, `sky/`, `birds/`, `stations/`, `mascots/`, `summer/` |
 | `src/lib/world/vehicles/` | Retro van, separate roof cargo builder, wheels, exhaust                                                                                         |
 | `src/lib/world/animals/`  | PaperAnimal base and gesture timing; `figures/` and `motions/`                                                                                  |
@@ -102,7 +102,7 @@ one and calls `dispose()` once, so a new cache needs no new teardown call.
 To change a figure's gesture, edit its `*-motion.ts` file in
 `src/lib/world/animals/motions/`. The shared `figure-gesture.ts` controls
 timing. Keep each gesture short, with a pause before it repeats. Parts of
-one figure share a phase, and a click on its mark starts the gesture again.
+one figure share a phase. Hover, tap, or keyboard activation starts the gesture again.
 
 To change the cloud passes, edit `clouds.ts` and `cloud-motion.ts` in
 `src/lib/world/scenery/sky/`. Reduced motion leaves each moving cloud
@@ -118,13 +118,19 @@ an object before you change it.
 | ------------------------------------------------------ | --------------------------------------- |
 | Story title, summary, station, cover, release link     | `src/lib/content/articles.ts`           |
 | Story dialog copy: lead, timeline, passages, afterword | `src/lib/content/story-deep-dive.ts`    |
-| Note for one figure                                    | `src/lib/content/figure-facts.ts`       |
-| Interface text                                         | `src/lib/content/i18n.ts`               |
+| Interface text and figure labels                       | `src/lib/content/i18n.ts`               |
 | Welcome and finale copy                                | `src/lib/content/i18n.ts`               |
 | Page title and meta description                        | `index.html`                            |
 | Route length and stop positions                        | `src/lib/world/route/route.ts`          |
 | Season borders and colour ramps                        | `src/lib/world/route/seasons.ts`        |
 | Object, tree, and animal placement along the route     | `src/lib/world/scenery/route-layout.ts` |
+
+The nine story intervals keep their original spacing. `routeDistance` shortens
+the final approach, and `routeProgress` is its inverse. `FINALE_START` and
+`FINALE_TRIGGER` in `route.ts` define the final winter scene and its 40%
+automatic handoff. After that point, `JourneyMotion` completes the route and
+blocks further input. `FINALE_MASCOT_Z` in `route/finale.ts` keeps every mascot
+behind the road.
 
 Every change to the route or the seasons needs the matching update in
 `src/lib/world/route/route.test.mjs`.
@@ -140,7 +146,7 @@ Some test files are:
 
 - `src/lib/world/route/route.test.mjs` — route geometry, seasons, movement.
 - `src/lib/content/articles.test.mjs` — story data and release links.
-- `src/lib/content/story.test.mjs` — dialog copy and figure notes.
+- `src/lib/content/story.test.mjs` — dialog copy.
 - `src/lib/world/module-size.test.mjs` — the 300-line module limit.
 - `src/lib/world/draw-budget.test.mjs` — the draw-call and weather field budget.
 - `src/lib/content/assets.test.mjs` — image format and the 300 KB limit.
