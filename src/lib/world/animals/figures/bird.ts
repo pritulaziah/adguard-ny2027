@@ -48,19 +48,9 @@ export class Bird extends PaperAnimal {
     }
     const bird = this.part('bird', 0, 1.84, 0.08, 0.5);
     bird.oval(0.58, 0.62, '#a78465', 0, 0, 0, undefined, 0.035);
-    bird.cut(
-      [
-        [0.16, -0.12],
-        [0.55, -0.36],
-        [0.4, 0.04],
-      ],
-      '#776d57',
-      0,
-      0,
-      -0.025,
-      undefined,
-      0.03,
-    );
+    // A robin's tail is one narrow blade behind the body, angled down and back.
+    // It keeps its own depth band, so it never sits inside the body's thickness.
+    bird.oval(0.42, 0.13, '#6f5d47', 0.41, -0.03, -0.03, [0, 0, -0.15], 0.012);
     bird.oval(0.36, 0.42, '#d38b6c', -0.12, -0.06, 0.04, undefined, 0.02);
     const head = bird.part('bird-head', -0.14, 0.25, 0);
     head.oval(0.4, 0.37, '#a78465', 0, 0, 0, undefined, 0.03);
