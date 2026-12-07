@@ -7,7 +7,11 @@ interface FigureTarget {
   frame: string;
 }
 
-/** Invisible figure controls. Only keyboard focus draws an outline, never a hint or a badge. */
+/**
+ * Invisible figure controls. One press starts the gesture; a pointer that only
+ * passes over the figure does nothing. Only keyboard focus draws an outline,
+ * never a hint or a badge.
+ */
 export class FigureInteractions {
   private readonly targets: FigureTarget[] = [];
   private readonly point = new THREE.Vector3();
@@ -39,9 +43,8 @@ export class FigureInteractions {
       button.dataset.figure = key;
       button.setAttribute('aria-label', copy.interactions[key].label);
       button.hidden = true;
-      button.addEventListener('pointerenter', event => {
-        if (this.enabled && event.pointerType !== 'touch') onActivate(key);
-      });
+      // One press starts the gesture. A pointer that only passes over the
+      // figure must not start it: the animals stay calm until the reader acts.
       button.addEventListener('click', event => {
         event.stopPropagation();
         if (this.enabled) onActivate(key);

@@ -18,7 +18,7 @@ function setup() {
         addEventListener: (name, callback) => {
           listeners[name] = callback;
         },
-        fire: (name, event = {}) => listeners[name](event),
+        fire: (name, event = {}) => listeners[name]?.(event),
       };
       buttons.push(button);
       return button;
@@ -55,22 +55,23 @@ test('the whole figure is a named, empty control without a hint or tooltip', () 
   expect(button.remove).toHaveBeenCalledOnce();
 });
 
-test('entering starts one gesture; touch and keyboard activation use the click', () => {
+test('a press starts one gesture; a passing pointer and keyboard activation use the same path', () => {
   const {
     buttons: [button],
     controls,
     activate,
   } = setup();
+  // A pointer that only enters the figure must not start the gesture.
   button.fire('pointerenter', { pointerType: 'mouse' });
   for (let frame = 0; frame < 120; frame++) controls.update(true);
+  expect(activate).not.toHaveBeenCalled();
+  button.fire('click', { stopPropagation: vi.fn() });
   expect(activate).toHaveBeenCalledExactlyOnceWith('goat');
-  button.fire('pointerenter', { pointerType: 'touch' });
-  expect(activate).toHaveBeenCalledTimes(1);
   button.fire('click', { stopPropagation: vi.fn() });
   expect(activate).toHaveBeenCalledTimes(2);
   controls.update(false);
   expect(button.hidden).toBe(true);
-  button.fire('pointerenter', { pointerType: 'mouse' });
+  button.fire('click', { stopPropagation: vi.fn() });
   expect(activate).toHaveBeenCalledTimes(2);
 });
 

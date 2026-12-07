@@ -332,9 +332,12 @@ only pair in both directions. Do not add a second one.
   needs a real layer order, and the gap stays correct in both renderers.
 - **Figure controls**: Project the bounds of the whole figure into the shared
   viewport. Keep the control empty and without a tooltip. Only keyboard focus
-  draws an outline. Hide controls outside the frame and while the route moves.
-  Hover, tap, and keyboard activation restart the bound gesture. Update control
-  styles only when the camera, viewport, or control state changes.
+  draws an outline. Hide a control only when its figure leaves the frame, never
+  while the route moves: the reader may press a figure during the ride.
+  A story dialog is the one thing that closes them. A press and keyboard
+  activation restart the bound gesture; a pointer that only passes over a
+  figure starts nothing. Update control styles only when the camera, viewport,
+  or control state changes.
 - **Small prop appearance**: The camera pans past a small prop such as a
   butterfly, so the prop reaches the frame edge before the season band that
   holds it starts. Keep `frustumCulled` at its default and give the prop no
