@@ -1,3 +1,4 @@
+import type * as THREE from 'three';
 import type { CanvasAndAnimator } from '../../scene-context';
 import { cloudDrift, type CloudDriftParameters } from './cloud-motion';
 
@@ -19,6 +20,7 @@ function addCloud(
   scale: number,
   tint: string,
   shadow: string,
+  parent: THREE.Object3D,
   pass?: CloudPass,
 ): void {
   const cloud = ctx.detail('paper-cloud', {
@@ -26,6 +28,8 @@ function addCloud(
     z: pass ? pass.z + 0.3 : -8.4,
     y: pass ? pass.y - 0.2 : y,
   });
+  // The sky group moves the whole sky on a tall frame, so every cloud joins it.
+  parent.add(cloud.group);
   const puffs: Array<[number, number, number, number]> = [
     [-0.95, 0.0, 0.92, 0.56],
     [-0.28, 0.24, 1.15, 0.74],
@@ -57,7 +61,7 @@ function addCloud(
 }
 
 /** Fifteen paper clouds. Only the three selected celestial passes move. */
-export function addSkyClouds(ctx: CanvasAndAnimator, passes: readonly CloudPass[] = []): void {
+export function addSkyClouds(ctx: CanvasAndAnimator, passes: readonly CloudPass[] = [], parent: THREE.Object3D): void {
   const clouds: Array<[number, number, number, string, string]> = [
     [-7.2, 7.6, 1.15, '#9eaec4', '#8d9eb6'],
     [5.8, 8.3, 1.0, '#a0b0c6', '#8f9fb7'],
@@ -83,6 +87,7 @@ export function addSkyClouds(ctx: CanvasAndAnimator, passes: readonly CloudPass[
       scale,
       tint,
       shadow,
+      parent,
       passes.find(pass => pass.index === index),
     );
   }

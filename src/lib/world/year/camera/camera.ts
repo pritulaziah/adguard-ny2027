@@ -19,6 +19,12 @@ const LANDSCAPE_LOOK_Y = 3.06;
 const LOOK_Z = 0.18;
 /** Width of the diorama that a portrait frame must hold. */
 const PORTRAIT_WALL_WIDTH = 5.1;
+/**
+ * Below this width-to-height ratio the frame is a phone. A phone gets the
+ * top-anchored copy and its own sky; a portrait tablet keeps the landscape
+ * composition, because its frame is wide enough for the sky above the copy.
+ */
+const PHONE_ASPECT = 0.6;
 
 /** Camera position, parallax, pointer smoothing, and the seasonal background. */
 export class CameraRig {
@@ -27,6 +33,8 @@ export class CameraRig {
   /** Tangent of the half vertical field of view; the route uses it for the exit view. */
   halfViewTan = Math.tan(THREE.MathUtils.degToRad(BASE_FOV / 2));
   portrait = false;
+  /** True for a phone held upright: the copy goes to the top and the sky moves. */
+  phone = false;
   private readonly desiredPosition = new THREE.Vector3();
   private viewDistance = 8.35;
   private lookY = LANDSCAPE_LOOK_Y;
@@ -42,6 +50,7 @@ export class CameraRig {
 
   resize(width: number, height: number): void {
     this.portrait = width / height < 0.85;
+    this.phone = width / height < PHONE_ASPECT;
     // Stage sizes the drawing buffer. The rig only keeps the projection in step.
     if (this.camera.aspect !== width / height) {
       this.camera.aspect = width / height;

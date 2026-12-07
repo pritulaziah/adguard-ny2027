@@ -72,9 +72,27 @@ Place animals and small props in close front and rear groups. Leave gaps
 between the groups. The rear figures stay near the trees and retain readable
 silhouettes. The foreground must leave the van and story copy clear.
 
-Figures have no question marks, badges, tooltips, or fact popovers. Hover,
-tap, or keyboard activation starts the paper gesture. Show a focus outline
-only during keyboard use.
+Figures have no question marks, badges, tooltips, or fact popovers. A press or
+keyboard activation starts the paper gesture. Keep the control live while the
+van moves, so a figure answers during the ride too. Show a focus outline only
+during keyboard use.
+
+## Phone frame
+
+A phone held upright gets its own composition. Key it on the shape of the
+frame, not on a screen width: the width-to-height ratio is below 0.6. A
+portrait tablet and a landscape frame keep the wide composition.
+
+Put the whole story copy in one centred block at the top of the frame. Keep
+the road and the van below the copy, never under it.
+
+The sky moves into the free band between the copy and the diorama. Drop the
+sky decor as one group, so the sun, the moons, the stars, and the clouds keep
+their spacing. Lift the flock into that band. The birds fly above the low sun
+and clear the copy. Do not move one cloud or one moon on its own.
+
+`year/camera/camera.ts` marks the phone frame. `scenery/sky/sky-frame.ts` moves
+the sky. `app.css` moves the copy.
 
 ## Finale depth
 

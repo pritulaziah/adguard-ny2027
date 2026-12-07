@@ -15,6 +15,7 @@ import { buildRouteLayout } from './route-layout';
 import { InteractionAnchors } from './interaction-anchors';
 import { PaperSceneBuilder } from './paper-scene-builder';
 import { PortraitLoad } from './mascots';
+import { SkyFrame } from './sky/sky-frame';
 import type { PaperScene } from './paper-scene';
 
 /** The paper world: the rendered scene, the figure anchors, and the late portraits. */
@@ -27,6 +28,8 @@ export interface PaperScenery {
   portraits: PortraitLoad;
   /** Bird season groups that own instanced buffers. */
   birds: DistantBirdSeason[];
+  /** The phone sky rule: the decor drops and the flock rises on a phone frame. */
+  sky: SkyFrame;
 }
 
 /**
@@ -52,7 +55,7 @@ export function createPaperScenery(assets: PaperAssets, cameraX: SceneryContext[
   // Multi-plane parallax backdrop: distant peaks, far rolling hills, near ridge, sky details.
   addPanoramaRidges(builder);
   addDistantRidgeTrees(builder);
-  addSkyDetails(builder);
+  const sky = addSkyDetails(builder);
   const birds = addDistantBirds(builder);
 
   addTravelSurfaces(builder);
@@ -62,5 +65,11 @@ export function createPaperScenery(assets: PaperAssets, cameraX: SceneryContext[
   // Close foreground framing elements (bottom-edge foliage and snowbanks).
   addForegroundFraming(builder);
 
-  return { scene: builder.finish(), anchors: builder.anchors, portraits, birds };
+  return {
+    scene: builder.finish(),
+    anchors: builder.anchors,
+    portraits,
+    birds: birds.seasons,
+    sky: new SkyFrame(sky, birds.flight),
+  };
 }

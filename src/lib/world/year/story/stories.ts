@@ -18,6 +18,7 @@ interface Story {
 export class StoryLayer {
   private stories: Story[] = [];
   private portrait = false;
+  private phone = false;
 
   constructor(private readonly layer: HTMLDivElement) {}
 
@@ -27,6 +28,7 @@ export class StoryLayer {
       const element = document.createElement('div');
       element.className = 'wall-copy';
       if (this.portrait) element.classList.add('is-portrait');
+      if (this.phone) element.classList.add('is-phone');
       if (index === STOP_COUNT) element.classList.add('is-finale');
       element.style.opacity = active ? '1' : '0';
       element.inert = !active;
@@ -40,9 +42,13 @@ export class StoryLayer {
     }
   }
 
-  resize(portrait: boolean): void {
+  resize(portrait: boolean, phone = false): void {
     this.portrait = portrait;
-    for (const story of this.stories) story.element.classList.toggle('is-portrait', portrait);
+    this.phone = phone;
+    for (const story of this.stories) {
+      story.element.classList.toggle('is-portrait', portrait);
+      story.element.classList.toggle('is-phone', phone);
+    }
   }
 
   update(distance: number): void {

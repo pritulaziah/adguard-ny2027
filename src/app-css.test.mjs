@@ -46,6 +46,16 @@ test('the interface draws no gift shortcut', () => {
   expect(sheet).not.toMatch(/gift-bob/);
 });
 
+test('a phone holds the story copy at the top and centred', () => {
+  const card = sheet.match(/\.wall-copy\.is-phone,[\s\S]*?\{([^}]*)\}/)?.[1] ?? '';
+  expect(card, 'the phone card rule is missing').not.toBe('');
+  expect(declaration(card, 'top'), 'the phone copy sits at the top').not.toBe('');
+  expect(declaration(card, 'bottom')).toBe('auto');
+
+  const story = sheet.match(/\.wall-copy\.is-phone \.wall-story \{([^}]*)\}/)?.[1] ?? '';
+  expect(declaration(story, 'text-align'), 'the phone copy is centred').toBe('center');
+});
+
 test('the landscape story keeps equal margins inside the safe areas', () => {
   const landscape =
     sheet.match(/@media \(max-height: 600px\) and \(min-aspect-ratio: 1\/1\) \{([\s\S]*?)\n\}/)?.[1] ?? '';

@@ -9,7 +9,7 @@ import { PaperAssets } from '../../paper/paper-assets.ts';
 export function buildDistantBirds() {
   const root = new THREE.Group();
   const parts = [];
-  const seasons = addDistantBirds({
+  const { seasons, flight } = addDistantBirds({
     assets: new PaperAssets(),
     group: root,
     cameraX: null,
@@ -37,5 +37,5 @@ export function buildDistantBirds() {
       });
     },
   });
-  return { root, parts, seasons };
+  return { root, parts, seasons, flight };
 }

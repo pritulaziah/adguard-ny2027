@@ -8,6 +8,7 @@ import type { FlightGroup } from '../../birds/flight-group';
 import type { BirdSeason, BirdSpecies } from '../../birds/types';
 import { buildBirdMeshes, type BirdMeshes } from './bird-shapes';
 import { BIRD_SPECIES } from './bird-species';
+import { SoarFlight } from '../../birds/soar-flight';
 import { createBirdFlight } from './distant-birds-flights';
 
 function makeInstanced(
@@ -65,7 +66,10 @@ function addSeasonGroup(
 }
 
 /** One flock follows the van. Only its seasonal appearance changes at route borders. */
-export function addDistantBirds(ctx: PaperSurface & PaperMount & Animator): DistantBirdSeason[] {
+export function addDistantBirds(ctx: PaperSurface & PaperMount & Animator): {
+  seasons: DistantBirdSeason[];
+  flight: SoarFlight;
+} {
   const flight = createBirdFlight();
   const cache = new Map<BirdSpecies, BirdMeshes>();
   const seasons: [BirdSeason, BirdSpecies][] = [
@@ -75,5 +79,5 @@ export function addDistantBirds(ctx: PaperSurface & PaperMount & Animator): Dist
     ['autumn', 'goose'],
     ['winter-end', 'bullfinch'],
   ];
-  return seasons.map(([id, species]) => addSeasonGroup(ctx, id, species, flight, cache));
+  return { seasons: seasons.map(([id, species]) => addSeasonGroup(ctx, id, species, flight, cache)), flight };
 }

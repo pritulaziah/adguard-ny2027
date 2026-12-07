@@ -60,18 +60,27 @@ function addSun(assets: PaperAssets, parent: THREE.Object3D, x: number): void {
 }
 
 /** Soft sky clouds, winter moons & stars, the summer sun, and distant birds. */
-export function addSkyDetails(ctx: PaperSurface & CanvasAndAnimator): void {
+export function addSkyDetails(ctx: PaperSurface & CanvasAndAnimator): THREE.Group {
+  // One group holds every sky object, so a tall frame can move the sky as a whole.
+  const sky = new THREE.Group();
+  sky.name = 'sky-decor';
+  ctx.group.add(sky);
+
   const firstMoon = { x: -6.8, y: 8.9 };
   const lastMoon = { x: stopX(10) + 10.8, y: 8.8 };
   const sunX = seasonCenter('summer') - 0.1;
-  addSkyClouds(ctx, [
-    { index: 0, ...firstMoon, z: MOON_Z, period: 72, phase: 0 },
-    { index: 7, x: sunX, y: 8.65, z: SUN_Z, period: 84, phase: 1.6 },
-    { index: 14, ...lastMoon, z: MOON_Z, period: 78, phase: 3.2 },
-  ]);
+  addSkyClouds(
+    ctx,
+    [
+      { index: 0, ...firstMoon, z: MOON_Z, period: 72, phase: 0 },
+      { index: 7, x: sunX, y: 8.65, z: SUN_Z, period: 84, phase: 1.6 },
+      { index: 14, ...lastMoon, z: MOON_Z, period: 78, phase: 3.2 },
+    ],
+    sky,
+  );
 
-  addMoon(ctx.assets, ctx.group, firstMoon.x, firstMoon.y);
-  addMoon(ctx.assets, ctx.group, lastMoon.x, lastMoon.y);
+  addMoon(ctx.assets, sky, firstMoon.x, firstMoon.y);
+  addMoon(ctx.assets, sky, lastMoon.x, lastMoon.y);
 
   const starSpots: Array<[number, number, number]> = [
     [-9.2, 9.2, 0.14],
@@ -82,7 +91,8 @@ export function addSkyDetails(ctx: PaperSurface & CanvasAndAnimator): void {
     [stopX(10) + 1.8, 9.5, 0.13],
     [stopX(10) + 9.2, 8.9, 0.14],
   ];
-  for (const [sx, sy, sr] of starSpots) addStar(ctx.assets, ctx.group, sx, sy, sr);
+  for (const [sx, sy, sr] of starSpots) addStar(ctx.assets, sky, sx, sy, sr);
 
-  addSun(ctx.assets, ctx.group, sunX);
+  addSun(ctx.assets, sky, sunX);
+  return sky;
 }

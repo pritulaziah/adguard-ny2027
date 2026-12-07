@@ -32,9 +32,10 @@ AdGuard users and anyone who wants a quick tour of what the team shipped in
   joins the fox among the spring blossoms.
 - A release dialog for every story, with a cover image and a link to the
   AdGuard blog.
-- A short paper gesture for each animal and the snowman. Hover, tap, or
-  keyboard activation repeats the gesture. Reduced motion keeps the figures
-  at rest.
+- A short paper gesture for each animal and the snowman. A tap or a keyboard
+  activation repeats the gesture at any time, also while the van moves. A
+  pointer that only passes over a figure starts nothing. Reduced motion keeps
+  the figures at rest.
 - A curved wooden summer bridge over a paper stream with broad bends and
   muted blue layers. The van climbs and descends its deck.
 - Five paper butterflies fly across the summer meadows. Hay bales stand
@@ -42,8 +43,10 @@ AdGuard users and anyone who wants a quick tour of what the team shipped in
 - Clouds slowly pass in front of the sun and moons.
 - A flock follows the van in both directions. Its bird species changes with
   the season while the flight continues.
-- Text stays readable in portrait and landscape. Small screens show fewer,
-  smaller weather particles.
+- Text stays readable in portrait and landscape. A phone held upright gets its
+  own frame: one centred story block at the top, the sky below it, and the road
+  at the bottom. A portrait tablet and a desktop keep the wide composition.
+  Small screens show fewer, smaller weather particles.
 - Keyboard support: the arrow keys move between stops.
 - A compact final scene starts the departure automatically after 40% of its
   length. The mascots stand behind the road.

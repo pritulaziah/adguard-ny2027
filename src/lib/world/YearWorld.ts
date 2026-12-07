@@ -156,6 +156,7 @@ export class YearWorld {
     );
     if (!finished) return false;
 
+    this.applySkyFrame();
     this.rig.update(1, true, 0, 0);
     this.updateLayers();
     // Draw the first frame behind the loading screen. Pipeline and buffer setup
@@ -175,8 +176,14 @@ export class YearWorld {
     this.weather.resize(width, height);
     this.finale.resize(width, height);
     this.figures.resize(width, height);
-    this.stories.resize(this.rig.portrait);
+    this.stories.resize(this.rig.portrait, this.rig.phone);
+    this.applySkyFrame();
     this.settle.reset();
+  }
+
+  /** The sky takes its own place on a phone frame; any other frame leaves it at rest. */
+  private applySkyFrame(): void {
+    this.paper?.sky.setPhone(this.rig.phone);
   }
 
   private scrollBy(units: number, limit = STEP_LIMIT): void {
@@ -191,7 +198,9 @@ export class YearWorld {
 
   private updateLayers(): void {
     this.stories.update(this.motion.distance);
-    this.figures.update(this.canScroll() && !this.motion.moving);
+    // A figure answers at any time, also while the route still moves: a tap or
+    // a hover must not wait for the van to stop. Only a story dialog closes it.
+    this.figures.update(this.phase.live && !this.overlay.open);
   }
 
   // Stage calls this task every frame, before it renders the scene.

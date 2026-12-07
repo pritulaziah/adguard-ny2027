@@ -190,9 +190,6 @@ a:focus-visible {
   margin-inline: auto;
   font-size: clamp(16px, 1.5em, 22px);
 }
-.wall-copy.is-finale.is-portrait {
-  top: 27%;
-}
 .is-finale.is-portrait .wall-story.welcome h1 {
   font-size: clamp(36px, 4.2em, 58px);
 }
@@ -395,6 +392,22 @@ a:focus-visible {
   .wall-copy.is-finale .wall-story {
     text-align: left;
   }
+}
+/* Phone portrait: the copy is one centred block at the top, so the road and the
+   diorama below it stay clear. Every story and the finale share the rule. A
+   portrait tablet keeps the landscape card, because its sky has room above it. */
+.wall-copy.is-phone,
+.wall-copy.is-finale.is-phone {
+  top: max(72px, 8vh);
+  bottom: auto;
+  transform: translateX(-50%);
+}
+.wall-copy.is-phone .wall-story {
+  text-align: center;
+}
+.wall-copy.is-phone .wall-summary,
+.wall-copy.is-phone .wall-note {
+  margin-inline: auto;
 }
 @media (prefers-reduced-motion: reduce) {
   *,

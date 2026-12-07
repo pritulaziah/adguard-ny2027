@@ -105,6 +105,8 @@ test('light gulls are replaced by seasonal birds in the full scenery', async () 
   expect(set.scene.group.getObjectByName('gull-wing-right')).toBeUndefined();
   expect(set.scene.animated.filter(part => part.apply === distantBirds)).toHaveLength(5);
   expect(set.birds).toHaveLength(5);
+  // Every sky object joins one group: 15 clouds, 2 moons, 7 stars, and the sun.
+  expect(set.scene.group.getObjectByName('sky-decor')?.children).toHaveLength(25);
 }, 60000);
 
 test('every bird season releases its instance buffers on destroy', () => {

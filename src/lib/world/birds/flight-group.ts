@@ -19,8 +19,18 @@ export abstract class FlightGroup {
   };
   protected readonly wingbeat = new Wingbeat();
   private readonly wing: WingState = { flap: 0, lift: 0 };
+  private lift = 0;
 
   protected constructor(readonly members: DistantBirdMember[]) {}
+
+  /** How far a tall frame raises the whole flock. The orbit keeps its shape. */
+  get skyLift(): number {
+    return this.lift;
+  }
+
+  setSkyLift(y: number): void {
+    this.lift = y;
+  }
 
   /** Advances once per frame, even when the visible seasonal species changes. */
   update(delta: number, distance: number, speed: number | undefined, reduced: boolean, departure = 0): void {

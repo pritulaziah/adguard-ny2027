@@ -92,6 +92,7 @@ export class SoarFlight extends FlightGroup {
     const x = distance + member.dx + this.radiusX * sinT + driftX + runtime.escapeX;
     const y =
       this.baseY +
+      this.skyLift +
       member.dy +
       this.radiusY * (0.55 * Math.sin(theta * 2) + 0.45 * cosT) +
       driftY +

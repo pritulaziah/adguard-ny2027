@@ -79,6 +79,25 @@ test('the van takes at least a third of a tall phone frame', () => {
   }
 });
 
+test('a phone is narrower than a portrait tablet', () => {
+  // The top-anchored copy and the phone sky belong to a narrow frame only,
+  // because a portrait tablet has room for the sky above the copy.
+  for (const [width, height, phone, portrait] of [
+    [390, 844, true, true],
+    [412, 915, true, true],
+    [360, 640, true, true],
+    [820, 1180, false, true],
+    [1024, 1366, false, true],
+    [844, 390, false, false],
+    [1440, 900, false, false],
+  ]) {
+    const { rig } = setup(false);
+    rig.resize(width, height);
+    expect(rig.phone, `${width}x${height}`).toBe(phone);
+    expect(rig.portrait, `${width}x${height}`).toBe(portrait);
+  }
+});
+
 test('all three finale mascots fit after a phone rotates and returns to portrait', () => {
   const { camera, rig } = setup(true);
   for (const [width, height] of [
