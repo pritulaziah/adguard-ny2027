@@ -104,7 +104,7 @@
     box-shadow:
       0 20px 90px #192b384d,
       5px 7px 0 #d5c9ae;
-    font-family: 'Golos Text', sans-serif;
+    font-family: var(--font-text);
   }
   .story-modal::backdrop {
     background: #25394494;
@@ -194,10 +194,10 @@
     gap: 5px;
   }
   .story-timeline strong {
-    font-family: var(--font-hand);
-    font-size: 37px;
+    font-family: var(--font-text);
+    font-size: 24px;
     font-weight: 600;
-    line-height: 1;
+    line-height: 1.2;
   }
   .story-timeline div > span {
     font-size: 12px;
@@ -247,8 +247,8 @@
   }
   figcaption h3 {
     margin: 5px 0 0;
-    font-family: var(--font-hand);
-    font-size: 32px;
+    font-family: var(--font-text);
+    font-size: 20px;
     font-weight: 500;
   }
   .screenshot-mount {

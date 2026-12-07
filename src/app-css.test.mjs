@@ -39,10 +39,40 @@ test('story text and controls keep a readable minimum in the base rules', () => 
   expect(sheet).toMatch(/@media \(max-height: 600px\) and \(min-aspect-ratio: 1\/1\)/);
 });
 
+const modal = readFileSync(fileURLToPath(new URL('./lib/ui/StoryModal.svelte', import.meta.url)), 'utf8');
+
+test('the interface uses the Roboto stack and the titles keep the hand', () => {
+  const root = sheet.match(/:root \{([^}]*)\}/)?.[1] ?? '';
+  expect(declaration(root, 'font-family')).toBe('var(--font-text)');
+  const stack = declaration(root, '--font-text');
+  expect(stack, 'the text face is Roboto').toMatch(/^Roboto,\s*-apple-system/);
+  expect(stack).toContain('BlinkMacSystemFont');
+  expect(stack).toContain("'Segoe UI'");
+  expect(stack).toContain('sans-serif');
+  expect(declaration(root, '--font-hand')).toContain('Caveat');
+  expect(declaration(modal.match(/\.story-modal \{([^}]*)\}/)?.[1] ?? '', 'font-family')).toBe('var(--font-text)');
+  for (const text of [sheet, modal]) {
+    expect(text, 'the removed text faces must not come back').not.toMatch(/Golos|Unbounded/);
+  }
+
+  // The hand face marks the two big headings only. Lead, note, button, link,
+  // timeline label, and figure caption read in the text face.
+  const base = selector => sheet.match(new RegExp(`${selector.replace(/\./g, '\\.')} \\{([^}]*)\\}`))?.[1] ?? '';
+  const block = (source, selector) =>
+    source.match(new RegExp(`${selector.replace(/\./g, '\\.')} \\{([^}]*)\\}`))?.[1] ?? '';
+  expect(declaration(block(sheet, '.wall-story h1'), 'font-family')).toBe('var(--font-hand)');
+  expect(declaration(block(modal, 'h2'), 'font-family')).toBe('var(--font-hand)');
+  for (const selector of ['.wall-summary', '.wall-note', '.story-open', '.wall-story a']) {
+    expect(declaration(base(selector), 'font-family'), selector).toBe('var(--font-text)');
+  }
+  for (const selector of ['.story-timeline strong', 'figcaption h3']) {
+    expect(declaration(block(modal, selector), 'font-family'), selector).toBe('var(--font-text)');
+  }
+});
+
 // The small-screen dialog takes the whole frame and caps a screenshot by the
 // frame height. A floating card and a full-width picture pushed the reading
 // under the fold on a short phone.
-const modal = readFileSync(fileURLToPath(new URL('./lib/ui/StoryModal.svelte', import.meta.url)), 'utf8');
 const smallModal = modal.match(/@media \(max-width: 650px\), \(max-height: 480px\) \{([\s\S]*?)\n  \}/)?.[1] ?? '';
 
 test('a small phone gives the story dialog the whole screen', () => {
