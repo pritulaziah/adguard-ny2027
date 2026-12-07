@@ -314,28 +314,42 @@
   a:focus-visible {
     outline-color: #5d7b59;
   }
-  @media (max-width: 650px) {
+  @media (max-width: 650px), (max-height: 480px) {
+    /* A small phone gives the whole screen to the story. The dialog fills the
+       frame, and the scroll area takes the space under the toolbar. */
     .story-modal {
-      width: calc(100vw - 32px);
-      max-height: calc(100dvh - 48px);
-      box-shadow:
-        0 12px 45px #192b3859,
-        2px 3px 0 #d5c9ae;
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
+      max-height: none;
+      margin: 0;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+    .story-modal[open] {
+      display: flex;
+      flex-direction: column;
     }
     .story-toolbar {
-      min-height: 64px;
-      padding: 8px 12px;
+      flex: none;
+      min-height: 56px;
+      padding: 7px 12px;
       gap: 8px;
     }
     .story-close {
-      width: 38px;
-      height: 38px;
+      width: 40px;
+      height: 40px;
     }
     .story-scroll {
-      max-height: calc(100dvh - 114px);
+      flex: 1 1 auto;
+      min-height: 0;
+      max-height: none;
     }
     .story-paper {
-      padding: 27px 22px;
+      max-width: 760px;
+      margin-inline: auto;
+      padding: 24px 18px max(26px, env(safe-area-inset-bottom));
     }
     .story-lead {
       font-size: 16px;
@@ -359,9 +373,18 @@
       font-size: 15px;
       line-height: 1.8;
     }
+    /* Keep a screenshot compact on a small screen. The paper mount shrinks to
+       the picture, so a capped picture never sits in a wide empty frame. */
     .screenshot-mount {
-      padding: 5px;
-      margin: 0 -12px;
+      width: fit-content;
+      max-width: 100%;
+      margin-inline: auto;
+      padding: 6px;
+    }
+    .screenshot-mount img {
+      width: auto;
+      max-width: 100%;
+      max-height: 34dvh;
     }
     .screenshot-mount::before,
     .screenshot-mount::after {
@@ -385,6 +408,13 @@
     .full-story {
       width: 100%;
       justify-content: space-between;
+    }
+  }
+  /* A short frame has little height to give. Let a screenshot use more of it,
+     so the picture stays readable next to the narrow text column. */
+  @media (min-aspect-ratio: 1/1) and (max-height: 480px) {
+    .screenshot-mount img {
+      max-height: 46dvh;
     }
   }
 </style>

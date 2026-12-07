@@ -346,51 +346,61 @@ a:focus-visible {
   }
 }
 @media (max-height: 600px) and (min-aspect-ratio: 1/1) {
-  /* Two columns keep readable text above the diorama on a rotated phone. */
+  /* A rotated phone holds one column of copy in the sky band, as an upright
+     phone does. The block rests on the diorama line, with its bottom edge at
+     39% of the frame height, so it never covers the figures and the top edge
+     never cuts it. Every size follows the frame height, so the whole card fits
+     above the diorama and the title stays on one line. */
   .wall-copy,
   .wall-copy.is-finale {
-    top: max(20px, env(safe-area-inset-top));
-    bottom: auto;
-    left: max(32px, env(safe-area-inset-left));
-    right: max(32px, env(safe-area-inset-right));
-    width: auto;
-    max-width: 760px;
-    margin-inline: auto;
-    font-size: 9px;
-    transform: none;
+    top: auto;
+    bottom: 61vh;
+    left: 50%;
+    right: auto;
+    width: min(720px, calc(100vw - 40px));
+    max-width: none;
+    margin-inline: 0;
+    font-size: min(2.05vh, 13px);
+    transform: translateX(-50%);
   }
-  .wall-story {
-    display: grid;
-    grid-template-columns: 1fr 1.3fr;
-    grid-template-areas: 'title summary' 'action note';
-    gap: 8px clamp(16px, 3vw, 32px);
+  .wall-copy .wall-story,
+  .wall-copy.is-finale .wall-story {
+    display: block;
     padding: 0;
+    text-align: center;
+  }
+  /* A hard line break belongs to the wide composition. The card holds the
+     title on one line and lets the browser wrap it only when it must. */
+  .wall-copy .wall-story h1 {
+    white-space: normal;
   }
   .wall-copy .wall-story h1,
+  .wall-copy .wall-story.welcome h1,
   .wall-copy.is-finale .wall-story.welcome h1 {
-    grid-area: title;
     margin: 0;
-    font-size: clamp(32px, 4.4vw, 44px);
+    font-size: 3.1em;
+    line-height: 0.96;
   }
-  .wall-copy .wall-summary {
-    grid-area: summary;
-    max-width: none;
-    margin: 0;
-    font-size: clamp(18px, 3.8vh, 22px);
+  .wall-copy .wall-summary,
+  .wall-copy.is-finale .wall-summary {
+    max-width: 44em;
+    margin: 0.14em auto 0;
+    font-size: 2em;
+    line-height: 1.08;
+    text-wrap: balance;
   }
-  .wall-copy .wall-note {
-    grid-area: note;
-    max-width: none;
-    margin: 0;
-    font-size: clamp(16px, 3.3vh, 18px);
+  .wall-copy .wall-note,
+  .wall-copy.is-finale .wall-note {
+    max-width: 42em;
+    margin: 0.25em auto 0;
+    font-size: 1.8em;
+    line-height: 1.02;
+    text-wrap: balance;
   }
-  .story-open {
-    grid-area: action;
-    justify-self: start;
-    margin: 0;
-  }
-  .wall-copy.is-finale .wall-story {
-    text-align: left;
+  .wall-copy .story-open,
+  .wall-copy.is-finale .story-open {
+    margin: 0.35em 0 0;
+    font-size: 1.7em;
   }
 }
 /* Phone portrait: the copy is one centred block at the top, so the road and the
@@ -404,6 +414,13 @@ a:focus-visible {
 }
 .wall-copy.is-phone .wall-story {
   text-align: center;
+}
+/* Balance the lines of a phone card, so a long headline breaks between words
+   and not at a hyphen in the middle of one. */
+.wall-copy.is-phone .wall-story h1,
+.wall-copy.is-phone .wall-summary,
+.wall-copy.is-phone .wall-note {
+  text-wrap: balance;
 }
 .wall-copy.is-phone .wall-summary,
 .wall-copy.is-phone .wall-note {

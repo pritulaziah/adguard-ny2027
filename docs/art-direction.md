@@ -94,6 +94,11 @@ and clear the copy. Do not move one cloud or one moon on its own.
 `year/camera/camera.ts` marks the phone frame. `scenery/sky/sky-frame.ts` moves
 the sky. `app.css` moves the copy.
 
+A rotated phone keeps one column too. Put the block on the diorama line, with
+its bottom edge at 39% of the frame height, so no line leaves the top edge and
+no line covers a figure. Take every size from the frame height until the card
+fits, and hold the title on one line. Do not split the card into columns.
+
 ## Finale depth
 
 All three mascots stand on the far row, behind both edges of the straight
@@ -128,7 +133,7 @@ edges and no hard rectangular cuts. Keep two or three bursts visible after the
 opening, with a new launch every 0.85 seconds. Frame the greeting from the
 sides on a wide screen. In portrait, place the side bursts between the greeting
 and the tree, with a small burst above. On a short landscape screen, keep the
-side bursts below the two-column greeting. Keep every text line clear. With
+side bursts below the greeting. Keep every text line clear. With
 reduced motion, hold the three blossomed shells still without launch trails. Do
 not use star shapes or decorative rings.
 

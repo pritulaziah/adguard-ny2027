@@ -45,8 +45,9 @@ AdGuard users and anyone who wants a quick tour of what the team shipped in
   the season while the flight continues.
 - Text stays readable in portrait and landscape. A phone held upright gets its
   own frame: one centred story block at the top, the sky below it, and the road
-  at the bottom. A portrait tablet and a desktop keep the wide composition.
-  Small screens show fewer, smaller weather particles.
+  at the bottom. A rotated phone keeps one centred block above the diorama and
+  shrinks its type to fit. A portrait tablet and a desktop keep the wide
+  composition. Small screens show fewer, smaller weather particles.
 - Keyboard support: the arrow keys move between stops.
 - A compact final scene starts the departure automatically after 40% of its
   length. The mascots stand behind the road.
