@@ -7,9 +7,157 @@
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <meta name="description" content="A paper journey through the AdGuard 2026 highlights." />
     <title>AdGuard · 2026 in Review</title>
+    <!--
+      The loader is markup and CSS in this file, so it paints with the first
+      frame instead of waiting for the script and the style bundle. Its copy
+      mirrors `copy.loading` in src/lib/content/i18n.ts, and a test holds the
+      two together. The style rules move with the markup: this file owns them.
+    -->
+    <style>
+      html {
+        background: #929eb7;
+      }
+      .loading-state {
+        position: fixed;
+        inset: 0;
+        z-index: 4;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background: #929eb7;
+      }
+      .loading-card {
+        position: relative;
+        width: min(224px, calc(100vw - 48px));
+        padding: 32px 28px 26px;
+        background: #f2e7ce;
+        border: 1px solid #d6c7a4;
+        border-radius: 3px 8px 5px 3px;
+        box-shadow: 5px 7px 0 #3f474433;
+        transform: rotate(-1.2deg);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 18px;
+      }
+      .loading-card::before {
+        content: '';
+        position: absolute;
+        inset: 7px;
+        border: 1px dashed #53695547;
+        border-radius: 2px;
+        pointer-events: none;
+      }
+      .loading-shield {
+        width: 54px;
+        height: 54px;
+        animation: shield-pulse 1.6s ease-in-out infinite;
+      }
+      .loading-track {
+        width: 144px;
+        max-width: 100%;
+        height: 5px;
+        border-radius: 3px;
+        background: #dfd3b8;
+        overflow: hidden;
+      }
+      .loading-fill {
+        display: block;
+        height: 100%;
+        /* A started load always shows a mark, so an empty track never reads as a stall. */
+        min-width: 6%;
+        border-radius: 3px;
+        background: #589968;
+        transition: width 220ms ease-out;
+      }
+      .loading-seasons {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .loading-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        border: 1.5px solid #96a090;
+        background: transparent;
+        transition:
+          background 180ms ease,
+          border-color 180ms ease,
+          transform 180ms ease;
+      }
+      .loading-dot.is-active {
+        border-color: #467253;
+        transform: scale(1.1);
+      }
+      .loading-dot-winter.is-active {
+        background: #9ba8be;
+      }
+      .loading-dot-spring.is-active {
+        background: #78967c;
+      }
+      .loading-dot-summer.is-active {
+        background: #dfd096;
+      }
+      .loading-dot-autumn.is-active {
+        background: #c97349;
+      }
+      @keyframes shield-pulse {
+        50% {
+          opacity: 0.78;
+          transform: scale(0.95);
+        }
+      }
+    </style>
   </head>
   <body>
     <div id="app"></div>
+    <div id="boot" class="loading-state" role="status" aria-label="Unfolding a paper world…">
+      <div class="loading-card">
+        <svg
+          class="loading-shield"
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M12 2C8.35297 2 4.96477 3.07756 2.15388 4.92308C1.96106 8.28014 2.72197 11.7532 4.5455 14.9116C6.36527 18.0636 8.98548 20.4557 11.9814 21.9677L12 22L12.0186 21.9678C15.0146 20.4557 17.6348 18.0636 19.4546 14.9116C21.2781 11.7532 22.039 8.28015 21.8462 4.92308C19.0353 3.07756 15.6471 2 12 2Z"
+            fill-rule="evenodd"
+            clip-rule="evenodd"
+            fill="url(#loadingShield)"
+          />
+          <path
+            d="M15.1074 9.25349C15.4094 9.59068 15.4085 10.1364 15.1055 10.4725L12.7926 13.0375C12.0002 14 11.5002 14 10.6762 13.0375L9.22781 11.4313C8.92479 11.0952 8.92396 10.5495 9.22597 10.2123C9.52797 9.8751 10.0185 9.87418 10.3215 10.2102L11.7344 11.7771L14.0119 9.25144C14.3149 8.91539 14.8054 8.91631 15.1074 9.25349Z"
+            fill-rule="evenodd"
+            clip-rule="evenodd"
+            fill="white"
+          />
+          <defs>
+            <linearGradient id="loadingShield" x1="12" y1="2" x2="12" y2="22" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#67B279" />
+              <stop offset="1" stop-color="#589968" />
+            </linearGradient>
+          </defs>
+        </svg>
+        <div
+          class="loading-track"
+          role="progressbar"
+          aria-label="Unfolding a paper world…"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+        >
+          <span class="loading-fill" style="width: 0%"></span>
+        </div>
+        <div class="loading-seasons" aria-hidden="true">
+          <span class="loading-dot loading-dot-winter is-active" data-at="0"></span>
+          <span class="loading-dot loading-dot-spring" data-at="0.25"></span>
+          <span class="loading-dot loading-dot-summer" data-at="0.6"></span>
+          <span class="loading-dot loading-dot-autumn" data-at="0.85"></span>
+        </div>
+      </div>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

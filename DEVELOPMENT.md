@@ -90,7 +90,7 @@ animation.
 | `src/lib/world/scenery/`  | Route table in `route-layout.ts`, scene builder, and object builders: `ground/`, `trees/`, `sky/`, `birds/`, `stations/`, `mascots/`, `summer/` |
 | `src/lib/world/vehicles/` | Retro van, separate roof cargo builder, wheels, exhaust                                                                                         |
 | `src/lib/world/animals/`  | PaperAnimal base and gesture timing; `figures/` and `motions/`                                                                                  |
-| `src/App.svelte`          | Page frame, loading and error states                                                                                                            |
+| `src/App.svelte`          | Page frame and error state; the loading card lives in `index.html`                                                                              |
 | `public/`                 | Fonts, WebP story covers and screenshots                                                                                                        |
 | `docs/`                   | Art direction and other long-form reference for contributors                                                                                    |
 | `.github/workflows/`      | GitHub Actions: deploy and CI                                                                                                                   |
@@ -127,6 +127,7 @@ an object before you change it.
 | Interface text and figure labels                       | `src/lib/content/i18n.ts`                   |
 | Welcome and finale copy                                | `src/lib/content/i18n.ts`                   |
 | Page title and meta description                        | `index.html`                                |
+| Loading card markup, its style, and its label          | `index.html`                                |
 | Route length and stop positions                        | `src/lib/world/route/route.ts`              |
 | Season borders and colour ramps                        | `src/lib/world/route/seasons.ts`            |
 | Object, tree, and animal placement along the route     | `src/lib/world/scenery/route-layout.ts`     |

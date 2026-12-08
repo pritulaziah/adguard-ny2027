@@ -39,10 +39,11 @@ year without a long list of release notes.
 
 ```text
 .
-├── index.html                  # Vite entry; mounts src/main.ts into #app
+├── index.html                  # Vite entry; the loading card; mounts src/main.ts into #app
 ├── src/
 │   ├── main.ts                 # Mounts App and imports the global CSS
 │   ├── App.svelte              # Composition root: errors, Stage, overlays
+│   ├── boot-loader.ts          # Progress and removal of the loading card in index.html
 │   ├── app.css                 # Global styles and stage/content z-index
 │   ├── styles/fonts.css        # @font-face rules for the bundled fonts
 │   └── lib/
