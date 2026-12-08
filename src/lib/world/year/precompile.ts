@@ -42,23 +42,18 @@ export function precompileView(camera: THREE.PerspectiveCamera, scene: THREE.Sce
 
 // compileAsync only builds pipelines for objects inside the current view.
 // One very wide pass from the middle of the route covers every station, so
-// the ride does not compile shaders on the way.
+// the ride does not compile shaders on the way. The pass takes its own camera:
+// a resize that lands during the await must not be overwritten by a restore of
+// a stale field of view.
 export async function precompileRoute(
   renderer: WebGPURenderer,
   scene: THREE.Scene,
   camera: THREE.PerspectiveCamera,
 ): Promise<void> {
-  const position = camera.position.clone();
-  const quaternion = camera.quaternion.clone();
-  const fov = camera.fov;
-  precompileView(camera, scene);
-  try {
-    await renderer.compileAsync(scene, camera);
-  } finally {
-    camera.fov = fov;
-    camera.position.copy(position);
-    camera.quaternion.copy(quaternion);
-    camera.updateProjectionMatrix();
-    camera.updateMatrixWorld(true);
-  }
+  const pass = new THREE.PerspectiveCamera(camera.fov, camera.aspect, camera.near, camera.far);
+  pass.position.copy(camera.position);
+  pass.quaternion.copy(camera.quaternion);
+  pass.updateMatrixWorld(true);
+  precompileView(pass, scene);
+  await renderer.compileAsync(scene, pass);
 }
