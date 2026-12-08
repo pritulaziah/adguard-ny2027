@@ -116,6 +116,7 @@ export function createStageRuntime({ host, layer, journey, overlay, onerror }: S
     try {
       created = new YearWorld({
         renderer,
+        rendererReady: init.then(() => undefined),
         scene,
         camera,
         layer,

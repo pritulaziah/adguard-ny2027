@@ -5,19 +5,17 @@ import type { Interaction } from '../content/i18n';
 import { needsMotionStart, type JourneyStore } from './journey-state';
 import { PaperAssets } from './paper/paper-assets';
 import { seeded } from './random';
-import { createPaperScenery, type PaperScenery } from './scenery';
 import { createFloor } from './scenery/ground/floor';
 import { createSkyWall } from './scenery/sky/sky-wall';
-import { SeasonalFleet } from './vehicles/seasonal-fleet';
 import { JOURNEY_END, JourneyMotion, STOP_COUNT, stopIndexAt } from './route/route';
 import { runBuildSteps } from './year/build-steps';
+import { createWorldSteps, type WorldParts } from './year/world-build';
 import { clampDelta } from './year/frame-delta';
 import { CameraRig } from './year/camera/camera';
 import { CameraSettle } from './year/camera/camera-settle';
 import { FinaleStage } from './year/finale/finale-stage';
 import { WorldInput, STEP_LIMIT } from './year/input';
 import { OverlayState } from './year/overlay-state';
-import { precompileRoute } from './year/precompile';
 import { FigureInteractions } from './year/figure-interactions';
 import { StoryLayer } from './year/story/stories';
 import { WeatherLayer } from './year/weather/weather-layer';
@@ -30,6 +28,8 @@ const WEATHER_SEED = 20261129;
 
 interface WorldHost {
   renderer: WebGPURenderer;
+  /** The GPU request that the stage runtime started before this world existed. */
+  rendererReady: Promise<void>;
   scene: THREE.Scene;
   camera: THREE.PerspectiveCamera;
   layer: HTMLDivElement;
@@ -44,12 +44,13 @@ export class YearWorld {
   readonly camera: THREE.PerspectiveCamera;
   readonly motion = new JourneyMotion();
   private renderer: WebGPURenderer;
+  private readonly rendererReady: Promise<void>;
   private journey: JourneyStore;
   private onerror: () => void;
   /** The one owner of every shared paper resource of this world. */
   private readonly assets = new PaperAssets();
-  private paper: PaperScenery | null = null;
-  private fleet: SeasonalFleet | null = null;
+  /** What the build produces and the frame loop keeps. */
+  private readonly parts: WorldParts = { paper: null, fleet: null };
   private readonly weather: WeatherLayer;
   /** The shell owns the subscriptions; the world only reads the state. */
   private readonly overlay: OverlayState;
@@ -70,6 +71,7 @@ export class YearWorld {
     this.scene = host.scene;
     this.camera = host.camera;
     this.renderer = host.renderer;
+    this.rendererReady = host.rendererReady;
     this.journey = host.journey;
     this.overlay = host.overlay;
     this.onerror = host.onerror;
@@ -117,45 +119,43 @@ export class YearWorld {
     return this.phase.live && !this.motion.committedToFinale && !this.overlay.open;
   }
 
-  private async load(): Promise<boolean> {
-    // Fonts and world geometry load side by side.
-    const fonts = document.fonts.ready;
+  /** Restarts the gesture of one figure whose control the reader pressed. */
+  private activate = (key: Interaction): void => {
+    const paper = this.parts.paper;
+    if (!paper) return;
+    for (const part of paper.scene.animated) {
+      if (part.key === key) part.startedAt = this.time;
+    }
+  };
 
+  private async load(): Promise<boolean> {
     // A stop can run during any await, and `runBuildSteps` then stops the
     // sequence before the next step allocates a layer or a buffer.
     const finished = await runBuildSteps(
-      [
-        () => {
-          this.paper = createPaperScenery(this.assets, this.rig.cameraX);
-        },
-        () => {
-          if (this.paper) this.scene.add(this.paper.scene.group);
-        },
-        () => {
-          this.fleet = new SeasonalFleet(this.assets, this.scene);
-          this.fleet.update(0, 1 / 60, 0, this.reduced);
-        },
-        () => this.stories.create(),
-        () => {
-          const paper = this.paper;
-          if (!paper) return;
-          this.figures.create(paper.anchors, paper.scene.group, (key: Interaction) => {
-            for (const part of paper.scene.animated) {
-              if (part.key === key) part.startedAt = this.time;
-            }
-          });
-        },
-        () => this.renderer.init(),
-        () => fonts.then(() => undefined),
-        () => precompileRoute(this.renderer, this.scene, this.camera),
-      ],
+      createWorldSteps({
+        assets: this.assets,
+        scene: this.scene,
+        camera: this.camera,
+        renderer: this.renderer,
+        rig: this.rig,
+        stories: this.stories,
+        figures: this.figures,
+        parts: this.parts,
+        reduced: this.reduced,
+        rendererReady: this.rendererReady,
+        activate: this.activate,
+      }),
       () => this.phase.stopped,
-      (done, total) => {
-        this.journey.update(s => ({ ...s, loadProgress: done / total }));
+      progress => {
+        this.journey.update(s => ({ ...s, loadProgress: progress }));
       },
     );
     if (!finished) return false;
 
+    // The precompile pass runs with every weather field visible, so every field
+    // compiles. Cull the fields before the first frame, or the reveal draws all
+    // fifteen and then drops to the ones in view on the next tick.
+    this.weather.update(this.camera);
     this.applySkyFrame();
     this.rig.update(1, true, 0, 0);
     this.updateLayers();
@@ -183,7 +183,7 @@ export class YearWorld {
 
   /** The sky takes its own place on a phone frame; any other frame leaves it at rest. */
   private applySkyFrame(): void {
-    this.paper?.sky.setPhone(this.rig.phone);
+    this.parts.paper?.sky.setPhone(this.rig.phone);
   }
 
   private scrollBy(units: number, limit = STEP_LIMIT): void {
@@ -229,11 +229,11 @@ export class YearWorld {
       if (settledNow) this.journey.update(s => ({ ...s, cameraSettled: true }));
 
       const departure = this.finale.update(step, this.motion, state.cameraSettled || settledNow, this.rig.portrait);
-      if (this.paper) {
-        this.paper.ladybirds.update(this.time, this.reduced, this.motion.distance);
-        this.paper.portraits.load(this.motion.distance);
+      if (this.parts.paper) {
+        this.parts.paper.ladybirds.update(this.time, this.reduced, this.motion.distance);
+        this.parts.paper.portraits.load(this.motion.distance);
         this.partFrames.update(
-          this.paper.scene.animated,
+          this.parts.paper.scene.animated,
           this.time,
           step,
           this.reduced,
@@ -242,7 +242,7 @@ export class YearWorld {
           departure,
         );
       }
-      this.fleet?.update(this.motion.distance, step, this.time, this.reduced, departure);
+      this.parts.fleet?.update(this.motion.distance, step, this.time, this.reduced, departure);
       this.updateLayers();
     }
   };
@@ -254,13 +254,13 @@ export class YearWorld {
     this.stories.destroy();
     this.figures.destroy();
     this.weather.destroy();
-    this.fleet?.destroy();
+    this.parts.fleet?.destroy();
     this.finale.destroy();
     // The sweep releases what its builders own. The shared paper resources go
     // back to `PaperAssets`, their one owner, so nothing is released twice.
-    this.paper?.ladybirds.destroy();
+    this.parts.paper?.ladybirds.destroy();
     disposeSceneResources(this.scene, resource => this.assets.owns(resource));
-    for (const season of this.paper?.birds ?? []) season.destroy();
+    for (const season of this.parts.paper?.birds ?? []) season.destroy();
     this.assets.dispose();
   }
 }
